@@ -13,7 +13,7 @@ const keys: Record<string, Button> = {
   ShiftLeft: "slide",
   ShiftRight: "slide",
 };
-export class LabInput {
+export class Controls {
   private held = new Map<string, Button>();
   private previous: Actions = idle;
   private jumpEdge = false;

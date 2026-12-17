@@ -1,45 +1,46 @@
 # Pebble the Penguin
 
-**Phase 2 of 8 · Playable physics lab**
+**Phase 3 of 8 · Playable Frostfall Coast practice run**
 
-Hold **Right** on the first course to take the loop from a standing start. Choose **Slow entry** and release the controls to see Pebble fall away and recover. Use **Space** to jump and **Shift** to slide. Press Shift again in the air to dive. The [lab guide](docs/physics.md) covers all 14 presets, the controls and the contact solver.
+Choose **New Game**, then **Standard** or **Easy**. Follow the gemstone trail past the plough bots, over the spikes and through the inlet to the chequered flag. Try to collect 200 stones in one attempt. This stretch exercises the core rules. The full three-route level, chase, boss, final animation and sound are still ahead.
 
-![Loop diagnostic](docs/evidence/apex.png)
+![Pebble approaches a Frostbot](docs/evidence/phase3/play.png)
 
-## Run the lab
+## Play the prebuilt game
 
-With Node.js 24 LTS and npm 11, run these commands from this directory.
+Extract the archive. From the directory containing this README, serve the included build with Python 3.
 
 ```sh
-npm ci
-npm run lab
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-If the browser stays closed, use the printed local address with `/?lab` appended. To try the prebuilt lab without installing Node packages, serve the supplied `lab-dist/` folder over HTTP. For example, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory lab-dist` and open http://127.0.0.1:4173/. Rebuild that folder with `npm run build:lab`.
+Open http://127.0.0.1:4173/ in your browser. Stop the server with Ctrl+C. Opening index.html directly with a file URL can block module loading.
 
-## Normal game preview
+| Action                  | Keyboard           | Standard gamepad    |
+| ----------------------- | ------------------ | ------------------- |
+| Move and steer in water | Arrows or WASD     | D-pad or left stick |
+| Jump                    | Space              | South button        |
+| Slide while moving      | Hold Shift         | Hold west button    |
+| Dive while airborne     | Press Shift again  | Press west again    |
+| Pause                   | Escape or P        | Start               |
+| Navigate menus          | Tab, Enter, Escape | D-pad, south, east  |
 
-The ordinary build still opens on the title and coast panorama. The developer courses are excluded from that build. The production level, full run systems and audio belong to later phases.
+Touch buttons also support simultaneous presses. The pause screen offers settings, restart and Save & quit. **Continue** uses a safe location and preserves the last saved progress in the same browser profile at the same site and port. Settings persist separately. Read the [run guide](docs/run-systems.md) for scoring, lives and save behavior.
 
-## Start locally
+## Develop locally
 
-Use Node.js 24 LTS with npm 11. In the directory containing this file run
+Use Node.js 24 LTS with npm 11.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Click or tap either control. Use Tab to select a control, Enter or Space to activate it, and Escape to return from the coast. With no button focused, Enter changes scenes. The top-right button pauses ambient motion. The initial setting follows the system reduced-motion preference and lasts until reload.
+Open the URL Vite prints. To build and inspect the production version run `npm run build` followed by `npm run preview`. No account or external game service is used.
 
-For a production preview run
+## Physics lab
 
-```sh
-npm run build
-npm run preview
-```
-
-Alternatively, serve the supplied `dist/` using a local static server such as `python3 -m http.server 4173 --bind 127.0.0.1 --directory dist`. Visit http://127.0.0.1:4173/ in that case. File URLs cannot load all modules. There is no deployment, game server, tracking, save file or account.
+Run `npm run lab` after installation. Hold Right from rest for a full loop, or choose Slow entry and release the controls to see Pebble fall away. See the [lab guide](docs/physics.md) for all 14 presets. The separate `lab-dist/` build also works with the Python command above by changing the directory argument. Rebuild it with `npm run build:lab`. The ordinary production bundle excludes the lab.
 
 ## Check the project
 
@@ -54,7 +55,7 @@ The browser suite needs Playwright's host libraries. See [Testing](docs/testing.
 ## Project guide
 
 - [Design baseline](GAME_DESIGN.md) and [working rules](AGENTS.md) preserve the kit. [Milestones and evidence](DEVELOPMENT_LOG.md) track progress.
-- [Architecture](docs/architecture.md) covers scene lifetimes, data and the next physics boundary.
-- [Level data](docs/level-authoring.md) describes the Phase 1 JSON header.
+- [Architecture](docs/architecture.md) covers scene lifetimes, data and simulation.
+- [Level data](docs/level-authoring.md) describes the level header and practice section.
 - [Artwork and sound](docs/asset-pipeline.md) covers local files, replacement and the music registry. See [credits](ASSET_LICENSES.md).
 - [Private hosting](docs/deployment.md) explains static output and access control.

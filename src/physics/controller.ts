@@ -329,6 +329,23 @@ export class Player {
       if (closing < 0) this.v = plus(this.v, hit.n, -closing);
     }
   }
+  damage() {
+    if (this.hurt >= 1e-8 || !this.hearts) return false;
+    this.hearts--;
+    this.hurt = P.invulnerable;
+    this.leave("damage");
+    this.v = { x: -this.facing * 140, y: -215 };
+    this.grace = 0;
+    this.dive = this.jumpActive = false;
+    this.queued = 0;
+    return true;
+  }
+  rebound() {
+    this.leave("bounce");
+    this.v.y = -285;
+    this.dive = this.usedDive = this.jumpActive = false;
+    this.grace = 0;
+  }
   step(a: Actions = idle) {
     if (!this.hearts) return;
     this.tick++;
@@ -385,12 +402,7 @@ export class Player {
               at(hazard, this.time),
             )
           ) {
-            this.hearts--;
-            this.hurt = P.invulnerable;
-            this.leave("damage");
-            this.v = { x: -this.facing * 140, y: -215 };
-            this.grace = 0;
-            this.dive = false;
+            this.damage();
             break;
           }
         }

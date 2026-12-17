@@ -3,11 +3,11 @@ import { FixedClock } from "../physics/clock";
 import { plus, diff, type Vec, clamp } from "../physics/math";
 import { frame } from "../physics/surfaces";
 import type { Player } from "../physics/controller";
-import { LabInput } from "../input/labInput";
+import { Controls } from "../input/controls";
 import { courses, createPlayer } from "./courses";
 import { bake, paint } from "./paint";
 import { makeUI } from "./ui";
-import poses from "./poses.png";
+import { pose } from "../render/pose";
 
 function cameraTarget(p: Player, pos: Vec) {
   const loop = p.world.edges.find((e) => e.branch === "loop");
@@ -23,27 +23,9 @@ function cameraTarget(p: Player, pos: Vec) {
     y: y - 144 + ((anchor?.y ?? y) - 60 - y) * weight,
   };
 }
-function pose(p: Player) {
-  if (p.pose === "hurt" || p.pose === "defeat") return 9;
-  if (p.swimming) return p.tick % 18 < 9 ? 7 : 8;
-  if (p.dive || p.sliding) return 6;
-  if (!p.ground) return p.v.y < 0 ? 4 : 5;
-  if (p.skidding) return 4;
-  return Math.abs(p.speed) > 1
-    ? 1 +
-        (Math.floor(
-          p.tick / Math.max(3, Math.round(1700 / Math.abs(p.speed))),
-        ) %
-          3)
-    : 0;
-}
-
 export class LabScene extends Scene {
   constructor() {
     super("lab");
-  }
-  preload() {
-    this.load.spritesheet("poses", poses, { frameWidth: 48, frameHeight: 48 });
   }
   create() {
     const params = new URLSearchParams(location.search);
@@ -63,11 +45,11 @@ export class LabScene extends Scene {
     );
     const layer = this.textures.createCanvas("lab-map", 424, 240)!;
     this.add.image(0, 0, "lab-map").setOrigin(0);
-    const hero = this.add.sprite(0, 0, "poses");
+    const hero = this.add.sprite(0, 0, "movement");
     const overlay = this.textures.createCanvas("lab-debug", 424, 240)!;
     this.add.image(0, 0, "lab-debug").setOrigin(0);
     const ui = makeUI(index, reset, command);
-    const input = new LabInput(ui.pad, command);
+    const input = new Controls(ui.pad, command);
     const game = this.game;
     function reset(n: number) {
       lives = 5;

@@ -1,3 +1,4 @@
+import { saves } from "../ui/panels";
 import { Scene, Scenes } from "phaser";
 import { SCENE } from "../config/game";
 import { firstLevel } from "../levels/registry";
@@ -22,20 +23,16 @@ function showCoast(scene: Scene, title: boolean) {
       )
       .setDepth(i < 6 ? 4 : 0),
   );
-  const media = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused: boolean = scene.registry.get("motionPaused") ?? media.matches;
   const menu = mountMenu(
     title,
     () => scene.scene.start(title ? SCENE.coast : SCENE.title),
-    paused,
-    (value) => {
-      paused = value;
-      scene.registry.set("motionPaused", value);
-    },
+    (game) => scene.scene.start(SCENE.run, { game }),
   );
   let elapsed = 0;
   function animate(_time: number, delta: number) {
-    if (!paused && !document.hidden) elapsed += Math.min(delta, 50);
+    menu.pad();
+    if (!saves.settings.reduced && !document.hidden)
+      elapsed += Math.min(delta, 50);
     for (const [i, s] of stars.entries()) {
       s.setAlpha(Math.max(0, Math.cos(elapsed / 580 + i * 2.8)) ** 4);
     }
@@ -48,7 +45,7 @@ function showCoast(scene: Scene, title: boolean) {
   scene.events.on(Scenes.Events.UPDATE, animate);
   scene.events.once(Scenes.Events.SHUTDOWN, () => {
     scene.events.off(Scenes.Events.UPDATE, animate);
-    menu();
+    menu.destroy();
   });
 }
 export class TitleScene extends Scene {

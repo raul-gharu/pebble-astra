@@ -1,8 +1,10 @@
+import { RunScene } from "./scenes/RunScene";
 import { AUTO, Game } from "phaser";
 import { VIEW } from "./config/game";
 import { BootScene } from "./scenes/BootScene";
 import { TitleScene, CoastPreviewScene } from "./scenes/PreviewScenes";
 import "./ui/style.css";
+import "./ui/game.css";
 
 const game = new Game({
   type: AUTO,
@@ -11,7 +13,7 @@ const game = new Game({
   backgroundColor: "#58c9ef",
   render: { pixelArt: true },
   audio: { noAudio: true },
-  scene: [BootScene, TitleScene, CoastPreviewScene],
+  scene: [BootScene, TitleScene, CoastPreviewScene, RunScene],
   callbacks: {
     postBoot: ({ canvas }) => {
       canvas.setAttribute("aria-hidden", "true");

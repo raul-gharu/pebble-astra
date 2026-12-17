@@ -1,42 +1,123 @@
 import { firstLevel } from "../levels/registry";
+import { section } from "../levels/frostfall-coast/section";
+import type { Mode } from "../config/rules";
+import { Run } from "../systems/run";
+import {
+  saves,
+  newRun,
+  button,
+  panel,
+  settings,
+  warn,
+  applyPreferences,
+  menuPad,
+} from "./panels";
+
 export function mountMenu(
   title: boolean,
   next: () => void,
-  paused: boolean,
-  onPause: (value: boolean) => void,
+  start: (game: Run) => void,
 ) {
   const root = document.querySelector<HTMLElement>("#interface")!;
-  const heading = document.createElement("h1");
-  heading.textContent = title ? "Pebble the Penguin" : firstLevel.title;
-  const main = document.createElement("button");
-  main.className = "primary";
-  main.textContent = title ? "View coast" : "Back to title";
-  const motion = document.createElement("button");
-  motion.className = "motion";
-  const update = () => {
-    const name = paused ? "Play animation" : "Pause animation";
-    motion.setAttribute("aria-label", name);
-    motion.title = name;
-    motion.dataset.paused = String(paused);
-  };
-  update();
-  motion.onclick = () => {
-    paused = !paused;
-    onPause(paused);
+  let page: "main" | "mode" | "confirm" | "settings" = "main";
+  function choose() {
+    page = "mode";
+    const begin = (mode: Mode) => {
+      if (!saves.saved) return start(newRun(mode));
+      page = "confirm";
+      panel(
+        root,
+        "Replace saved run?",
+        "Starting again erases your unfinished run on this device.",
+        [
+          ["Keep saved run", show],
+          ["Replace run", () => start(newRun(mode))],
+        ],
+      );
+    };
+    panel(root, "Choose your mode", "Frostfall Coast  ·  Practice run", [
+      ["Standard · 3 hearts, 5 lives", () => begin("standard")],
+      ["Easy · 5 hearts, unlimited lives", () => begin("easy")],
+      ["Back", show],
+    ]);
+  }
+  function show() {
+    page = "main";
+    applyPreferences();
+    const heading = document.createElement("h1");
+    heading.textContent = title ? "Pebble the Penguin" : firstLevel.title;
+    root.dataset.screen = title ? "title" : "coast";
+    root.replaceChildren(heading);
+    if (title) {
+      const nav = document.createElement("nav");
+      nav.className = "title-nav";
+      if (saves.saved)
+        nav.append(
+          button(
+            "Continue",
+            () => {
+              const game = Run.restore(section, saves.saved);
+              if (game) start(game);
+            },
+            "primary",
+          ),
+        );
+      nav.append(button("New Game", choose, saves.saved ? "link" : "primary"));
+      const more = document.createElement("div");
+      more.className = "more";
+      more.append(
+        button("View coast", next, "link"),
+        button(
+          "Settings",
+          () => {
+            page = "settings";
+            settings(root, show);
+          },
+          "link",
+        ),
+      );
+      nav.append(more);
+      root.append(nav);
+    } else root.append(button("Back to title", next, "primary"));
+    const motion = button(
+      "",
+      () => {
+        saves.configure({ reduced: !saves.settings.reduced });
+        update();
+        warn(root);
+      },
+      "motion",
+    );
+    function update() {
+      const name = saves.settings.reduced
+        ? "Play animation"
+        : "Pause animation";
+      motion.setAttribute("aria-label", name);
+      motion.title = name;
+      motion.dataset.paused = String(saves.settings.reduced);
+    }
     update();
-  };
-  root.dataset.screen = title ? "title" : "coast";
-  root.replaceChildren(heading, main, motion);
-  main.onclick = next;
+    root.append(motion);
+    warn(root);
+  }
+  show();
+  function back() {
+    if (page !== "main") show();
+    else if (!title) next();
+  }
   const key = (event: KeyboardEvent) => {
     if (event.repeat) return;
-    if (event.key === "Escape" && !title) next();
-    else if (event.key === "Enter" && document.activeElement === document.body)
-      next();
+    if (event.key === "Escape") back();
+    if (event.key === "Enter" && document.activeElement === document.body)
+      root.querySelector("button")?.click();
   };
   window.addEventListener("keydown", key);
-  return () => {
-    window.removeEventListener("keydown", key);
-    root.replaceChildren();
+  const pad = menuPad(root, back);
+  return {
+    pad,
+    destroy() {
+      window.removeEventListener("keydown", key);
+      root.replaceChildren();
+    },
   };
 }

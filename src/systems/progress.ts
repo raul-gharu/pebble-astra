@@ -1,0 +1,126 @@
+import { points, rules, type Mode } from "../config/rules.ts";
+import type { Section } from "../levels/frostfall-coast/section.ts";
+
+export interface Progress {
+  ticks: number;
+  score: number;
+  gems: number;
+  awards: number;
+  taken: string[];
+  defeated: string[];
+  flags: string[];
+}
+export interface Snapshot {
+  schema: 1;
+  level: string;
+  content: string;
+  runId: string;
+  phase: "traversal";
+  mode: Mode;
+  hearts: number;
+  lives: number | null;
+  deaths: number;
+  earned: number;
+  anchor: string;
+  progress: Progress;
+  checkpoint: Progress | null;
+}
+export function emptyProgress(): Progress {
+  return {
+    ticks: 0,
+    score: 0,
+    gems: 0,
+    awards: 0,
+    taken: [],
+    defeated: [],
+    flags: [],
+  };
+}
+export function copyProgress(p: Progress): Progress {
+  return {
+    ...p,
+    taken: [...p.taken],
+    defeated: [...p.defeated],
+    flags: [...p.flags],
+  };
+}
+const record = (x: unknown): x is Record<string, unknown> =>
+  !!x && typeof x === "object" && !Array.isArray(x);
+function integer(x: unknown, max = Number.MAX_SAFE_INTEGER): x is number {
+  return typeof x === "number" && Number.isSafeInteger(x) && x >= 0 && x <= max;
+}
+function ids(
+  x: unknown,
+  limit: number,
+  valid: (id: string, i: number) => boolean,
+): x is string[] {
+  return (
+    Array.isArray(x) &&
+    x.length <= limit &&
+    new Set(x).size === x.length &&
+    x.every((id, i) => typeof id === "string" && valid(id, i))
+  );
+}
+function progress(p: unknown, map: Section, mode: Mode): p is Progress {
+  if (
+    !record(p) ||
+    !integer(p.ticks, 2 ** 40) ||
+    !ids(p.taken, map.items.size, (id) => map.items.has(id)) ||
+    !ids(p.defeated, map.enemies.size, (id) => map.enemies.has(id)) ||
+    !ids(p.flags, map.checks.length, (id, i) => map.checks[i]?.id === id)
+  )
+    return false;
+  const count = p.taken.filter(
+    (id) => map.items.get(id)?.kind === "gem",
+  ).length;
+  return (
+    count === p.gems &&
+    p.score === count * points.pebble + p.defeated.length * points.enemy &&
+    p.awards === (mode === "standard" ? Math.floor(count / points.extraAt) : 0)
+  );
+}
+export function validSnapshot(x: unknown, map: Section): x is Snapshot {
+  if (
+    !record(x) ||
+    x.schema !== 1 ||
+    x.level !== map.level ||
+    x.content !== map.version ||
+    x.phase !== "traversal" ||
+    typeof x.runId !== "string" ||
+    !/^[-a-zA-Z0-9_]{1,80}$/.test(x.runId) ||
+    (x.mode !== "standard" && x.mode !== "easy") ||
+    !integer(x.hearts, rules[x.mode].hearts) ||
+    x.hearts < 1 ||
+    typeof x.anchor !== "string" ||
+    !map.anchors.has(x.anchor) ||
+    !progress(x.progress, map, x.mode) ||
+    !integer(x.earned, 1000000) ||
+    !integer(x.deaths, 1000000)
+  )
+    return false;
+  const p = x.progress;
+  const next = map.checks[p.flags.length];
+  if (next && map.anchors.get(x.anchor)!.x >= next.x) return false;
+  if (x.mode === "standard") {
+    const maxAwards = Math.floor(
+      map.gifts.filter((g) => g.kind === "gem").length / points.extraAt,
+    );
+    if (
+      !integer(x.lives) ||
+      x.lives < 1 ||
+      x.lives !== rules.standard.lives + x.earned - x.deaths ||
+      x.earned < p.awards ||
+      x.earned > p.awards + x.deaths * maxAwards
+    )
+      return false;
+  } else if (x.lives !== null || x.earned !== 0) return false;
+  const saved = x.checkpoint;
+  if (!p.flags.length) return saved === null;
+  return (
+    progress(saved, map, x.mode) &&
+    saved.ticks <= p.ticks &&
+    saved.flags.length === p.flags.length &&
+    saved.taken.every((id) => p.taken.includes(id)) &&
+    saved.defeated.every((id) => p.defeated.includes(id))
+  );
+}

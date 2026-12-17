@@ -1,3 +1,4 @@
+import poses from "../render/poses.png";
 import { Scene } from "phaser";
 import { images } from "../assets/registry";
 import { SCENE } from "../config/game";
@@ -6,13 +7,17 @@ export class BootScene extends Scene {
     super(SCENE.boot);
   }
   preload() {
+    this.load.spritesheet("movement", poses, {
+      frameWidth: 48,
+      frameHeight: 48,
+    });
     for (const [key, path] of Object.entries(images)) {
       this.load.image(key, import.meta.env.BASE_URL + path);
     }
   }
   create() {
     const status = document.querySelector<HTMLElement>("#status")!;
-    const failed = Object.keys(images).filter(
+    const failed = [...Object.keys(images), "movement"].filter(
       (id) => !this.textures.exists(id),
     );
     if (failed.length) {

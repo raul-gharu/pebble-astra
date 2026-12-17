@@ -24,6 +24,7 @@ test("boot, keyboard navigation, motion and repeated scene changes", async ({
   await expect(page.locator("canvas")).toHaveAttribute("width", "424");
   await expect(page.locator("canvas")).toHaveAttribute("height", "240");
   await page.screenshot({ path: info.outputPath("title.png") });
+  await title.focus();
   await page.keyboard.press("Enter");
   await expect(coast).toBeVisible();
   await page.screenshot({ path: info.outputPath("coast.png") });
@@ -46,7 +47,7 @@ test("boot, keyboard navigation, motion and repeated scene changes", async ({
   }
   await expect(title).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator("button")).toHaveCount(2);
+  await expect(page.locator("button")).toHaveCount(4);
   expect(faults).toEqual([]);
 });
 test.describe("touch viewport", () => {

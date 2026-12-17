@@ -1,0 +1,19 @@
+{
+  "version": "coast-p3.1",
+  "start": 90,
+  "finish": 6300,
+  "checkpoints": [1840, 4320],
+  "health": [953, 2610, 5270],
+  "spikes": [1280, 2350, 4890, 5880],
+  "bots": [
+    ["plough-1", "frostbot", 548],
+    ["spring-1", "snowhopper", 1500],
+    ["plough-2", "frostbot", 2110],
+    ["fin-1", "aqua", 3210],
+    ["fin-2", "aqua", 3640],
+    ["spring-2", "snowhopper", 4080],
+    ["spring-3", "snowhopper", 4620],
+    ["plough-3", "frostbot", 5520],
+    ["spring-4", "snowhopper", 6070]
+  ]
+}

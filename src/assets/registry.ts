@@ -8,6 +8,7 @@ export const images = {
   logo: "assets/ui/logo.png",
   glint: "assets/ui/glint.png",
   icon: "assets/ui/icon.png",
+  objects: "assets/ui/coast.png",
 } as const;
 export type ImageId = keyof typeof images;
 

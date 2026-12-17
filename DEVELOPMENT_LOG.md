@@ -6,7 +6,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 
 - [x] 1 · Foundation
 - [x] 2 · Physics and lab
-- [ ] 3 · Core systems
+- [x] 3 · Core systems
 - [ ] 4 · Frostfall Coast
 - [ ] 5 · Chase and boss
 - [ ] 6 · Art and animation
@@ -45,3 +45,21 @@ The Phase 2 gate passed. The developer lab is available with `npm run lab` or by
 ### Next checkpoint
 
 Stop for review. Phase 3 begins only after the user requests it. Move health, lives, difficulty, enemy interactions, collectibles, checkpoints and safe save/restore into the core run systems. Keep the lab accessible for physics regressions.
+
+## Phase 3 · Core systems
+
+### 2026-12-17 · Playable practice stretch
+
+New Game now opens a short practice section of Frostfall Coast with the shared controller, HUD, pause, settings, save and quit, Continue, game over and results. The section provides a way to play the core rules before the three routes are built. It uses temporary art and remains separate from the developer lab. Nothing was published.
+
+- Added Frostbot, Snowhopper and Aqua Bot with deterministic patrols, warnings, attacks and recovery. Easy gives more warning and reduces reach while keeping player physics identical. Ordinary hits cost one heart and give two seconds of protection. Attacks, one-use hearts, score, flags and extra lives use stable IDs and the [run rules](docs/run-systems.md).
+- Standard spends a life and restarts the whole attempt. Easy restores its latest flag snapshot. The reset commits before the defeat banner. Saving keeps the latest safe location, current hearts, elapsed ticks and awards. Incompatible content is rejected. A change to the full map may invalidate practice progress.
+- Fixed a flag boundary at exact contact, removed an unsafe water position and covered every declared resume point. Pausing during the defeat banner now freezes that transition. Portrait phone menus use the extra height beneath the scene. Shared movement controls wait for gamepad release after a menu confirmation.
+- The locked offline npm install, type check, lint, 76 unit tests, level checks, production build and lab build passed. Validation covers 23 safe locations, 235 stones, three heart pickups, nine bots and two flags. The ten PNGs reproduced byte for byte with the asset generators. Production files total 1,656,038 bytes before HTTP compression including notices. Vite reported 412.37 kB gzip for the engine and 15.84 kB for game JavaScript. These sizes describe the build, not measured network traffic.
+- With right held from rest, Standard reached the finish on tick 1536 with 184 stones and Easy on tick 1587 with 183. With timed jumps and slides each finished on tick 1203 with 214 stones, six defeated bots and 22,600 points. Standard had seven lives left. These are simulation runs on this practice layout. A separate Chromium session saved a Standard run, changed viewport, continued and finished with 181 stones in 27 active seconds. See [browser captures](docs/evidence/phase3/).
+- The final production Playwright suite passed 27/27 across Chromium, WebKit and Firefox. All nine development lab checks passed across those engines. The first touch run searched for the wrong capitalization of the jump button's accessible name. Correcting that selector and rerunning the complete suite verified both orientations. Firefox initially crashed on tab creation in the sandbox. Running the same tests separately with approved process access worked. WebKit used the project-local host libraries documented in Phase 1.
+- Browser emulation does not establish real phone or controller performance. The current touch layout and default gamepad bindings are usable for testing. Remapping, adjustable layouts, full presentation and device verification remain open. Final art, the intro, music, the chase and boss are also pending.
+
+### Handoff to Phase 4
+
+Stop for user review. Next, author and connect Frostfall Express, Glacier Heights and Sapphire Depths within Frostfall Coast. Plan safe anchors for branches and loops, update the content version and test route switches, merging, camera coverage and checkpoint access in both modes.

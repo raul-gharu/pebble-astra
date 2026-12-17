@@ -94,4 +94,4 @@ for (let i = 0; i < 10; i++) {
   r(-9, 0, 4, 2, blue);
   if (i === 9) r(5, -8, 4, 2, ink);
 }
-writeFileSync("src/lab/poses.png", PNG.sync.write(png));
+writeFileSync("src/render/poses.png", PNG.sync.write(png));

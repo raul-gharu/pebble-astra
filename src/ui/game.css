@@ -1,0 +1,373 @@
+#interface [hidden] {
+  display: none !important;
+}
+.title-nav {
+  position: absolute;
+  left: 30%;
+  top: 62%;
+  width: 39%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  flex-direction: column;
+}
+.title-nav button {
+  position: static;
+  transform: none;
+  min-height: 0;
+}
+.title-nav .primary {
+  font-size: clamp(14px, 2.55cqw, 46px);
+  padding: 0.55em 1.35em 0.75em;
+  margin-bottom: 0.6cqw;
+}
+.title-nav .link {
+  color: white;
+  background: #12365df0;
+  font-size: max(12px, 1.6cqw);
+  font-weight: 750;
+  border-radius: 0.5em;
+  padding: 0.45em 0.95em;
+  white-space: nowrap;
+  min-width: 0;
+}
+.more {
+  display: flex;
+  gap: 0.6cqw;
+}
+.title-nav:has(> .link) {
+  top: 59%;
+  gap: 0.48cqw;
+}
+.shade,
+.defeat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #071e42ad;
+  z-index: 5;
+}
+.shade section {
+  background: #102b50;
+  border: solid 0.35cqw #85eaff;
+  box-shadow: 0 0.75cqw #062044;
+  border-radius: 2cqw;
+  width: min(55cqw, 760px);
+  text-align: center;
+  padding: 2.2cqw 3.4cqw;
+}
+.shade h2 {
+  font-size: max(19px, 3.2cqw);
+  letter-spacing: -0.04em;
+  margin: 0;
+  line-height: 1.08;
+}
+.shade p {
+  font-size: max(12px, 1.63cqw);
+  color: #c9edff;
+  font-weight: 600;
+  margin: 0.85em 0 1.1em;
+}
+.options {
+  display: grid;
+  gap: 0.85cqw;
+}
+.options button {
+  position: static;
+  min-height: 0;
+  border-radius: 0.6em;
+  background: #204975;
+  color: white;
+  font-size: max(13px, 1.85cqw);
+  font-weight: 800;
+  padding: 0.65em 0.85em;
+  border-bottom: 0.22em solid #0a1c37;
+}
+.options .gold {
+  color: #122e56;
+  background: #ffda52;
+  border-bottom-color: #d2842f;
+}
+.options button:focus-visible,
+.title-nav button:focus-visible {
+  outline: solid 0.25cqw #fff;
+  outline-offset: 0.13cqw;
+}
+.warning {
+  position: absolute;
+  bottom: 1%;
+  right: 1%;
+  max-width: 44%;
+  padding: 0.4em 0.85em;
+  background: #401e37;
+  color: #ffebae;
+  border-radius: 0.5em;
+  font-size: max(10px, 1.25cqw);
+  z-index: 7;
+}
+.stats {
+  position: absolute;
+  left: 2%;
+  top: 3%;
+  display: flex;
+  align-items: center;
+  width: 88%;
+  font-weight: 800;
+  font-size: 2.05cqw;
+  font-variant-numeric: tabular-nums;
+  gap: 1cqw;
+  pointer-events: none;
+  text-shadow: 0 0.12em #081e43;
+}
+.vitals,
+.score,
+.clock,
+.message {
+  display: flex;
+  align-items: center;
+  gap: 0.58cqw;
+  background: #092447eb;
+  border-radius: 1cqw;
+  padding: 0 1.15cqw;
+  height: 4.9cqw;
+  border: 1px solid #98ebff80;
+  box-shadow: 0 0.2cqw #06264950;
+}
+.vitals img {
+  width: 2.65cqw;
+  image-rendering: pixelated;
+}
+.stats .hearts {
+  color: #ff5c80;
+  font:
+    900 2.8cqw/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.13em;
+}
+.score .gem {
+  width: 1.65cqw;
+  height: 1.9cqw;
+  transform: rotate(23deg);
+  background: linear-gradient(45deg, #dc205d 32%, #ff62a7 33% 70%, #ffd7fa 71%);
+  border-radius: 37% 34% 49% 35%;
+  border: 0.14cqw solid #ffc6d8;
+}
+.score .points {
+  border-left: 1px solid #7abae7;
+  margin-left: 0.5em;
+  padding-left: 0.75em;
+  color: #ffdf72;
+}
+.clock {
+  margin-left: auto;
+}
+.gamepause {
+  background: #092447eb;
+  min-height: 0;
+  min-width: 0;
+  width: 5cqw;
+  top: 3%;
+  right: 2%;
+}
+.message {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.65cqw;
+  font-weight: 750;
+}
+.message:empty {
+  display: none;
+}
+.defeat {
+  font-size: 4cqw;
+  font-weight: 900;
+}
+.pad {
+  display: none;
+  align-items: center;
+  gap: 1.2cqw;
+  position: absolute;
+  bottom: 4%;
+  left: 3%;
+  width: 94%;
+  touch-action: none;
+  user-select: none;
+}
+.pad button {
+  position: static;
+  font-size: max(15px, 2cqw);
+  font-weight: 850;
+  color: white;
+  background: #0c274bbd;
+  border: 0.25cqw solid #fafaffaa;
+  min-width: 0;
+  width: 9.5cqw;
+  min-height: 0;
+  aspect-ratio: 1;
+  border-radius: 30%;
+  touch-action: none;
+}
+.pad button:active {
+  background: #2877a1;
+}
+.pad [data-action="slide"] {
+  margin-left: auto;
+}
+.pad [data-action="jump"] {
+  background: #ffda52df;
+  color: #081e43;
+}
+.strong .vitals,
+.strong .clock,
+.strong .message,
+.strong .score,
+.strong .pad button {
+  background: #00142e;
+  color: white;
+  border-color: white;
+}
+body.touch .pad {
+  display: flex;
+}
+@media (pointer: coarse) {
+  .pad {
+    display: flex;
+  }
+}
+@media (max-width: 700px) {
+  .title-nav {
+    width: 50%;
+    gap: 0.8cqw;
+  }
+  .title-nav .primary {
+    font-size: 3.25cqw;
+  }
+  .title-nav .link {
+    font-size: 2.7cqw;
+    padding: 0.44em 0.65em;
+  }
+  .shade section {
+    width: 82%;
+    padding: 2cqw 3cqw;
+  }
+  .shade p {
+    margin: 0.48em auto 0.7em;
+    font-size: 2.85cqw;
+  }
+  .shade h2 {
+    font-size: 4.6cqw;
+  }
+  .options button {
+    font-size: 3.3cqw;
+    padding: 0.65em 0.35em;
+  }
+  .options:has(button:nth-child(4)) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats {
+    font-size: 2.8cqw;
+    width: 85%;
+  }
+  .vitals,
+  .score,
+  .clock {
+    height: 7.5cqw;
+  }
+  .stats .hearts {
+    font-size: 3.6cqw;
+  }
+  .vitals img {
+    width: 3.4cqw;
+  }
+  .message {
+    font-size: 2.65cqw;
+    top: 19%;
+    white-space: nowrap;
+  }
+  .gamepause {
+    width: 8.5cqw;
+  }
+}
+@media (orientation: portrait) and (max-width: 960px) {
+  body:has(#interface[data-screen="play"]) main {
+    overflow: visible;
+  }
+  .pad {
+    top: 110%;
+    bottom: auto;
+    display: flex;
+    gap: 1.6cqw;
+  }
+  .pad button {
+    width: 14cqw;
+    font-size: 3.65cqw;
+    padding: 0;
+  }
+  .pad[hidden] {
+    display: none;
+  }
+  .shade section {
+    padding: 2.6cqw 4cqw;
+  }
+  .options button {
+    min-height: 9cqw;
+  }
+}
+
+/* Use the space beneath the wide scene for phone menus as well as controls. */
+@media (orientation: portrait) and (max-width: 700px) and (max-aspect-ratio: 4/5) {
+  body:has(#interface[data-screen="title"]) main {
+    overflow: visible;
+  }
+  .title-nav,
+  .title-nav:has(> .link) {
+    display: grid;
+    left: 50%;
+    top: 106%;
+    width: 88%;
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .title-nav .primary:only-of-type,
+  .more {
+    grid-column: 1 / -1;
+  }
+  .more {
+    gap: 8px;
+  }
+  .title-nav .primary,
+  .title-nav .link {
+    font-size: clamp(13px, 4cqw, 20px);
+    padding: 0.45em 0.3em;
+    min-height: 44px;
+    width: 100%;
+    margin: 0;
+  }
+  .title-nav .link {
+    border: 1px solid #5397c8;
+  }
+  .shade {
+    inset: -15% 0;
+  }
+  .shade section {
+    width: 92%;
+  }
+  .shade p {
+    font-size: max(12px, 3.1cqw);
+  }
+  .options button {
+    min-height: 44px;
+    font-size: max(13px, 3.4cqw);
+  }
+  .gamepause {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .stats {
+    width: calc(94% - 44px);
+  }
+}

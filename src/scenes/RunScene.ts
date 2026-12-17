@@ -1,0 +1,89 @@
+import { Scene, Scenes } from "phaser";
+import { SCENE } from "../config/game";
+import { Controls } from "../input/controls";
+import { FixedClock } from "../physics/clock";
+import { createCoast } from "../render/coast";
+import type { Run } from "../systems/run";
+import { gameUI } from "../ui/game";
+import { saves } from "../ui/panels";
+
+export class RunScene extends Scene {
+  constructor() {
+    super(SCENE.run);
+  }
+  create({ game }: { game: Run }) {
+    const clock = new FixedClock();
+    const view = createCoast(this, game, saves.settings);
+    const ui = gameUI(
+      game,
+      () => this.scene.start(SCENE.title),
+      (next) => this.scene.restart({ game: next }),
+      command,
+    );
+    const controls = new Controls(ui.pad, command);
+    controls.clear(); // Require a released gamepad confirm before the first jump.
+    let prior = game.player.p,
+      revision = -1;
+    function sync() {
+      if (revision !== game.revision) {
+        saves.save(game);
+        revision = game.revision;
+      }
+      ui.update();
+    }
+    function command(key: string) {
+      if (key === "blur") {
+        game.pause();
+        saves.save(game);
+      } else if (key === "restart") game.restart();
+      else if (["Escape", "KeyP"].includes(key)) {
+        if (game.status === "paused") {
+          if (ui.back()) return;
+          game.resume();
+        } else game.pause();
+      } else return;
+      prior = game.player.p;
+      controls.clear();
+      clock.reset();
+      sync();
+    }
+    const blur = () => command("blur");
+    const visibility = () => {
+      if (document.hidden) blur();
+    };
+    const listeners = new AbortController();
+    for (const name of ["blur", "pagehide"])
+      window.addEventListener(name, blur, { signal: listeners.signal });
+    document.addEventListener("visibilitychange", visibility, {
+      signal: listeners.signal,
+    });
+    function step() {
+      const before = game.player,
+        status = game.status;
+      prior = before.p;
+      game.step(controls.sample());
+      if (before !== game.player) prior = game.player.p;
+      if (status !== game.status) controls.clear();
+    }
+    function update(_time: number, ms: number) {
+      if (controls.pausePressed() && !document.hidden) command("KeyP");
+      if (game.status !== "playing" && game.status !== "defeat")
+        ui.padNavigation();
+      const alpha =
+        game.status === "playing" || game.status === "defeat"
+          ? clock.advance(ms / 1000, step)
+          : 1;
+      view.render(prior, alpha, ms);
+      sync();
+    }
+    sync();
+    this.events.on(Scenes.Events.UPDATE, update);
+    this.events.once(Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Scenes.Events.UPDATE, update);
+      listeners.abort();
+      controls.destroy();
+      view.destroy();
+      ui.destroy();
+    });
+  }
+}
