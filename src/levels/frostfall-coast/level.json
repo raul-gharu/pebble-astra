@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "frostfall-coast",
+  "title": "Frostfall Coast",
+  "music": "frostfall",
+  "previewLayers": ["sky", "peaks", "coast"],
+  "routes": ["Frostfall Express", "Glacier Heights", "Sapphire Depths"]
+}
