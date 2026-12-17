@@ -1,10 +1,25 @@
 # Pebble the Penguin
 
-**Phase 1 of 8 · Foundation**
+**Phase 2 of 8 · Playable physics lab**
 
-This build opens on Pebble overlooking Frostfall Coast. Choose **View coast** for an animated landscape, then **Back to title** to return. The scene change tests the game framework. Movement, playable routes, audio and run data arrive in later phases.
+Hold **Right** on the first course to take the loop from a standing start. Choose **Slow entry** and release the controls to see Pebble fall away and recover. Use **Space** to jump and **Shift** to slide. Press Shift again in the air to dive. The [lab guide](docs/physics.md) covers all 14 presets, the controls and the contact solver.
 
-![Title scene](docs/evidence/title.png)
+![Loop diagnostic](docs/evidence/apex.png)
+
+## Run the lab
+
+With Node.js 24 LTS and npm 11, run these commands from this directory.
+
+```sh
+npm ci
+npm run lab
+```
+
+If the browser stays closed, use the printed local address with `/?lab` appended. To try the prebuilt lab without installing Node packages, serve the supplied `lab-dist/` folder over HTTP. For example, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory lab-dist` and open http://127.0.0.1:4173/. Rebuild that folder with `npm run build:lab`.
+
+## Normal game preview
+
+The ordinary build still opens on the title and coast panorama. The developer courses are excluded from that build. The production level, full run systems and audio belong to later phases.
 
 ## Start locally
 

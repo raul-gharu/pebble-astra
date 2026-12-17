@@ -16,8 +16,10 @@
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "validate:levels": "node --disable-warning=ExperimentalWarning scripts/validate-levels.ts",
-    "assets:generate": "node scripts/art.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run validate:levels && npm run build"
+    "assets:generate": "node scripts/art.mjs && node scripts/lab-art.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run validate:levels && npm run build",
+    "lab": "vite --open /?lab",
+    "build:lab": "vite build --mode lab --outDir lab-dist"
   },
   "dependencies": {
     "phaser": "4.3.0"

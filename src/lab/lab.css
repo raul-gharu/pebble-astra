@@ -1,0 +1,285 @@
+body.lab {
+  background: #08172b;
+  color: #edf7ff;
+  font-family: system-ui, sans-serif;
+  overflow: auto;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+}
+#bench {
+  width: min(
+    1150px,
+    calc(100vw - 52px),
+    max(680px, calc((100dvh - 224px) * 1.766))
+  );
+  padding: 16px 0;
+  flex: none;
+}
+#bench main {
+  width: 100%;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px #375474;
+  isolation: isolate;
+}
+#bench header,
+.tools,
+.labbrand,
+#bench footer,
+.legend,
+.lab-hud,
+.touchpad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#bench header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.labbrand {
+  font-size: 21px;
+  letter-spacing: -0.8px;
+  gap: 10px;
+}
+.labbrand img {
+  width: 36px;
+  image-rendering: pixelated;
+  background: #95e9ff;
+  border-radius: 10px;
+}
+#bench button,
+#bench select {
+  position: static;
+  min-height: 36px;
+  color: #e2f0ff;
+  background: #142d47;
+  border: 1px solid #304d68;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#bench select {
+  color: #84eafa;
+  max-width: 190px;
+}
+#bench button:hover {
+  background: #244b67;
+}
+#bench [data-cmd="KeyP"],
+#bench button[aria-pressed="true"] {
+  background: #88ebef;
+  color: #0c233e;
+  min-width: 80px;
+}
+#bench #interface {
+  pointer-events: none;
+}
+.lab-hud,
+.tick,
+.notice {
+  position: absolute;
+  top: 4cqw;
+  left: 3cqw;
+  background: #092440e8;
+  font-weight: 700;
+  border-radius: 1.2cqw;
+  line-height: 1;
+  padding: 1cqw 1.4cqw;
+}
+.lab-hud,
+.tick {
+  top: 2.6cqw;
+  left: 2.6cqw;
+  font-size: 1.7cqw;
+}
+.hearts {
+  color: #ff6678;
+  letter-spacing: 0.2em;
+  font-size: 2.3cqw;
+}
+.lives {
+  border-left: 1px solid #618093;
+  padding-left: 0.7em;
+}
+.tick {
+  left: auto;
+  right: 2.6cqw;
+  top: 2.6cqw;
+  font: 600 1.5cqw monospace;
+}
+.notice {
+  top: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.1cqw;
+}
+.readout {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.45fr 0.85fr 1.45fr 1.55fr 0.5fr;
+  gap: 4px;
+  margin-top: 16px;
+  border-bottom: 1px solid #203958;
+  padding: 0 0 14px;
+}
+.readout small {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8ca9c6;
+  font-weight: 700;
+}
+.readout output {
+  display: block;
+  font:
+    600 clamp(12px, 1.25vw, 16px) ui-monospace,
+    monospace;
+  margin-top: 4px;
+}
+.readout div:first-child output {
+  color: #82edf2;
+  text-transform: capitalize;
+}
+#bench footer {
+  justify-content: space-between;
+  color: #bcd0e6;
+  font-size: 13px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.legend {
+  font-size: 12px;
+  color: #a5c4db;
+}
+kbd {
+  padding: 3px 6px;
+  background: #152e48;
+  color: white;
+  border: 1px solid #375677;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.touchpad {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #bench {
+    width: calc(100vw - 20px);
+  }
+  .touchpad {
+    display: flex;
+    justify-content: center;
+    padding-top: 16px;
+    gap: 1.5vw;
+    touch-action: none;
+    user-select: none;
+  }
+  #bench .touchpad button {
+    height: 54px;
+    min-width: 12vw;
+    padding: 0 6px;
+    font-size: 16px;
+  }
+  #bench .touchpad button:last-child {
+    background: #ffd85a;
+    color: #142d47;
+  }
+  .legend {
+    display: none;
+  }
+  #bench .tools {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #bench .tools > * {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 0 9px;
+  }
+  .readout {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 12px;
+  }
+  .readout small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .readout output {
+    font-size: 11px;
+  }
+  .lab-hud,
+  .tick {
+    font-size: 2.4cqw;
+  }
+  .hearts {
+    font-size: 3cqw;
+  }
+  .notice {
+    font-size: 3cqw;
+    top: 20%;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  #bench {
+    width: min(100vw, 176.66dvh);
+    position: relative;
+    padding: 0;
+  }
+  #bench header {
+    position: absolute;
+    z-index: 3;
+    top: 1%;
+    left: 2%;
+    right: 2%;
+    justify-content: center;
+  }
+  #bench .labbrand,
+  .readout,
+  #bench footer,
+  .tick,
+  .lab-hud {
+    display: none;
+  }
+  #bench .touchpad {
+    position: absolute;
+    bottom: 3%;
+    left: 2%;
+    right: 2%;
+    z-index: 2;
+  }
+  #bench .touchpad button {
+    min-width: 8%;
+    opacity: 0.8;
+  }
+  #bench .touchpad [data-action="slide"] {
+    margin-left: auto;
+  }
+}
+@media (max-width: 520px) and (orientation: portrait) {
+  #bench .labbrand {
+    width: 100%;
+    font-size: 18px;
+  }
+  #bench .tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 100%;
+  }
+  #bench .tools select {
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: none;
+  }
+  #bench .tools button {
+    min-width: 0;
+    padding: 0 4px;
+  }
+  #bench .touchpad button {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+  }
+}

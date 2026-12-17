@@ -8,6 +8,8 @@
 
 Rendering uses Phaser's [scene lifecycle](https://docs.phaser.io/api-documentation/class/scene) and the rounded pixel-art mode documented in the installed Phaser 4 Pixel Art Guide. Only cosmetic motion depends on render delta. The engine has its own Vite chunk for caching.
 
-## Phase 2 boundary
+## Phase 2 simulation
 
-Keep the upcoming controller, surface geometry and collision fixtures independent of Phaser. Pass normalized action snapshots into a fixed 60 Hz simulation using world pixels and seconds. Render interpolated snapshots and clear accumulated time on pause. Start in a development-only physics lab. Section 5 and checks P01–P07 in the design baseline define the acceptance criteria, including real contact, safe detachment and recovery. This build contains no simulation or gameplay timers.
+BootScene conditionally imports LabScene when the development URL includes the lab parameter or the explicit lab build mode is selected. The ordinary production bundle drops the import. The lab reuses preview backgrounds, adds developer sprites, draws tracks from collision data and keeps the instruments in HTML. Its textures and DOM handlers are released on shutdown.
+
+The controller receives one normalized snapshot per fixed tick from the input adapter. A Terrain supplies the grid, surface frames and moving obstacles. The renderer reads position, contact and pose after simulation. Physics, fixtures and action definitions have no Phaser or DOM dependency. See the [physics guide](physics.md) for units and collision assumptions. The temporary lab attempt counter belongs to the scene. Replace that policy with the run-state system during Phase 3.

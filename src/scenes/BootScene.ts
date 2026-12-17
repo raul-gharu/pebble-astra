@@ -21,6 +21,19 @@ export class BootScene extends Scene {
       return;
     }
     status.hidden = true;
+    if (
+      (import.meta.env.DEV &&
+        new URLSearchParams(location.search).has("lab")) ||
+      import.meta.env.MODE === "lab"
+    ) {
+      import("../lab/LabScene")
+        .then(({ LabScene }) => this.scene.add("lab", LabScene, true))
+        .catch(() => {
+          status.hidden = false;
+          status.textContent = "Lab failed to load. Reload to try again.";
+        });
+      return;
+    }
     this.scene.start(SCENE.title);
   }
 }

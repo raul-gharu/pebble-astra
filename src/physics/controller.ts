@@ -1,0 +1,400 @@
+import { tuning as P } from "../config/physics.ts";
+import { idle, type Actions } from "../input/actions.ts";
+import { dt } from "./clock.ts";
+import {
+  approach,
+  cap,
+  clamp,
+  diff,
+  dot,
+  plus,
+  scale,
+  type Vec,
+} from "./math.ts";
+import {
+  at,
+  centre,
+  frame,
+  offset,
+  type Block,
+  type Contact,
+  type Terrain,
+  type Surface,
+} from "./surfaces.ts";
+import { distance, sweep, sweepBox } from "./collision.ts";
+
+function moving(b: Block | undefined, time: number, h: number) {
+  return b?.motion
+    ? scale(diff(offset(b, time + h), offset(b, time)), 1 / h)
+    : { x: 0, y: 0 };
+}
+export function reaction(c: Contact, r: number, speed: number) {
+  const { surface: e, s } = c;
+  return (speed * speed * e.k) / (1 - r * e.k) - P.gravity * frame(e, s).n.y;
+}
+export class Player {
+  readonly world: Terrain;
+  p: Vec;
+  v: Vec = { x: 0, y: 0 };
+  ground: Contact | null = null;
+  speed = 0;
+  facing = 1;
+  time = 0;
+  tick = 0;
+  radius: number = P.standing;
+  dive = false;
+  usedDive = false;
+  swimming = false;
+  skidding = false;
+  hurt = 0;
+  hearts = 3;
+  lastEvent = "";
+  private grace = 0;
+  private queued = 0;
+  private jumpActive = false;
+  private reenter = 0;
+  constructor(world: Terrain, position: Vec) {
+    this.world = world;
+    this.p = { ...position };
+  }
+  get sliding() {
+    return this.radius === P.tucked;
+  }
+  get pose() {
+    if (this.hearts === 0) return "defeat";
+    if (this.hurt > 1.72) return "hurt";
+    if (this.swimming) return "swim";
+    if (this.dive) return "dive";
+    if (!this.ground) return this.v.y < 0 ? "rise" : "fall";
+    if (this.sliding) return "slide";
+    if (this.skidding) return "skid";
+    const v = Math.abs(this.speed);
+    return v < 1 ? "idle" : v < 120 ? "walk" : v < 320 ? "run" : "sprint";
+  }
+  private attach(c: Contact, speed: number, time: number) {
+    this.ground = c;
+    this.p = centre(c, this.radius, time);
+    this.speed = clamp(speed, -P.limit, P.limit);
+    this.v = plus(
+      scale(frame(c.surface, c.s).t, this.speed),
+      moving(c.surface.block, time, dt / P.substeps),
+    );
+    this.grace = P.coyote;
+    this.jumpActive = false;
+    this.usedDive = false;
+    this.dive = false;
+  }
+  spawn(c: Contact, speed = 0) {
+    this.attach(c, speed, this.time);
+    if (speed) this.facing = Math.sign(speed);
+  }
+  private leave(reason: string) {
+    this.ground = null;
+    this.lastEvent = reason;
+  }
+  private resize(tuck: boolean) {
+    if (tuck === this.sliding) return;
+    const next = tuck ? P.tucked : P.standing;
+    const target = this.ground ? centre(this.ground, next, this.time) : this.p;
+    if (!tuck) {
+      for (const item of this.world.nearby(target, target, next)) {
+        if (
+          "top" in item &&
+          item.block !== this.ground?.surface.block &&
+          !item.block.oneWay &&
+          distance(target, at(item.block, this.time)) < next - P.skin
+        )
+          return;
+      }
+    }
+    this.p = target;
+    this.radius = next;
+  }
+  private jump() {
+    const c = this.ground;
+    const n = c ? frame(c.surface, c.s).n : { x: 0, y: -1 };
+    if (!c) this.v.y = Math.min(this.v.y, 0);
+    this.v = cap(plus(this.v, n, P.jump), P.limit);
+    this.grace = 0;
+    this.queued = 0;
+    this.jumpActive = true;
+    this.leave("jump");
+  }
+  private water(a: Actions, h: number) {
+    this.reenter = Math.max(0, this.reenter - h);
+    const margin = this.swimming ? P.waterMargin : -P.waterMargin;
+    const zone = this.world.water.find(
+      (b) =>
+        this.p.x >= b.x - margin &&
+        this.p.x <= b.x + b.w + margin &&
+        this.p.y >= b.y - margin &&
+        this.p.y <= b.y + b.h + margin,
+    );
+    if (!this.swimming && zone && !this.reenter) {
+      this.swimming = true;
+      this.jumpActive = false;
+      this.grace = 0;
+      this.queued = 0;
+      this.dive = false;
+      this.usedDive = false;
+      this.resize(false);
+      this.leave("splash");
+      this.v = cap(scale(this.v, 0.68), P.swim);
+    } else if (
+      this.swimming &&
+      (!zone || (this.queued > 0 && this.p.y < zone.y + 22))
+    ) {
+      const launch = !!zone || (a.y < 0 && this.v.y < -95);
+      this.swimming = false;
+      if (launch) {
+        this.v.y = Math.min(-P.jump * 0.86, this.v.y);
+        this.jumpActive = !!zone;
+      }
+      this.reenter = 0.09;
+      this.queued = 0;
+      this.lastEvent = launch ? "breach" : "exit";
+    }
+  }
+  private groundStep(a: Actions, h: number) {
+    const c = this.ground!;
+    const { surface: e, s } = c;
+    const f = frame(e, s);
+    if (reaction(c, this.radius, this.speed) < -P.releaseTolerance) {
+      this.leave("detach");
+      this.grace = 0;
+      this.airStep(a, h, e);
+      return;
+    }
+    const traction = P.drag[e.material];
+    const input = clamp(a.x, -1, 1);
+    const dir = Math.sign(input);
+    const opposing = this.speed * input < 0;
+    this.skidding = opposing && Math.abs(this.speed) > 175 && !this.sliding;
+    if (input && this.sliding && !a.slide && Math.abs(this.speed) < 80) {
+      // A forced crouch under a lintel must never trap a stopped player.
+      this.speed = approach(this.speed, dir * 80, P.drive * h);
+    } else if (input && !this.sliding) {
+      if (opposing) this.speed = approach(this.speed, 0, P.brake * h);
+      else if (Math.abs(this.speed) < P.run)
+        this.speed = approach(
+          this.speed,
+          dir * P.run,
+          P.drive * Math.abs(input) * h,
+        );
+      else if (Math.abs(this.speed) > P.run)
+        this.speed = approach(this.speed, dir * P.run, traction.run * h);
+    } else {
+      const friction = this.sliding ? traction.slide : traction.run;
+      this.speed = approach(
+        this.speed,
+        0,
+        (friction + (opposing ? P.brake : 0)) * h,
+      );
+    }
+    const downhill = P.gravity * f.t.y;
+    // Static friction holds on gentle slopes instead of accumulating tiny steps.
+    if (input || this.speed !== 0 || Math.abs(downhill) > traction.run)
+      this.speed += downhill * h;
+    if (this.sliding && Math.abs(this.speed) > P.slide)
+      this.speed = approach(
+        this.speed,
+        Math.sign(this.speed) * P.slide,
+        45 * h,
+      );
+    this.speed = clamp(this.speed, -P.limit, P.limit);
+    if (Math.abs(this.speed) < 1e-7) this.speed = 0;
+    if (Math.abs(this.speed) > 1) this.facing = Math.sign(this.speed);
+    // Consume centre distance, including the unused part at each connected seam.
+    let amount = this.speed * h;
+    let edge = e,
+      along = s,
+      exit = false;
+    for (let joins = 0; joins < 12; joins++) {
+      const factor = 1 - this.radius * edge.k;
+      const target = along + amount / factor;
+      const bounded = clamp(target, 0, edge.length);
+      amount -= (bounded - along) * factor;
+      along = bounded;
+      if (bounded === target) break;
+      const next = target < 0 ? edge.previous : edge.next;
+      if (!next) {
+        exit = true;
+        break;
+      }
+      edge = next;
+      along = amount < 0 ? edge.length : 0;
+    }
+    const contact = { surface: edge, s: along };
+    const destination = centre(contact, this.radius, this.time + h);
+    const move = diff(destination, this.p);
+    const hit = sweep(this.world, this.p, move, this.radius, this.time, h, e);
+    if (hit) {
+      this.p = plus(plus(this.p, move, hit.u), hit.n, hit.push + P.skin);
+      if (hit.contact) {
+        this.attach(hit.contact, this.speed, this.time + h);
+        return;
+      }
+      const alongAtHit = clamp(
+        s + (this.speed * h * hit.u) / (1 - this.radius * e.k),
+        0,
+        e.length,
+      );
+      if (Math.abs(dot(hit.n, f.t)) > 0.01) {
+        this.speed = 0;
+        const correction = dot(
+          diff(
+            this.p,
+            centre({ surface: e, s: alongAtHit }, this.radius, this.time + h),
+          ),
+          f.t,
+        );
+        this.attach(
+          {
+            surface: e,
+            s: clamp(
+              alongAtHit + correction / (1 - this.radius * e.k),
+              0,
+              e.length,
+            ),
+          },
+          0,
+          this.time + h,
+        );
+      } else this.leave("blocked");
+      return;
+    }
+    this.attach(contact, this.speed, this.time + h);
+    if (exit) {
+      this.p = plus(this.p, frame(edge, along).t, amount);
+      this.leave("edge");
+    }
+  }
+  private airStep(a: Actions, h: number, departed?: Surface) {
+    this.skidding = false;
+    if (this.swimming) {
+      const axis = cap({ x: a.x, y: a.y }, 1);
+      this.v = cap(
+        plus(scale(this.v, Math.exp(-P.drift * h)), axis, P.paddle * h),
+        P.swim,
+      );
+      if (a.x) this.facing = Math.sign(a.x);
+    } else {
+      if (a.x && !this.dive) {
+        if (this.v.x * a.x < 0 || Math.abs(this.v.x) < P.run)
+          this.v.x = approach(
+            this.v.x,
+            Math.sign(a.x) * P.run,
+            P.airDrive * Math.abs(a.x) * h,
+          );
+        this.facing = Math.sign(a.x);
+      }
+      this.v = cap({ x: this.v.x, y: this.v.y + P.gravity * h }, P.limit);
+    }
+    let remaining = h;
+    for (let pass = 0; pass < 5 && remaining > 1e-8; pass++) {
+      const now = this.time + h - remaining;
+      const delta = scale(this.v, remaining);
+      const hit = sweep(
+        this.world,
+        this.p,
+        delta,
+        this.radius,
+        now,
+        remaining,
+        undefined,
+        departed,
+      );
+      if (!hit) {
+        this.p = plus(this.p, delta);
+        return;
+      }
+      this.p = plus(plus(this.p, delta, hit.u), hit.n, hit.push + P.skin);
+      const obstacle = moving(hit.block, now, remaining);
+      remaining *= 1 - hit.u;
+      const relative = diff(this.v, obstacle);
+      const closing = dot(relative, hit.n);
+      if (hit.contact && !this.swimming && hit.n.y < -0.05 && closing <= 0) {
+        const c = hit.contact;
+        const v = dot(relative, frame(c.surface, c.s).t);
+        this.attach(c, v, this.time + h - remaining);
+        this.lastEvent = "land";
+        if (remaining > 1e-8) {
+          const start = this.time;
+          this.time += h - remaining;
+          this.groundStep(a, remaining);
+          this.time = start;
+        }
+        return;
+      }
+      if (closing < 0) this.v = plus(this.v, hit.n, -closing);
+    }
+  }
+  step(a: Actions = idle) {
+    if (!this.hearts) return;
+    this.tick++;
+    this.hurt = Math.max(0, this.hurt - dt);
+    if (a.pressJump) this.queued = P.buffer;
+    const h = dt / P.substeps;
+    for (let i = 0; i < P.substeps; i++) {
+      this.time = (this.tick - 1) * dt + i * h;
+      this.water(a, h);
+      if (this.ground)
+        this.resize(a.slide && Math.abs(this.speed) >= P.slideMin);
+      const canJump = this.ground || this.grace > 1e-8;
+      if (!this.swimming && canJump && this.queued > 0) this.jump();
+      else if (
+        !this.swimming &&
+        !this.ground &&
+        i === 0 &&
+        a.pressSlide &&
+        !this.usedDive
+      ) {
+        this.dive = true;
+        this.usedDive = true;
+        this.jumpActive = false;
+        this.grace = 0;
+        this.v = cap(
+          {
+            x: this.v.x + this.facing * P.diveForward,
+            y: Math.max(100, this.v.y + P.diveDown),
+          },
+          P.dive,
+        );
+        this.lastEvent = "dive";
+      }
+      if (this.jumpActive && !a.jump) {
+        if (this.v.y < 0) this.v.y *= P.cut;
+        this.jumpActive = false;
+      }
+      this.grace = Math.max(0, this.grace - h);
+      this.queued = Math.max(0, this.queued - h);
+      const from = this.p;
+      if (this.ground) this.groundStep(a, h);
+      else this.airStep(a, h);
+      if (this.hurt < 1e-8)
+        for (const hazard of this.world.hazards) {
+          const move = diff(
+            offset(hazard, this.time + h),
+            offset(hazard, this.time),
+          );
+          if (
+            sweepBox(
+              from,
+              diff(diff(this.p, from), move),
+              this.radius,
+              at(hazard, this.time),
+            )
+          ) {
+            this.hearts--;
+            this.hurt = P.invulnerable;
+            this.leave("damage");
+            this.v = { x: -this.facing * 140, y: -215 };
+            this.grace = 0;
+            this.dive = false;
+            break;
+          }
+        }
+    }
+    this.time = this.tick * dt;
+  }
+}
