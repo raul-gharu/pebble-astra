@@ -1,3 +1,4 @@
+import { hazard } from "../entities/machinery.ts";
 import { points, rules, defeatTicks, type Mode } from "../config/rules.ts";
 import { tuning } from "../config/physics.ts";
 import { sample, contact } from "../entities/bots.ts";
@@ -145,7 +146,7 @@ export class Run {
   private collect(from: Vec) {
     const p = this.player;
     const move = diff(p.p, from);
-    for (const item of this.map.gifts) {
+    for (const item of this.map.nearbyGifts(p.p.x, 42)) {
       if (Math.abs(item.x - p.p.x) > 42) continue;
       const r = item.kind === "gem" ? 7 : 8;
       if (
@@ -198,9 +199,30 @@ export class Run {
       diving = p.dive,
       sliding = p.sliding,
       health = p.hearts;
+    if (
+      a.y > 0.5 &&
+      p.ground?.surface.branch === "main" &&
+      this.map.gateAt(p.p.x)
+    )
+      p.dropThrough();
     p.step(a);
     g.ticks++;
-    if (!p.hearts || p.p.y > 385 || p.p.x < -80) {
+    for (const t of this.map.threats) {
+      if (Math.abs(t.x - p.p.x) > 50 || p.hurt > 0) continue;
+      const next = hazard(t, g.ticks, this.mode);
+      const before = hazard(t, g.ticks - 1, this.mode);
+      if (
+        next.live &&
+        sweepBox(
+          from,
+          diff(diff(p.p, from), diff(next, before)),
+          p.radius,
+          before,
+        )
+      )
+        p.damage();
+    }
+    if (!p.hearts || p.p.y > this.map.bottom || p.p.x < -80) {
       this.lose();
       return;
     }

@@ -1,3 +1,5 @@
+import { steer } from "./traverse";
+import { beds, basinAt } from "../../src/levels/frostfall-coast/geometry";
 import { describe, test, expect } from "vitest";
 import {
   section,
@@ -115,7 +117,7 @@ describe("G02–G04 attempts, lives and flags", () => {
     const g = game();
     expect(g.lives).toBe(5);
     g.player.hearts = 1;
-    at(g, 1840);
+    at(g, section.checks[0]!.x);
     wait(g, 1);
     expect(g.player.hearts).toBe(3);
     g.player.hearts = 2;
@@ -135,7 +137,7 @@ describe("G02–G04 attempts, lives and flags", () => {
     const g = game();
     for (let n = 0; n < 5; n++) {
       g.player.ground = null;
-      g.player.p.y = 410;
+      g.player.p.y = section.bottom + 30;
       wait(g, defeatTicks + 1);
     }
     expect(g.lives).toBe(0);
@@ -210,7 +212,7 @@ describe("S01–S02 saves", () => {
     const mem = new Memory(),
       store = new Saves(() => mem, section);
     const g = game("easy");
-    at(g, 1841);
+    at(g, section.checks[0]!.x + 1);
     g.step(idle);
     g.player.hearts = 2;
     g.player.ground = null;
@@ -227,10 +229,9 @@ describe("S01–S02 saves", () => {
   });
   test("safe water anchor resumes stationary underwater", () => {
     const g = game();
-    at(g, 1845);
-    g.step(idle);
+    const a = section.safe.find((a) => a.waterY !== undefined)!;
     g.player.ground = null;
-    g.player.p = { x: 3001, y: 110 };
+    g.player.p = { x: a.x + 1, y: a.waterY! };
     g.step(idle);
     const resumed = Run.restore(section, g.snapshot())!;
     expect(resumed.player.swimming).toBe(true);
@@ -258,7 +259,7 @@ describe("S01–S02 saves", () => {
   test("rejects duplicate IDs, invented rewards and inconsistent rollback", () => {
     const g = game();
     gems(g, 20);
-    at(g, 1841);
+    at(g, section.checks[0]!.x + 1);
     g.step(idle);
     for (const patch of [
       { taken: ["stone-175", "stone-175"] },
@@ -302,14 +303,17 @@ describe("S01–S02 saves", () => {
 });
 describe("ordinary simulated routes", () => {
   test.each(["standard", "easy"] as const)(
-    "finishes %s with horizontal input, no teleport or debug state",
+    "finishes %s on the main line with only player actions",
     (mode) => {
       const g = game(mode),
         m = new Memory(),
         s = new Saves(() => m, section);
       s.configure({ contrast: true });
-      for (let n = 0; n < 2100 && g.status === "playing"; n++)
-        g.step(actions(1));
+      let input = idle;
+      for (let n = 0; n < 10800 && g.status === "playing"; n++) {
+        input = steer(g, "main", input);
+        g.step(input);
+      }
       expect(g.status).toBe("finished");
       expect(g.progress.flags.length).toBe(2);
       expect(g.progress.gems).toBeGreaterThan(100);
@@ -332,7 +336,10 @@ test("all declared resume anchors are outside hazards and above the seabed", () 
     const save = g.snapshot()!;
     save.anchor = a.id;
     const restored = Run.restore(section, save)!;
-    if (a.waterY !== undefined) expect(a.waterY + 13).toBeLessThan(floor(a.x));
+    if (a.waterY !== undefined)
+      expect(a.waterY + 13).toBeLessThan(
+        floor(a.x, beds.find((b) => b.id === basinAt(a.x)?.id)!.edges),
+      );
     expect(section.bots.every((b) => Math.abs(b.x - a.x) > 125)).toBe(true);
     expect(
       section.world.hazards.every((b) => Math.abs(b.x + b.w / 2 - a.x) > 65),
@@ -365,13 +372,8 @@ test.each(["standard", "easy"] as const)(
   (mode) => {
     const g = game(mode);
     let input = idle;
-    while (g.status === "playing" && g.progress.ticks < 2400) {
-      const x = g.player.p.x;
-      const jump = section.world.hazards.some(
-        (h) => x >= h.x - 100 && x < h.x + 30,
-      );
-      const slide = section.bots.some((b) => x >= b.x - 120 && x < b.x + 70);
-      input = actions(1, 0, jump, slide, input);
+    while (g.status === "playing" && g.progress.ticks < 10800) {
+      input = steer(g, "low", input);
       g.step(input);
     }
     expect(g.status).toBe("finished");

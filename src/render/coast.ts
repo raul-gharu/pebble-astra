@@ -6,56 +6,10 @@ import { clamp, plus, diff, type Vec } from "../physics/math";
 import type { Run } from "../systems/run";
 import type { Preferences } from "../systems/storage";
 
-const colour = [
-  "#ebffff",
-  "#b5efff",
-  "#7bddf0",
-  "#56b3da",
-  "#327bb8",
-  "#245c95",
-  "#1e427b",
-  "#1a3262",
-];
-// Precompute the precise surface height and static ice wall once per section.
-function cliff(width: number) {
-  const land = document.createElement("canvas");
-  land.width = width;
-  land.height = 480;
-  const ctx = land.getContext("2d")!;
-  for (let x = 0; x < width; x++) {
-    const y = Math.round(floor(x)) + 30;
-    const seed = (x * 71) % 103;
-    const tooth = Math.round(4 * Math.sin(x / 9) + 2 * Math.sin(x / 4));
-    const crack = 14 - Math.abs(14 - (x % 28));
-    const depths = [
-      0,
-      5 + (seed % 2),
-      10 + Math.round(tooth / 2),
-      18 + tooth,
-      27 + tooth + crack,
-      38 + crack * 1.6,
-      60 + crack * 2,
-      115 + tooth,
-    ];
-    for (let n = 0; n < depths.length; n++) {
-      const start = Math.round(depths[n]!),
-        end = Math.round(depths[n + 1] ?? 480);
-      ctx.fillStyle = colour[n]!;
-      ctx.fillRect(x, y + start, 1, end - start);
-    }
-    if (x % 28 === 8 || x % 28 === 9) {
-      ctx.fillStyle = "#95f4f6";
-      ctx.fillRect(x, y + 21, 1, 6 + crack);
-      ctx.fillStyle = "#3b8bbd";
-      ctx.fillRect(x, y + 58, 1, 24 + crack);
-    }
-    if (x % 21 === 0) {
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x, y + 9, 5, 2);
-    }
-  }
-  return land;
-}
+import { CoastCamera } from "./camera";
+import { iceStrips, obstacles } from "./terrain";
+import { scenery } from "./scenery";
+import { coast, shelves } from "../levels/frostfall-coast/geometry";
 export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   const backgrounds = ["sky", "peaks", "coast"].map((k) =>
     scene.add.image(0, 0, k).setOrigin(0),
@@ -66,12 +20,13 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   const image = scene.textures
     .get("objects")
     .getSourceImage() as HTMLImageElement;
-  const ice = cliff(Math.ceil(game.map.finish + 460));
-  const water = game.map.world.water[0]!;
+  const ice = iceStrips();
+  const vista = scene.textures
+    .get("vistas")
+    .getSourceImage() as HTMLImageElement;
   scene.add.image(0, 0, "section").setOrigin(0);
   const sprite = scene.add.sprite(0, 0, "movement");
-  let cam = { x: 0, y: 0 },
-    last = game.player;
+  const cam = new CoastCamera();
   function draw(frame: number, x: number, y: number, flip = false) {
     if (x < -32 || x > 456 || y < -32 || y > 272) return;
     x = Math.round(x);
@@ -84,33 +39,10 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     c.drawImage(image, 48 * frame, 0, 48, 48, x - 24, y - 24, 48, 48);
     if (flip) c.restore();
   }
-  const decorations = Array.from({ length: 58 }, (_, i) => {
-    const x = 122 * i + 40 + ((i * 19) % 43);
-    return { x, y: floor(x), frame: (i % 2) + 12 };
-  }).filter(
-    (d) =>
-      !game.map.bots.some((b) => Math.abs(d.x - b.x) < 80) &&
-      !game.map.checks.some((b) => Math.abs(d.x - b.x) < 60),
-  );
   function render(prior: Vec, alpha: number, delta: number) {
     const p = game.player;
     const pos = plus(prior, diff(p.p, prior), alpha);
-    const target = {
-      x: clamp(
-        pos.x - 198 + clamp(p.v.x * 0.18, -58, 74),
-        0,
-        game.map.finish - 220,
-      ),
-      y: pos.y - 148 + clamp(p.v.y * 0.067, -22, 30),
-    };
-    if (last !== p || !cam.y) cam = target;
-    else if (game.status === "playing")
-      cam = plus(
-        cam,
-        diff(target, cam),
-        1 - Math.exp(-Math.min(delta, 80) / 97),
-      );
-    last = p;
+    cam.follow(p, pos, delta, game.status !== "playing");
     const cx = Math.round(cam.x),
       cy = Math.round(cam.y);
     const time = game.progress.ticks,
@@ -119,41 +51,69 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       img.setX(
         prefs.reduced
           ? -10
-          : -12 - Math.round((11 * Math.sin(cx / 550) * i) / 2),
+          : -12 - Math.round(11 * Math.sin((cx * coast.parallax[i]!) / 48)),
       ),
     );
     c.clearRect(0, 0, 424, 240);
-    if (cy > -135) {
-      c.fillStyle = "rgba(5,53,97," + clamp((cy + 135) / 260, 0, 0.9) + ")";
-      c.fillRect(0, 0, 424, 240);
+    scenery(c, vista, cx, cy, anim, prefs.reduced, 271 + backgrounds[0]!.x);
+    for (let n = Math.floor(cx / 164); n <= Math.ceil((cx + 424) / 164); n++) {
+      const x = 164 * n + 40 + ((n * 19) % 43);
+      if (
+        !game.map.gifts.some(
+          (g) => Math.abs(g.x - x) < 18 && Math.abs(g.y - floor(x)) < 42,
+        ) &&
+        !game.map.bots.some((b) => Math.abs(b.x - x) < 65) &&
+        !game.map.checks.some((b) => Math.abs(b.x - x) < 50) &&
+        !game.map.gateAt(x)
+      )
+        draw((n % 2) + 12, x - cx, floor(x) - cy - 23);
     }
-    for (const d of decorations) draw(d.frame, d.x - cx, d.y - cy - 23);
-    for (const x of [282, 1660, 4180, 5650])
+    for (const x of [
+      443, 1580, 6020, 8370, 15000, 16780, 24800, 27000, 34050, 39100, 44620,
+    ])
       draw(14, x - cx, floor(x) - cy - 24);
-    c.drawImage(ice, -cx, -cy - 30);
-    for (const b of game.map.world.hazards)
-      draw(11, b.x + 18 - cx, b.y + 7 - cy);
-    const wx = water.x - cx,
-      wy = water.y - cy;
-    if (wx < 424 && wx + water.w > 0) {
-      c.fillStyle = "#075eaf99";
-      c.fillRect(wx, wy, water.w, water.h);
-      c.fillStyle = "#c2feff";
-      for (let j = 0; j < water.w; j += 6)
+    for (const shelf of shelves)
+      if (!shelf.secret && shelf.x - cx < 480 && shelf.x > cx - 170) {
+        draw(12, shelf.x + 33 - cx, shelf.y - cy - 19);
+      }
+    for (const f of coast.forks) {
+      if (f.gate < cx - 140 || f.gate > cx + 590) continue;
+      c.save();
+      c.translate(f.gate - cx, -cy + 37);
+      c.rotate(Math.PI / 2);
+      draw(14, 0, 0);
+      c.restore();
+    }
+    for (const w of game.map.world.water) {
+      const wx = w.x - cx,
+        wy = w.y - cy;
+      if (wx > 424 || wx + w.w < 0 || wy > 240) continue;
+      c.fillStyle = "#0879c682";
+      c.fillRect(wx, wy, w.w, w.h);
+      c.fillStyle = "#aaf6ff";
+      for (
+        let j = Math.max(0, Math.floor(-wx / 6) * 6);
+        j < w.w && j + wx < 425;
+        j += 6
+      )
         c.fillRect(
           wx + j,
           wy + Math.round(Math.sin(j / 9 + anim * 0.05)),
           6,
           2,
         );
-      for (let j = 0; j < 105; j++)
+      for (let j = 0; j < 60; j++)
         c.fillRect(
-          wx + ((j * 93) % water.w),
-          wy + 220 - ((41 * j + Math.floor(anim / 4)) % 220),
+          (j * 93 - (cx % 430) + 430) % 430,
+          wy + 180 - ((41 * j + Math.floor(anim / 4)) % 179),
           2,
           2,
         );
     }
+    ice(c, cx, cy);
+    obstacles(c, game, cx, cy, draw);
+    for (const b of game.map.world.hazards)
+      draw(11, b.x + 18 - cx, b.y + 7 - cy);
     for (const flag of game.map.checks)
       draw(
         game.progress.flags.includes(flag.id) ? 6 : 5,
@@ -161,11 +121,11 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
         -cy - 24,
       );
     draw(7, game.map.finish - cx, -cy - 24);
-    for (const item of game.map.gifts) {
+    for (const item of game.map.nearbyGifts(cx + 212, 244)) {
       const x = item.x - cx;
       if (x < -20 || x > 444 || game.progress.taken.includes(item.id)) continue;
       const y = item.y - cy + Math.sin(anim * 0.08 + item.x * 0.025);
-      draw(item.kind === "gem" ? (item.x / 25) % 4 : 4, x, y);
+      draw(item.kind === "gem" ? Math.floor(item.x / 29) % 4 : 4, x, y);
       if (anim > 0 && (item.x + anim) % 114 < 6) {
         c.fillStyle = "#fff";
         c.fillRect(x - 5, y - 7, 1, 5);

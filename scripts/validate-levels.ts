@@ -14,14 +14,38 @@ console.log(
 );
 
 import { section, floor } from "../src/levels/frostfall-coast/section.ts";
+import {
+  beds,
+  coast as data,
+  basinAt,
+  main,
+  loops,
+  shelves,
+} from "../src/levels/frostfall-coast/geometry.ts";
+import { firstLevel } from "../src/levels/registry.ts";
+import { frame, centre } from "../src/physics/surfaces.ts";
 import { points } from "../src/config/rules.ts";
-const { safe, bots, gifts, start, finish, checks, world } = section;
-const entities = [...safe, ...bots, ...gifts, ...world.hazards];
+import { tuning } from "../src/config/physics.ts";
+const { safe, bots, gifts, start, finish, checks, world, threats } = section;
+const entities = [
+  ...safe,
+  ...bots,
+  ...gifts,
+  ...world.hazards,
+  ...data.platforms,
+  ...threats,
+  ...data.triggers,
+  ...data.forks,
+  ...shelves,
+  ...world.edges,
+];
 assert.equal(
   new Set(entities.map((a) => a.id)).size,
   entities.length,
   "duplicate IDs",
 );
+assert.equal(data.schema, 2);
+assert.equal(data.id, firstLevel.id);
 assert.equal(checks.length, 2);
 assert.ok(
   start.x < checks[0]!.x &&
@@ -30,12 +54,51 @@ assert.ok(
 );
 assert.ok(gifts.filter((a) => a.kind === "gem").length >= 2 * points.extraAt);
 assert.equal(new Set(bots.map((b) => b.kind)).size, 3);
+const [left, top, right, bottom] = data.bounds as [
+  number,
+  number,
+  number,
+  number,
+];
+assert.ok(right > finish + 212 && top < 0 && bottom > 0);
+assert.ok(data.triggers.every((t, i) => !i || t.x > data.triggers[i - 1]!.x));
+for (const id of [data.bossEntry, data.completion])
+  assert.equal(data.triggers.find((t) => t.id === id)?.x, finish);
+assert.ok(
+  data.parallax.length === 4 &&
+    data.parallax.every((a) => Number.isFinite(a) && a >= 0 && a <= 1),
+);
+assert.ok(data.sunset[0]! < data.sunset[1]! && data.sunset[1]! <= finish);
+for (const [kind] of data.terrain)
+  assert.ok(["hill", "dip", "basin", "bowl", "loop"].includes(String(kind)));
 for (const item of entities) {
-  assert.ok(item.id && item.x >= start.x && item.x < finish, item.id);
-  if ("y" in item) assert.ok(Number.isFinite(item.y), item.id);
+  assert.ok(item.id);
+  if ("x" in item) assert.ok(item.x >= left && item.x <= right, item.id);
+  if ("y" in item) assert.ok(item.y >= top && item.y <= bottom, item.id);
+}
+for (const e of world.edges) {
+  assert.ok(
+    [e.length, e.start.x, e.start.y, e.k, e.angle].every(Number.isFinite),
+    e.id,
+  );
+  assert.ok(Object.hasOwn(tuning.drag, e.material) && e.length > 0);
+  const end = frame(e, e.length);
+  if (e.next) assert.deepEqual(e.next.start, end.point);
 }
 for (const a of safe) {
-  assert.ok(a.waterY === undefined || a.waterY + 13 < floor(a.x), a.id);
+  const pos = centre(a.contact, tuning.standing);
+  if (a.waterY !== undefined) {
+    const basin = basinAt(a.x)!;
+    const bed = beds.find((b) => b.id === basin.id)!;
+    assert.ok(
+      a.waterY > basin.water + tuning.standing &&
+        a.waterY + tuning.standing < floor(a.x, bed.edges),
+      a.id,
+    );
+  } else {
+    assert.ok(Math.abs(pos.x - a.x) < 2 && pos.y > top && pos.y < bottom, a.id);
+    assert.ok(a.contact.surface.branch !== "loop");
+  }
   assert.ok(
     bots.every((b) => Math.abs(b.x - a.x) > 125),
     a.id,
@@ -44,13 +107,98 @@ for (const a of safe) {
     world.hazards.every((b) => Math.abs(b.x + b.w / 2 - a.x) > 65),
     a.id,
   );
+  assert.ok(
+    threats.every((t) => Math.abs(t.x - a.x) > 100),
+    a.id,
+  );
 }
+for (const b of data.platforms) {
+  assert.ok(b.w > 0 && b.h > 0);
+  if (b.motion)
+    assert.ok(
+      b.motion.period > 0 &&
+        Number.isFinite(b.motion.travel.x + b.motion.travel.y),
+    );
+  if (b.cycle) assert.ok(b.cycle > 131 && floor(b.x + b.w / 2) > b.y + 26);
+}
+// Build adjacency from physical joins, checking launch heights and gaps before adding links.
+const edges = new Map<string, string[]>();
+function link(from: string, to: string) {
+  edges.set(from, [...(edges.get(from) ?? []), to]);
+}
+let prior = start.id,
+  previous = start.x;
+for (const [i, f] of data.forks.entries()) {
+  assert.ok(
+    f.from > previous && f.gate > f.from && f.to > f.gate && f.to < finish,
+  );
+  assert.ok(
+    !checks.some((c) => f.from < c.x && c.x < f.to),
+    "flag outside shared stretch",
+  );
+  const fork = f.id + "-in",
+    merge = f.id + "-out";
+  link(prior, fork);
+  link(fork, merge);
+  const bed = beds[i]!,
+    end = bed.edges.at(-1)!;
+  const join = frame(end, end.length).point;
+  assert.ok(
+    Math.abs(join.x - f.to) < 0.01 && Math.abs(join.y - floor(f.to)) < 0.01,
+    f.id,
+  );
+  assert.ok(
+    f.water > 0 && f.depth > f.water + 70 && f.ramp * 2 < f.to - f.from,
+  );
+  assert.ok(floor(f.gate, bed.edges) > floor(f.gate) + 40);
+  link(fork, bed.id);
+  link(bed.id, merge);
+  const ledges = shelves.filter((s) => s.id.startsWith(f.id + "-ledge"));
+  assert.ok(ledges.length >= 2);
+  let last = fork,
+    x = ledges[0]!.x,
+    y = floor(x);
+  for (const s of ledges) {
+    assert.ok(
+      s.x - x >= 0 &&
+        s.x - x < 185 &&
+        y - s.y < tuning.jump ** 2 / (2 * tuning.gravity),
+      s.id,
+    );
+    link(last, s.id);
+    last = s.id;
+    x = s.end;
+    y = s.y;
+  }
+  assert.ok(x < f.to);
+  link(last, merge);
+  prior = merge;
+  previous = f.to;
+}
+link(prior, data.completion);
+const seen = new Set<string>();
+function visit(node: string) {
+  if (seen.has(node)) return;
+  seen.add(node);
+  for (const child of edges.get(node) ?? []) visit(child);
+}
+visit(start.id);
+assert.equal(seen.size, edges.size + 1);
+assert.ok(seen.has(data.bossEntry) && data.forks.length >= 2);
+assert.ok(loops.length >= 1 && main.edges.some((e) => e.branch === "loop"));
+assert.ok(shelves.filter((s) => s.secret).length >= 2);
 console.log(
   section.version,
   safe.length,
-  "resume points,",
+  "safe points,",
   bots.length,
-  "enemies,",
+  "bots,",
   gifts.length,
-  "pickups and two ordered checkpoints verified.",
+  "pickups,",
+  loops.length,
+  "loops,",
+  data.forks.length,
+  "forks and",
+  seen.size,
+  "connected nodes verified.",
 );

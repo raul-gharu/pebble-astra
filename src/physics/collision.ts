@@ -2,6 +2,7 @@ import { tuning as P } from "../config/physics.ts";
 import { plus, diff, dot, length, scale, clamp, type Vec } from "./math.ts";
 import {
   frame,
+  iceState,
   at,
   offset,
   type Block,
@@ -166,7 +167,12 @@ export function sweep(
   for (const item of world.nearby(p, plus(p, d), r + 1)) {
     if ("top" in item) {
       const b = item.block;
-      if (b === support?.block || item.top === ignore) continue;
+      if (
+        iceState(b, time) === "open" ||
+        b === support?.block ||
+        item.top === ignore
+      )
+        continue;
       const rel = diff(d, diff(offset(b, time + h), offset(b, time)));
       const box = at(b, time);
       const test = sweepBox(p, rel, r, box, b.oneWay);

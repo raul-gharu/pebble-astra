@@ -11,12 +11,30 @@ Edit `src/levels/frostfall-coast/level.json` then run `npm run validate:levels`.
 | previewLayers | Ordered, unique local image IDs from back to front. Each current background is 448 × 240 with extra horizontal room for panning. |
 | routes        | Three distinct, nonempty display names                                                                                           |
 
-This is the header only. Geometry, connectivity, checkpoints, hazard placement and playability remain unverified until authored. In Phase 4 extend this schema with the fields and checks in design section 6. Keep gameplay identifiers independent of display text. If another level is later authorized, add a separate JSON file, import it into the registry, give it its own music ID and update the release count check and tests. Keep the shared boss cue.
+## Traversal data
 
-## Editable Phase 3 practice section
+Edit `src/levels/frostfall-coast/section.json` for the playable geometry. The header stays at schema 1. The course uses schema 2, the same level ID and a separate content version. Change the content version whenever saved positions, geometry, timers or item identities would otherwise become inconsistent. The validator and browser expand the same data with `geometry.ts` and `section.ts`.
 
-`src/levels/frostfall-coast/section.json` defines the content version, start and finish x positions, two ordered checkpoint x positions, health and spike x positions and bot rows. Each bot row contains a stable ID, a kind (`frostbot`, `snowhopper` or `aqua`) and a world x position in pixels. Positive y points down. The snow at the start has y = 0. Keep a margin around each flag for a safe landing.
+World units are pixels. Positive x goes right, positive y goes down. The initial snow line is y = 0. The four bounds are left, top, right and bottom. Start and finish are x coordinates. The last trigger names the harbour. Both completion and the reserved chase entry refer to that trigger.
 
-`section.ts` builds the bank with the same line and arc primitives as the lab. It computes the ground height from the track, derives the water bounds and generates trails of stones at 25-pixel intervals, including arcs over the spikes. Stone IDs use the x position. The section is monotonic in x. Its height lookup cannot identify stacked branches or loop interiors. Phase 4 will need explicit surface IDs for those.
+| Field                             | Authoring format                                                                                                                                                                                     |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| terrain                           | Rows in increasing x. A row starts with a shape and its starting x. A flat segment fills the gap before each shape.                                                                                  |
+| hill, dip, bowl, basin            | The remaining numbers are bend angle in radians, straight slope length and arc radius. A hill rises first. A bowl forms a broad halfpipe. A basin includes a flat recovery floor under cracking ice. |
+| loop                              | The last number is the radius. The constructor builds a descent, a four-arc full turn, a runout and a gradual climb. Radius must exceed the standing collider radius.                                |
+| forks                             | Each spans from `from` to `to`. `gate` centres the Down opening. `water` and `depth` are absolute surface and bed y values. `ramp` sets the horizontal span of each shore.                           |
+| shelves and pockets               | Each shelf row gives left, right and y. Pockets add a leading stable ID. Leave a walkable main path underneath.                                                                                      |
+| platforms                         | Rectangles with ID, origin and size. A cycle in ticks schedules cracking. Motion uses a horizontal and vertical travel amplitude and period in seconds.                                              |
+| spikes, icicles, machines         | Arrays of world x coordinates. Their heights use the track under the centre. Put warnings ahead of landings and keep clear of checkpoints.                                                           |
+| enemies                           | Sets of x coordinates by bot kind. Lookouts use an elevated support. Aqua Bots require a water volume.                                                                                               |
+| gems and health                   | The gem settings control cluster spacing and density by route. Health uses explicit x positions. Rings, arcs and bonus pockets have separate trails.                                                 |
+| triggers, hints, parallax, sunset | Section IDs, positions and art themes, tutorial ranges, four depth factors and the start and end x of the sunset blend.                                                                              |
+| checkpoints                       | Two ascending x positions outside all forks. Place each flag on flat ground.                                                                                                                         |
 
-Update the content version after changing geometry, IDs, anchors or pickup order. Run `npm run validate:levels` to check the header, PNGs, unique IDs, entity positions, ordered checkpoints, enemy kinds, supply of stones and safe anchor clearances. Run `npm test` to verify traversal, restoration and score invariants. These checks cover the practice stretch only. The three names in the level header remain reserved for the full routes.
+For example, `["loop", 8840, 76]` starts the first descent at x = 8840 and gives the ring a radius of 76. `[2240, 3190, -50]` describes the first high shelf. IDs derived from positions or indices are stable within a content version. Never use just a screen x coordinate to recover a contact on a ring.
+
+## Checks and expansion
+
+Run `npm run validate:levels` to verify image and music references, IDs, segment joins, anchor clearance, bounds and the graph of physical route connections. Follow with `npm test` for actual input-based traversal. The graph checks cover designed access at all five forks. The input runs check that the controller can use them. Inspect the rendered landing, arrows and sight lines after moving anything.
+
+For a future authorized level, add a separate directory with its own header and data, add a music ID and register the header. Pass its geometry through the run and renderer, replace the current single-coast imports, update the count checks and provide its own route tests. Keep the same boss music ID. This build ships one level.

@@ -12,10 +12,18 @@ Rendering uses Phaser's [scene lifecycle](https://docs.phaser.io/api-documentati
 
 BootScene conditionally imports LabScene when the development URL includes the lab parameter or the explicit lab build mode is selected. The ordinary production bundle drops the import. The lab reuses preview backgrounds, adds developer sprites, draws tracks from collision data and keeps the instruments in HTML. Its textures and DOM handlers are released on shutdown.
 
-The controller receives one normalized snapshot per fixed tick from the input adapter. A Terrain supplies the grid, surface frames and moving obstacles. The renderer reads position, contact and pose after simulation. Physics, fixtures and action definitions have no Phaser or DOM dependency. See the [physics guide](physics.md) for units and collision assumptions. The temporary lab attempt counter belongs to the scene. The practice game owns a separate Run and cannot inherit lab state.
+The controller receives one normalized snapshot per fixed tick from the input adapter. A Terrain supplies the grid, surface frames and moving obstacles. The renderer reads position, contact and pose after simulation. Physics, fixtures and action definitions have no Phaser or DOM dependency. See the [physics guide](physics.md) for units and collision assumptions. The temporary lab attempt counter belongs to the scene. The game owns a separate Run and cannot inherit lab state.
 
 ## Phase 3 gameplay
 
-RunScene coordinates the fixed clock, Controls, gameUI and the coast renderer. Each new attempt receives the current section, a difficulty and a run ID. The engine-independent Run owns the player, damage and scoring rules, progress, defeat transition and checkpoint copy. The renderer samples the same bot paths and terrain as the simulation. No sprite coordinates or animation events drive scoring. The level is short enough to precompute a single static cliff canvas for each scene. Revisit chunking for longer routes.
+RunScene coordinates the fixed clock, Controls, gameUI and the coast renderer. Each new attempt receives the current section, a difficulty and a run ID. The engine-independent Run owns the player, damage and scoring rules, progress, defeat transition and checkpoint copy. The renderer samples the same bot paths and terrain as the simulation. No sprite coordinates or animation events drive scoring. The Phase 3 cliff canvas has been replaced with small strips in Phase 4.
 
 A revision counter requests saves on significant events. The scene flushes the latest coherent snapshot once per update and on interruption. Shutdown aborts browser handlers and controls, removes the temporary texture and clears the overlay. The regular build excludes the lab module while sharing its controller, poses and input adapter. See [run systems](run-systems.md) for rollback and save validation.
+
+## Phase 4 route and camera implementation
+
+The course is one Terrain. The main track, bed paths, high shelves and bonus pockets occupy the same world. Contact follows the actual edge ID through loop crossings. The rendering code in `src/render/terrain.ts` samples the track and seabed in 256-pixel strips. The cache discards strips more than four columns away from the current one. Rings use the entry point and radius from the same path that drives contact. The HUD estimates the route from the current position for display only.
+
+The camera keeps the horizon upright. Horizontal velocity feeds a lead of up to 98 logical pixels. Vertical movement has a 12-pixel dead zone, with speed and acceleration limits and an outer margin to keep Pebble on screen. The camera frames each loop around its centre, follows swimming at a lower vertical bias, holds on pause and resets when the active player changes. The sunset blend uses a smooth function of world x, so revisiting a location restores its lighting.
+
+The run owns its own tick count. `iceState` uses that clock for the bridge cycle. `hazard` returns both the warning and active volumes of each icicle or grinder. Rendering and collision use the same samples. Collectibles are indexed in 256-pixel horizontal cells to limit per-tick queries.

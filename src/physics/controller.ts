@@ -14,6 +14,7 @@ import {
 import {
   at,
   centre,
+  iceState,
   frame,
   offset,
   type Block,
@@ -53,6 +54,7 @@ export class Player {
   private queued = 0;
   private jumpActive = false;
   private reenter = 0;
+  private dropping: Surface | undefined;
   constructor(world: Terrain, position: Vec) {
     this.world = world;
     this.p = { ...position };
@@ -174,8 +176,14 @@ export class Player {
       // A forced crouch under a lintel must never trap a stopped player.
       this.speed = approach(this.speed, dir * 80, P.drive * h);
     } else if (input && !this.sliding) {
-      if (opposing) this.speed = approach(this.speed, 0, P.brake * h);
-      else if (Math.abs(this.speed) < P.run)
+      if (opposing) {
+        // Spend only the time needed to brake. Otherwise a small gravity
+        // impulse can consume every subsequent tick on an uphill restart.
+        const braking = Math.min(h, Math.abs(this.speed) / P.brake);
+        this.speed =
+          approach(this.speed, 0, P.brake * braking) +
+          P.drive * input * (h - braking);
+      } else if (Math.abs(this.speed) < P.run)
         this.speed = approach(
           this.speed,
           dir * P.run,
@@ -329,6 +337,14 @@ export class Player {
       if (closing < 0) this.v = plus(this.v, hit.n, -closing);
     }
   }
+  dropThrough() {
+    if (!this.ground) return;
+    this.dropping = this.ground.surface;
+    this.leave("drop");
+    this.grace = 0;
+    // Clear the shallow one-way contact tolerance on the next substep.
+    this.v.y = Math.max(this.v.y, 80);
+  }
   damage() {
     if (this.hurt >= 1e-8 || !this.hearts) return false;
     this.hearts--;
@@ -354,6 +370,8 @@ export class Player {
     const h = dt / P.substeps;
     for (let i = 0; i < P.substeps; i++) {
       this.time = (this.tick - 1) * dt + i * h;
+      const block = this.ground?.surface.block;
+      if (block && iceState(block, this.time) === "open") this.dropThrough();
       this.water(a, h);
       if (this.ground)
         this.resize(a.slide && Math.abs(this.speed) >= P.slideMin);
@@ -387,7 +405,8 @@ export class Player {
       this.queued = Math.max(0, this.queued - h);
       const from = this.p;
       if (this.ground) this.groundStep(a, h);
-      else this.airStep(a, h);
+      else this.airStep(a, h, this.dropping);
+      this.dropping = undefined;
       if (this.hurt < 1e-8)
         for (const hazard of this.world.hazards) {
           const move = diff(

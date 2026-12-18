@@ -1,44 +1,19 @@
-import data from "./section.json" with { type: "json" };
-import { Path, Terrain, frame, type Contact } from "../../physics/surfaces.ts";
-import { type Bot, isKind } from "../../entities/bots.ts";
+import { Terrain, frame, type Contact } from "../../physics/surfaces.ts";
+import { type Bot, type Kind } from "../../entities/bots.ts";
 import { firstLevel } from "../registry.ts";
 import type { Vec } from "../../physics/math.ts";
-
-// This short traversal exercises the run rules before branching routes are authored.
-const bank = new Path("coast", 0, 0)
-  .line(670)
-  .arc(185, -0.42)
-  .line(104, "ice")
-  .arc(185, 0.84)
-  .line(104, "ice")
-  .arc(185, -0.42)
-  .line(1600, "ice");
-const inlet = frame(bank.edges.at(-1)!, 1600).point.x;
-bank
-  .arc(96, -1.05)
-  .line(140, "ice")
-  .arc(96, 1.05)
-  .line(635, "rock")
-  .arc(96, 1.05)
-  .line(140, "ice")
-  .arc(96, -1.05);
-const shore = frame(bank.edges.at(-1)!, bank.edges.at(-1)!.length).point.x;
-bank.line(1100).line(1500, "ice");
-export function track(x: number): Contact {
-  const surface = bank.edges.findLast((e) => e.start.x <= x) ?? bank.edges[0]!;
-  let lo = 0,
-    hi = surface.length;
-  for (let i = 0; i < 23; i++) {
-    const mid = (lo + hi) / 2;
-    if (frame(surface, mid).point.x < x) lo = mid;
-    else hi = mid;
-  }
-  return { surface, s: (lo + hi) / 2 };
-}
-export function floor(x: number) {
-  const c = track(x);
-  return frame(c.surface, c.s).point.y;
-}
+import {
+  coast as data,
+  main,
+  beds,
+  shelves,
+  loops,
+  basinAt,
+  floor,
+  track,
+  gateAt,
+} from "./geometry.ts";
+export { floor, track };
 export type Pickup = Vec & { id: string; kind: "heart" | "gem" };
 export type Anchor = {
   id: string;
@@ -46,16 +21,11 @@ export type Anchor = {
   contact: Contact;
   waterY?: number;
 };
-function anchor(id: string, x: number): Anchor {
-  return { id, x, contact: track(x) };
+function anchor(id: string, x: number, contact = track(x)): Anchor {
+  return { id, x, contact };
 }
-const bots: Bot[] = data.bots.map(([id, kind, x]) => {
-  if (typeof id !== "string" || !isKind(kind) || typeof x !== "number")
-    throw Error("Invalid enemy");
-  return { id, kind, x, y: kind === "aqua" ? 72 : floor(x) - 11 };
-});
-const checks = data.checkpoints.map((x, i) => anchor("flag-" + (i + 1), x));
 const start = anchor("start", data.start);
+const checks = data.checkpoints.map((x, i) => anchor("flag-" + (i + 1), x));
 const spikes = data.spikes.map((x, i) => ({
   id: "teeth-" + i,
   x: x - 18,
@@ -63,49 +33,160 @@ const spikes = data.spikes.map((x, i) => ({
   w: 36,
   h: 15,
 }));
-const water = [{ x: inlet - 10, y: 6, w: shore - inlet + 20, h: 232 }];
-const world = new Terrain([bank], [], water, spikes);
-const gifts: Pickup[] = data.health.map((x, i) => ({
-  id: "heart-" + i,
-  x,
-  y: floor(x) - 30,
-  kind: "heart",
+const water = data.forks.map((f) => ({
+  x: f.from,
+  y: f.water,
+  w: f.to - f.from,
+  h: f.depth - f.water + 8,
 }));
-const safe = [start, ...checks];
-for (let x = 175; x < data.finish - 50; x += 25) {
-  const nearSpikes = Math.min(...data.spikes.map((pos) => Math.abs(pos - x)));
-  const wet = x > inlet + 128 && x < shore - 128;
-  const y = wet
-    ? 64 + 25 * Math.sin(x / 74)
-    : floor(x) - 17 - Math.max(0, 1 - (nearSpikes / 118) ** 2) * 55;
-  if (
-    !gifts.some((g) => g.kind === "heart" && Math.abs(g.x - x) < 18) &&
-    !checks.some((c) => Math.abs(c.x - x) < 22)
-  )
-    gifts.push({ id: "stone-" + x, kind: "gem", x, y });
-  if (
-    x % 100 === 0 &&
-    nearSpikes > 80 &&
-    Math.abs(floor(x)) < 0.01 &&
-    !bots.some((b) => Math.abs(x - b.x) < 136) &&
-    !checks.some((c) => Math.abs(c.x - x) < 75)
-  )
-    safe.push(anchor("ground-" + x, x));
+const platforms = data.platforms.map((b) => ({ ...b, oneWay: true }));
+const world = new Terrain(
+  [main, ...beds, ...shelves.map((s) => s.path)],
+  platforms,
+  water,
+  spikes,
+);
+const bots: Bot[] = [];
+function bot(kind: Kind, x: number, y: number) {
+  bots.push({ id: kind + "-" + x, kind, x, y });
 }
-for (const x of [3000, 3400])
-  safe.push({ ...anchor("water-" + x, x), waterY: 64 });
-for (const x of [750, 980, 1120]) safe.push(anchor("bank-" + x, x));
+for (const kind of ["frostbot", "snowhopper"] as const)
+  for (const x of data.enemies[kind]) bot(kind, x, floor(x) - 11);
+for (const x of data.enemies.aqua) bot("aqua", x, basinAt(x)!.water + 62);
+for (const x of data.enemies.lookouts)
+  bot("frostbot", x, shelves.find((s) => x >= s.x && x < s.end)!.y - 11);
+const threats = [
+  ...data.icicles.map((x) => ({
+    id: "ice-" + x,
+    x,
+    y: floor(x),
+    kind: "ice" as const,
+  })),
+  ...data.machines.map((x) => ({
+    id: "gear-" + x,
+    x,
+    y: floor(x),
+    kind: "gear" as const,
+  })),
+];
+const gifts: Pickup[] = [];
+const safe = [start, ...checks];
+function item(id: string, x: number, y: number, kind: Pickup["kind"] = "gem") {
+  gifts.push({ id, x, y, kind });
+}
+function clear(x: number) {
+  return (
+    !bots.some((b) => Math.abs(x - b.x) < 150) &&
+    !data.spikes.some((p) => Math.abs(x - p) < 105) &&
+    !threats.some((t) => Math.abs(t.x - x) < 126) &&
+    !loops.some((l) => Math.abs(l.x - x) < 192) &&
+    !checks.some((c) => Math.abs(x - c.x) < 90) &&
+    !platforms.some((b) => b.cycle && x > b.x - 35 && x < b.x + b.w + 35)
+  );
+}
+for (const x of data.health) item("heart-" + x, x, floor(x) - 24, "heart");
+const config = data.gems;
+for (
+  let origin = 175;
+  origin < data.finish - 150;
+  origin += config.step * config.group + config.gap
+) {
+  for (let j = 0; j < config.group; j++) {
+    const x = origin + j * config.step;
+    if (
+      data.spikes.some((k) => Math.abs(x - k) < 155) ||
+      data.health.some((k) => Math.abs(k - x) < 29) ||
+      checks.some((k) => Math.abs(k.x - x) < 36) ||
+      loops.some((l) => Math.abs(l.x - x) < 94) ||
+      x >= data.finish
+    )
+      continue;
+    item("stone-" + x, x, floor(x) - 18);
+  }
+}
+for (const spike of data.spikes)
+  for (let d = -120; d <= 120; d += 40)
+    item(
+      "arc-" + spike + "-" + d,
+      spike + d,
+      floor(spike + d) - 18 - 62 * (1 - (d / 120) ** 2),
+    );
+for (const l of loops) {
+  const n = Math.ceil((2 * Math.PI * (l.radius - 17)) / config.loopStep);
+  for (let j = 1; j < n; j++) {
+    const a = (2 * Math.PI * j) / n;
+    item(
+      "ring-" + Math.round(l.x) + "-" + j,
+      l.x + Math.sin(a) * (l.radius - 17),
+      l.y - l.radius + Math.cos(a) * (l.radius - 17),
+    );
+  }
+}
+for (let x = 300; x < data.finish - 80; x += 130) {
+  const c = track(x);
+  if (
+    clear(x) &&
+    !gateAt(x) &&
+    Math.abs(Math.sin(frame(c.surface, c.s).angle)) < 0.075
+  )
+    safe.push(anchor("land-" + x, x, c));
+}
+for (const s of shelves) {
+  for (
+    let x = s.x + 42;
+    x < s.end - 24;
+    x += s.secret ? 30 : config.upperStep
+  ) {
+    if (s.secret && Math.abs(s.end - x) < 68) continue;
+    if (s.secret || (x - s.x) % 415 < 237)
+      item(s.id + "-" + x, x, s.y - (s.secret ? 32 : 18));
+  }
+  if (s.secret) item(s.id + "-heart", s.end - 36, s.y - 23, "heart");
+  else
+    for (let x = s.x + 95; x < s.end - 70; x += 220)
+      if (clear(x)) safe.push(anchor("high-" + x, x, track(x, s.path.edges)));
+}
+for (const f of data.forks) {
+  for (let x = f.from + f.ramp; x < f.to - f.ramp; x += config.waterStep) {
+    if ((x - f.from) % 490 < 350)
+      item("blue-" + x, x, f.water + 65 + 36 * Math.sin(x / 135));
+  }
+  for (let x = f.from + f.ramp + 60; x < f.to - f.ramp; x += 240)
+    if (clear(x))
+      safe.push({ ...anchor("water-" + x, x), waterY: f.water + 56 });
+}
+gifts.sort((a, b) => a.x - b.x);
 safe.sort((a, b) => a.x - b.x);
+const cells = new Map<number, Pickup[]>();
+for (const g of gifts) {
+  const n = Math.floor(g.x / 256);
+  if (!cells.has(n)) cells.set(n, []);
+  cells.get(n)!.push(g);
+}
+export function nearbyGifts(x: number, range: number) {
+  const out: Pickup[] = [];
+  for (
+    let n = Math.floor((x - range) / 256);
+    n <= Math.floor((x + range) / 256);
+    n++
+  )
+    out.push(...(cells.get(n) ?? []));
+  return out;
+}
 export const section = {
   level: firstLevel.id,
   version: data.version,
   start,
   finish: data.finish,
+  bottom: data.bounds[3]!,
   checks,
   safe,
   world,
   bots,
   gifts,
+  threats,
+  nearbyGifts,
+  gateAt,
   anchors: new Map(safe.map((a) => [a.id, a])),
   items: new Map(gifts.map((g) => [g.id, g])),
   enemies: new Set(bots.map((b) => b.id)),

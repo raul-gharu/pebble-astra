@@ -7,7 +7,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 - [x] 1 · Foundation
 - [x] 2 · Physics and lab
 - [x] 3 · Core systems
-- [ ] 4 · Frostfall Coast
+- [x] 4 · Frostfall Coast
 - [ ] 5 · Chase and boss
 - [ ] 6 · Art and animation
 - [ ] 7 · Audio and presentation
@@ -63,3 +63,34 @@ New Game now opens a short practice section of Frostfall Coast with the shared c
 ### Handoff to Phase 4
 
 Stop for user review. Next, author and connect Frostfall Express, Glacier Heights and Sapphire Depths within Frostfall Coast. Plan safe anchors for branches and loops, update the content version and test route switches, merging, camera coverage and checkpoint access in both modes.
+
+## Phase 4 · Frostfall Coast traversal
+
+### 2026-12-18 · One connected coast
+
+Replaced the practice stretch with the coast from the snowy colony to the harbour. Phase 4 ends at the harbour results screen. The chase and Captain Blubber encounter belong to the next phase. The original three kit files remain unchanged. No hosting, public release or service was configured.
+
+- Frostfall Express, Glacier Heights and Sapphire Depths share five forks and five merges. Jump to high shelves, drop through marked grates with Down or take the main line through the bowls and two full rings. Three elevated bonus ledges contain stones and hearts. The two shared flags are at x = 16,600 and 33,600. The last fork closes at 38,500.
+- The finish is at x = 45,600. The suggested starting length of 12,000 to 20,000 would take about 33 to 56 seconds at the normal flat cap of 360 px/s. I kept the established physics and used five sections with different choices. The final approach includes a dip and a last bot before the flag. The table reports active simulation time from the first playable tick to harbour entry. These are successful input-driven runs, with no human timing study.
+
+| Strategy | Standard | Easy | Standard stones |
+| --- | ---: | ---: | ---: |
+| Main line through both loops | 123.47 s | 121.47 s | 519 |
+| All five high approaches | 122.47 s | 122.47 s | 422 |
+| All five swims | 137.65 s | 137.65 s | 258 |
+| Alternate high and low | 130.73 s | 129.52 s | 338 |
+
+- Added timed ice bridges with recovery basins, two lifts, falling icicles, rising grinders and spike arcs. The map has 46 bots and 1,001 pickups. A 41-node connectivity check supplements the movement tests. Per-route safe anchors, ordered flags and content version `coast-p4.1` protect saves. Phase 3 practice saves are incompatible. Preferences survive the change.
+- Early water tests caught immediate reattachment to the grate. The controller now ignores the exact support just left for one substep. Tests also found that residual downhill motion after a hit could prevent an uphill restart. The solver applies drive during the unused fraction of the braking substep. A loop reload regression resumes on safe ground and verifies that the same attempt can cross again.
+- Terrain strips derive their height from collision surfaces. Added original colony, crystal, waterfall, spire, underwater ruin, ice arch and harbour scenery. The camera stays upright around rings. Sunset blends with position. Screenshot review caught fractional sprite selections on the new stone trails, floating ruin pillars and two competing sun positions. These were corrected before the final captures.
+- Chromium development playthroughs used keyboard events based on observed player state. The game performed all movement, contact, awards and finish logic. Easy reached the harbour on tick 7,715. Standard using the Canvas fallback reached tick 7,730 with 385 stones, 42,300 points and eight lives. Both display 2:08. See [screenshots](docs/evidence/phase4/) for the ledges, loop, caves, water, harbour and results.
+
+### Verification and limits
+
+- The original kit files match their ZIP entries byte for byte. The offline locked install, type checking, zero-warning lint, all 90 unit tests, course validation, production build and developer lab build passed. All 11 generated PNGs reproduced exactly. The production directory contains 1,693,073 bytes before compression. Vite reported 412.37 kB gzip for the engine and 21.77 kB for the game JavaScript.
+- All 27 production browser checks and all nine developer lab checks passed across Chromium, WebKit and Firefox after reruns. With several software-rendered browsers running simultaneously, two pebble-count waits and a game-over scenario timed out. The new test checks the same counter threshold in the browser on animation frames. Both save and game-over cases passed in each engine when run serially. An earlier Firefox lab check missed the brief exit segment during screenshot encoding. The assertion now watches the same contact ID concurrently with capture. A sandboxed Firefox launch crashed on tab creation. The separate approved process ran the production and lab checks. The first production launch overlapped a closing web server and was restarted on the free port.
+- This is a traversal checkpoint. Measured timings are for automated play. First-time players, actual touch devices, physical gamepads and performance on low-end devices remain unverified. The art is provisional. Additional scenery variation, final animations, audio, control customization, accessibility review and real-device testing remain open.
+
+### Handoff to Phase 5
+
+Stop for user review. The next authorized milestone will replace the immediate harbour result with the playable chase and Captain Blubber encounter, add phase-specific safe restore and verify exactly five valid hits in both modes.

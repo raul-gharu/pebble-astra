@@ -41,12 +41,16 @@ if (!dev) {
           Math.abs(parseFloat(document.querySelectorAll("output")[3]!.value)) >
           125,
       );
-      await page.screenshot({ path: info.outputPath("loop-" + id + ".png") });
-      await page.waitForFunction(
-        (id) => document.querySelectorAll("output")[4]!.value === id,
-        end,
-        { timeout: 6000 },
-      );
+      // The short exit segment can pass while a software-rendered screenshot is encoding.
+      // Observe its actual contact ID from the same frame that starts the capture.
+      await Promise.all([
+        page.waitForFunction(
+          (id) => document.querySelectorAll("output")[4]!.value === id,
+          end,
+          { timeout: 6000 },
+        ),
+        page.screenshot({ path: info.outputPath("loop-" + id + ".png") }),
+      ]);
       await page.keyboard.up(key);
     }
     await menu.selectOption("1");

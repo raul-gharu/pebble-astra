@@ -1,10 +1,20 @@
 # Pebble the Penguin
 
-**Phase 3 of 8 · Playable Frostfall Coast practice run**
+**Phase 4 of 8 · Frostfall Coast**
 
-Choose **New Game**, then **Standard** or **Easy**. Follow the gemstone trail past the plough bots, over the spikes and through the inlet to the chequered flag. Try to collect 200 stones in one attempt. This stretch exercises the core rules. The full three-route level, chase, boss, final animation and sound are still ahead.
+Choose **New Game**, then **Standard** or **Easy**. Reach the harbour at sunset. All three routes share a start, two checkpoint flags and the finish. This build ends at the harbour. The chase, boss, final artwork and audio are scheduled for later phases.
 
-![Pebble approaches a Frostbot](docs/evidence/phase3/play.png)
+![Pebble runs up the first ice loop](docs/evidence/phase4/loop.png)
+
+## Pick your route
+
+- **Frostfall Express** follows the main ice track. Keep running downhill to carry enough speed for the loops. If you lose momentum, jump across the base or use another route on the next approach.
+- **Glacier Heights** starts above the blue bridges. Jump onto the first shelf and jump again near each edge. Missing a jump drops you onto the main line. Look for violet ledges with extra stones and hearts.
+- **Sapphire Depths** starts at the turquoise grates with downward arrows. Hold Down while crossing one to drop through. Steer below the charging Aqua Bots, then swim up the far bank. You have unlimited air.
+
+There are five chances to change routes. Each time the paths come back together you can choose again at the next fork. Follow the arcs of stones over spikes. A yellow warning sign marks a threat, and the cracks on an ice bridge tell you when to jump.
+
+**Save compatibility** · A Phase 3 practice run belongs to the previous map and cannot continue on this layout. Start a new run. Preferences are stored separately and still work on the same site.
 
 ## Play the prebuilt game
 
@@ -56,6 +66,6 @@ The browser suite needs Playwright's host libraries. See [Testing](docs/testing.
 
 - [Design baseline](GAME_DESIGN.md) and [working rules](AGENTS.md) preserve the kit. [Milestones and evidence](DEVELOPMENT_LOG.md) track progress.
 - [Architecture](docs/architecture.md) covers scene lifetimes, data and simulation.
-- [Level data](docs/level-authoring.md) describes the level header and practice section.
+- [Level data](docs/level-authoring.md) describes the map, branches, hazards and save anchors.
 - [Artwork and sound](docs/asset-pipeline.md) covers local files, replacement and the music registry. See [credits](ASSET_LICENSES.md).
 - [Private hosting](docs/deployment.md) explains static output and access control.

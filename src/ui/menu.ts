@@ -35,11 +35,16 @@ export function mountMenu(
         ],
       );
     };
-    panel(root, "Choose your mode", "Frostfall Coast  ·  Practice run", [
-      ["Standard · 3 hearts, 5 lives", () => begin("standard")],
-      ["Easy · 5 hearts, unlimited lives", () => begin("easy")],
-      ["Back", show],
-    ]);
+    panel(
+      root,
+      "Choose your mode",
+      "Frostfall Coast  ·  Three connected routes",
+      [
+        ["Standard · 3 hearts, 5 lives", () => begin("standard")],
+        ["Easy · 5 hearts, unlimited lives", () => begin("easy")],
+        ["Back", show],
+      ],
+    );
   }
   function show() {
     page = "main";

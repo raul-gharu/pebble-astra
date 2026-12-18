@@ -371,3 +371,41 @@ body.touch .pad {
     width: calc(94% - 44px);
   }
 }
+
+.course {
+  position: absolute;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 21%;
+  font-size: 1.42cqw;
+  background: #0b2346dd;
+  border-radius: 0.8cqw;
+  color: white;
+  text-align: center;
+  font-weight: 750;
+  padding: 0.4em 0.9em 0.55em;
+  overflow: hidden;
+  pointer-events: none;
+}
+.course i {
+  position: absolute;
+  height: 0.35cqw;
+  bottom: 0;
+  background: #ffcc37;
+  left: 0;
+}
+.message {
+  white-space: nowrap;
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .course {
+    bottom: 3%;
+    left: 60%;
+  }
+}
+@media (max-width: 640px) {
+  .course {
+    font-size: 2.3cqw;
+  }
+}

@@ -1,3 +1,5 @@
+import { coast, routeAt } from "../levels/frostfall-coast/geometry";
+import { firstLevel } from "../levels/registry";
 import { Run, timer } from "../systems/run";
 import { rules } from "../config/rules";
 import {
@@ -26,7 +28,7 @@ export function gameUI(
  <div class="score"><span class="gem" role="img" aria-label="Pebbles"></span><span class="count"></span><span class="points" aria-label="Score"></span></div>
  <div class="clock"></div>
  </div>
- <div class="message" role="status"></div>
+ <div class="course"><span></span><i></i></div><div class="message" role="status"></div>
  <div class="pad"></div>
  <div class="modal"></div>`;
   const pad = root.querySelector<HTMLElement>(".pad")!;
@@ -117,6 +119,8 @@ export function gameUI(
   function set(el: Element, value: string) {
     if (el.textContent !== value) el.textContent = value;
   }
+  const bar = root.querySelector<HTMLElement>(".course i")!;
+  const route = root.querySelector<HTMLElement>(".course span")!;
   function update() {
     const p = game.player,
       g = game.progress;
@@ -128,13 +132,30 @@ export function gameUI(
     set(gems, String(g.gems));
     set(points, String(g.score).padStart(6, "0"));
     set(clock, timer(g.ticks));
+    const x = p.p.x;
+    const lane = routeAt(x, p.p.y);
+    const zone = coast.triggers.findLast((t) => x >= t.x) ?? coast.triggers[0]!;
+    set(
+      route,
+      lane || coast.forks.some((f) => x > f.from && x < f.to)
+        ? firstLevel.routes[lane]!
+        : zone.name,
+    );
+    bar.style.width =
+      Math.round(100 * Math.max(0, Math.min(1, x / game.map.finish))) + "%";
+    const fork = coast.forks.find((f) => x >= f.gate - 480 && x < f.gate + 132);
+    const hint = coast.hints.find(([a, b]) => x >= Number(a) && x < Number(b));
     set(
       message,
       g.ticks < game.noticeUntil
         ? game.notice
-        : g.ticks < 155
-          ? "Frostfall Coast  ·  Practice run"
-          : "",
+        : fork && lane === 0
+          ? "Jump for Heights  ·  ↓ for Depths"
+          : p.swimming && x < 3100
+            ? "Steer up or down to swim"
+            : lane === 0 && hint
+              ? String(hint[2])
+              : "",
     );
     warn(root);
     if (status === game.status) return;
@@ -154,7 +175,7 @@ export function gameUI(
       const win = status === "finished";
       panel(
         modal,
-        win ? "Practice complete!" : "Game over",
+        win ? "Harbour reached!" : "Game over",
         win
           ? timer(g.ticks) +
               "  ·  " +

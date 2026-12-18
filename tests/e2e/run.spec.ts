@@ -18,11 +18,11 @@ test("Standard pause, save, reload, cancel replacement and Continue", async ({
   await page.getByRole("button", { name: /^Standard/ }).click();
   await expect(page.locator(".lives")).toHaveText("×5");
   await page.keyboard.down("ArrowRight");
-  await expect
-    .poll(async () => Number(await page.locator(".count").textContent()), {
-      timeout: 15000,
-    })
-    .toBeGreaterThan(7);
+  await page.waitForFunction(
+    () => Number(document.querySelector(".count")?.textContent) > 7,
+    undefined,
+    { timeout: 15000 },
+  );
   await page.keyboard.press("Escape");
   await page.keyboard.up("ArrowRight");
   await expect(button(page, "Resume")).toBeVisible();

@@ -1,0 +1,98 @@
+import { coast, basinAt } from "../levels/frostfall-coast/geometry.ts";
+import { clamp } from "../physics/math.ts";
+import { sunset } from "./camera.ts";
+export function scenery(
+  c: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  cx: number,
+  cy: number,
+  tick: number,
+  reduced: boolean,
+  sunX: number,
+) {
+  const x = cx + 212;
+  const fork = basinAt(x);
+  const depth = fork ? clamp((cy + 120 - fork.water + 100) / 160, 0, 1) : 0;
+  const cave = clamp(Math.min(x - 16650, 25700 - x) / 680, 0, 1);
+  const dark = Math.max(depth, cave * 0.77);
+  const glow = sunset(x);
+  if (glow > 0) {
+    const g = c.createLinearGradient(0, 0, 0, 240);
+    g.addColorStop(0, "#622b94");
+    g.addColorStop(0.3, "#ff7781");
+    g.addColorStop(0.58, "#ffbc53");
+    g.addColorStop(1, "#36166f");
+    c.globalAlpha = glow * 0.64;
+    c.fillStyle = g;
+    c.fillRect(0, 0, 424, 240);
+    c.globalAlpha = glow;
+    c.fillStyle = "#fff3ad";
+    c.beginPath();
+    c.arc(sunX, 61, 21, 0, 7);
+    c.fill();
+    for (let n = 0; n < 9; n++)
+      c.fillRect(sunX - 24 + (n % 3) * 5, 125 + n * 5, 42 - (n % 4) * 6, 2);
+  }
+  if (dark) {
+    c.globalAlpha = dark;
+    c.fillStyle = "#083060";
+    c.fillRect(0, 0, 424, 240);
+  }
+  c.globalAlpha = 1;
+  const shift = reduced ? cx : Math.round(cx * coast.parallax[3]!);
+
+  const frames: Record<string, number> = {
+    colony: 0,
+    falls: 1,
+    geode: 2,
+    spires: 3,
+    wharf: 4,
+  };
+  for (let i = Math.floor(shift / 302); i < Math.floor(shift / 302) + 3; i++) {
+    const u = i * 302 - shift - 34;
+    const landmark =
+      coast.triggers.findLast(
+        (t) => (i * 302) / (reduced ? 1 : coast.parallax[3]!) >= t.x,
+      ) ?? coast.triggers[0]!;
+    const distant = frames[landmark.theme]!;
+    const slot =
+      depth > 0.5
+        ? 5
+        : i % 4 === 2
+          ? 6
+          : landmark.theme === "wharf" && i % 3 === 0
+            ? 3
+            : distant;
+    const v =
+      slot === 5 && fork
+        ? fork.depth - cy - 160
+        : slot === 0
+          ? -23 + (i % 3) * 5
+          : 35 + (i % 3) * 9 - Math.round(clamp((cy + 140) * 0.13, -28, 29));
+    c.globalAlpha = slot === 4 ? 0.9 : 0.75;
+    c.drawImage(image, 192 * slot, 0, 192, 160, u, v, 192, 160);
+    if (slot === 1) {
+      c.fillStyle = "#f0ffff";
+      for (let j = 0; j < 15; j++)
+        c.fillRect(
+          u + 56 + ((j * 11) % 72),
+          v + 72 + ((j * 35 + Math.floor(tick * 1.5)) % 66),
+          2,
+          9,
+        );
+    }
+    c.globalAlpha = 1;
+  }
+  if (dark) {
+    c.globalAlpha = dark * 0.94;
+    for (let j = 0; j < 432; j += 4) {
+      const h =
+        36 + Math.sin((j + shift) / 19) * 12 + Math.sin((j + shift) / 6) * 6;
+      c.fillStyle = "#135180";
+      c.fillRect(j, 0, 4, h);
+      c.fillStyle = "#0a335b";
+      c.fillRect(j, 0, 4, h - 9);
+    }
+    c.globalAlpha = 1;
+  }
+}

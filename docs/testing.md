@@ -7,7 +7,7 @@ Use Node 24, run `npm ci` and use the browsers matching the pinned Playwright pa
 | npm run typecheck       | Strict project TypeScript                                                                                 |
 | npm run lint            | ESLint with no warnings allowed                                                                           |
 | npm test                | Vitest metadata, physics, run and storage checks                                                          |
-| npm run validate:levels | Level header, local PNGs, practice entities, flags and safe points                                        |
+| npm run validate:levels | Level header, local PNGs, course entities, flags and safe points                                          |
 | npm run build           | Production bundles and static assets in dist                                                              |
 | npm run check           | All five preceding checks in sequence                                                                     |
 | npm run test:e2e        | Starts a localhost production preview on port 4173, tests all three browser engines and stops the preview |
@@ -26,8 +26,22 @@ The deterministic suite covers P01 through P07 in `tests/unit/physics.test.ts`. 
 
 ## Phase 3 checks
 
-Run `npm run check` for deterministic combat, two-second immunity, life awards, game over, Easy rollback, pauses, interruption, safe land and water anchors, damaged saves, incompatible content, quota errors and successful completion. The run suite includes two traversal strategies per mode. One holds right. The other times jumps at spikes and slides near bots and verifies at least 200 stones via movement alone. Targeted collision tests use isolated contact fixtures.
+Run `npm run check` for deterministic combat, two-second immunity, life awards, game over, Easy rollback, pauses, interruption, safe land and water anchors, damaged saves, incompatible content, quota errors and successful completion. The original practice course has been superseded. Run-state tests now use timed inputs on the full main and lower routes and still verify life awards and completion. Targeted collision tests use isolated contact fixtures.
 
 Run `npm run test:e2e -- run.spec.ts` after building. The five scenarios use real menu actions and cover Standard pause, save, reload and Continue, cancellation and replacement, restart costs, game over and retry, Easy touch rotation, corrupt saves and blocked storage. The tests inspect browser storage for outcomes. The failure cases start with invalid JSON or a browser that refuses access. The developer lab suite remains a separate regression check.
 
 For a manual check, reach the first flag in Easy and note the score. Collect more stones and choose **Restart attempt**. Check the original flag score and full health. Repeat on Standard and verify the first beach, zero stones and a spent life. In both modes try a tab switch while moving and confirm that the timer stays still until Resume. Check real controllers and phones separately before release.
+
+## Phase 4 traversal
+
+Run `npm test -- --reporter=verbose` for the input-based traversal suite. The pilot in `tests/unit/traverse.ts` observes position, supports and nearby hazards to choose ordinary actions. It never assigns a position or grants hearts. In each mode the ten combined runs cover the main path, five elevated stretches, five swims, alternating choices and the bonus ledges. Assertions check both flags, harbour completion with no life lost, camera clearance, save consistency at six-second intervals and the two-to-three-minute target. The elevated and water strategies must finish without contacting an inverted loop. The main strategy must invert on both rings. The timing figures are measured from simulation ticks. A first-time human player may take longer.
+
+Check these features by hand as well.
+
+1. At the first rise, jump onto the upper shelf. Miss the next jump on purpose and confirm a recoverable landing. Use the next turquoise grate to drop into water with Down.
+2. Stay on the main road in Frozen Hills. Run downhill without braking. Check the full circle, upright camera, loop exit and the first shared flag. Save on either side of the loop, then Continue and check progress and the safe ground location.
+3. Wait for a bridge to crack and fall. Verify the basin below and the bridge returning. Watch the icicle tell and the machinery warning, then try jumping over each.
+4. Use a high or low bypass on Glacial Ridge. Verify the second shared flag and the last merge. Return toward the ridge from the harbour to check that the sunset follows position.
+5. Cross the finish, check the totals, retry and return to title. The next phase will replace the immediate results with the chase.
+
+For limited CPU environments use `npm run test:e2e -- --workers=1`. Running several software-rendered browsers concurrently can delay screenshots and Playwright assertions. Run lab and production checks separately.

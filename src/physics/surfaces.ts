@@ -8,6 +8,7 @@ export interface Box extends Vec {
 export interface Block extends Box {
   id: string;
   oneWay?: boolean;
+  cycle?: number;
   motion?: { travel: Vec; period: number };
 }
 export interface Surface {
@@ -31,6 +32,11 @@ export interface Frame {
 export interface Contact {
   surface: Surface;
   s: number;
+}
+export function iceState(b: Block, time: number) {
+  if (!b.cycle) return "solid";
+  const t = (Math.floor(time * P.hz + 1e-6) + b.x) % b.cycle;
+  return t < b.cycle - 131 ? "solid" : t < b.cycle - 70 ? "cracking" : "open";
 }
 export function offset(b: Block, time: number) {
   return b.motion
