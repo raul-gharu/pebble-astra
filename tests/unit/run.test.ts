@@ -310,16 +310,20 @@ describe("ordinary simulated routes", () => {
         s = new Saves(() => m, section);
       s.configure({ contrast: true });
       let input = idle;
-      for (let n = 0; n < 10800 && g.status === "playing"; n++) {
+      for (
+        let n = 0;
+        n < 10800 && g.status === "playing" && !g.encounter;
+        n++
+      ) {
         input = steer(g, "main", input);
         g.step(input);
       }
-      expect(g.status).toBe("finished");
+      expect(g.phase).toBe("chase");
       expect(g.progress.flags.length).toBe(2);
       expect(g.progress.gems).toBeGreaterThan(100);
       s.save(g);
       const reloaded = new Saves(() => m, section);
-      expect(reloaded.saved).toBeNull();
+      expect(reloaded.saved?.phase).toBe("chase");
       expect(reloaded.settings.contrast).toBe(true);
     },
   );
@@ -372,11 +376,11 @@ test.each(["standard", "easy"] as const)(
   (mode) => {
     const g = game(mode);
     let input = idle;
-    while (g.status === "playing" && g.progress.ticks < 10800) {
+    while (g.status === "playing" && !g.encounter && g.progress.ticks < 10800) {
       input = steer(g, "low", input);
       g.step(input);
     }
-    expect(g.status).toBe("finished");
+    expect(g.phase).toBe("chase");
     expect(g.progress.gems).toBeGreaterThanOrEqual(200);
     expect(g.progress.defeated.length).toBeGreaterThan(0);
     expect(g.lives).toBe(mode === "standard" ? 7 : null);

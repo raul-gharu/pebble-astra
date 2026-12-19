@@ -1,10 +1,10 @@
 # Pebble the Penguin
 
-**Phase 4 of 8 · Frostfall Coast**
+**Phase 5 of 8 · The harbour chase**
 
-Choose **New Game**, then **Standard** or **Easy**. Reach the harbour at sunset. All three routes share a start, two checkpoint flags and the finish. This build ends at the harbour. The chase, boss, final artwork and audio are scheduled for later phases.
+Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. Final art, the story intro, the remaining music and release testing are still ahead.
 
-![Pebble runs up the first ice loop](docs/evidence/phase4/loop.png)
+![Captain Blubber exposes the crystal core](docs/evidence/phase5/core.png)
 
 ## Pick your route
 
@@ -14,7 +14,13 @@ Choose **New Game**, then **Standard** or **Easy**. Reach the harbour at sunset.
 
 There are five chances to change routes. Each time the paths come back together you can choose again at the next fork. Follow the arcs of stones over spikes. A yellow warning sign marks a threat, and the cracks on an ice bridge tell you when to jump.
 
-**Save compatibility** · A Phase 3 practice run belongs to the previous map and cannot continue on this layout. Start a new run. Preferences are stored separately and still work on the same site.
+**Save compatibility** · Continue accepts unfinished Phase 4 coast runs on the same browser and origin. The Phase 3 practice map is incompatible.
+
+## Beat Captain Blubber
+
+Jump the grinders and dodge the snowballs. You can stop and wait. Reach the end of the pier to enter the arena. Take either ledge for the sweep, move away from landing marks and jump the drill waves. When the core shines turquoise, run toward it and hold Slide, dive into it or land on it from above. Five hits win the fight. The thin bar over the ship shows how long the opening lasts.
+
+See the [harbour guide](docs/harbour.md) for timing, saving and attack patterns. Open **Settings → Audio** to adjust master, music and effect levels.
 
 ## Play the prebuilt game
 
@@ -60,7 +66,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the committed PNGs with `npm run assets:generate`. To format code and guides run `npm run format`.
+The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the committed PNGs with `npm run assets:generate` and the boss track with `npm run audio:generate`. To format code and guides run `npm run format`.
 
 ## Project guide
 

@@ -42,6 +42,19 @@ Check these features by hand as well.
 2. Stay on the main road in Frozen Hills. Run downhill without braking. Check the full circle, upright camera, loop exit and the first shared flag. Save on either side of the loop, then Continue and check progress and the safe ground location.
 3. Wait for a bridge to crack and fall. Verify the basin below and the bridge returning. Watch the icicle tell and the machinery warning, then try jumping over each.
 4. Use a high or low bypass on Glacial Ridge. Verify the second shared flag and the last merge. Return toward the ridge from the harbour to check that the sunset follows position.
-5. Cross the finish, check the totals, retry and return to title. The next phase will replace the immediate results with the chase.
+5. Cross the marker and check that the chase begins automatically. Continue with the harbour checks below.
 
 For limited CPU environments use `npm run test:e2e -- --workers=1`. Running several software-rendered browsers concurrently can delay screenshots and Playwright assertions. Run lab and production checks separately.
+
+## Phase 5 harbour checks
+
+Run `npm test -- tests/unit/harbour.test.ts` or the complete unit suite. The input pilot takes each difficulty from New Game through the main line, jumps over pier hazards, waits on the left ledge during attacks and slides on the turquoise signal. A separate pilot tests a running jump, dive and missed attack from the same safely saved arena entry. Unit fixtures also exercise invalid contact vectors, life loss, consumed hearts and broken snapshots.
+
+1. Cross the last flag and reach the pier with music enabled. Stop there for 35 seconds, then continue. Verify the captain stays ahead, with no timeout or catch requirement.
+2. Save during a snowball flight, reload, then Continue. Expect the same totals at the safe pier start. Collecting a used heart again must be impossible.
+3. Reach the arena. Verify that the same boss loop continues through dialogue. Pause, change audio levels and resume. Check one looping source, no playhead advance while paused and no duplicate on resume.
+4. Take a ledge for the sweep. Wait through an entire opening without attacking. Check the next warning, avoid the marked snowballs and jump the shockwaves. Try standing in the opening, then attack the lit core. Check one hit per opening.
+5. Reload after four hits. Check health and totals. Strike once, observe the breakdown, recovered stones and 1,000 points. Verify the run clears immediately, results show all totals and Title has no Continue. Retry should begin a clean run.
+6. Lose the final heart in the arena. Check rollback to the second flag in Easy and a spent life with a coast reset in Standard. Repeat after saving mid-fight.
+
+`tests/e2e/harbour.spec.ts` earns an Easy arena save via input in Node and loads it through the normal browser Continue command. It checks boss asset delivery, touch rotation, pause, mute and persistence. Emulated [portrait](evidence/phase5/arena-portrait.png) and [landscape](evidence/phase5/arena-landscape.png) captures come from Chromium. A physical device check remains necessary.

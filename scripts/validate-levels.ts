@@ -202,3 +202,33 @@ console.log(
   seen.size,
   "connected nodes verified.",
 );
+import { harbour } from "../src/boss/harbour.ts";
+import { tracks } from "../src/assets/registry.ts";
+assert.equal(data.bossEntry, harbour.entry);
+assert.equal(harbour.music, "boss");
+assert.deepEqual(harbour.patterns, ["sweep", "volley", "drill"]);
+const { chase, arena } = harbour;
+for (const list of [chase.grinders, chase.shots, chase.hearts, chase.crates]) {
+  assert.ok(
+    list.length > 0 &&
+      list.every(
+        (x, i) =>
+          Number.isInteger(x) &&
+          x > chase.start + 320 &&
+          x < chase.end - 100 &&
+          (!i || x > list[i - 1]!),
+      ),
+  );
+}
+assert.ok(arena.ledges.every((x) => x > 9 && x + 82 <= arena.width - 10));
+assert.equal(arena.width, 424);
+assert.ok(arena.start < arena.centre && arena.centre < arena.width);
+for (const timing of [harbour.standard, harbour.easy]) {
+  assert.ok(Object.values(timing).every((n) => Number.isInteger(n) && n > 20));
+  assert.ok(timing.attack > timing.flight + 32);
+}
+const wav = readFileSync(new URL("../public/" + tracks.boss, import.meta.url));
+assert.equal(wav.toString("ascii", 8, 12), "WAVE");
+assert.equal(wav.readUInt32LE(40), wav.length - 44);
+assert.equal(wav.readUInt32LE(40) / wav.readUInt32LE(28), 48);
+console.log("Harbour and 48-second boss loop verified.");

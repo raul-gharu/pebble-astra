@@ -409,3 +409,38 @@ body.touch .pad {
     font-size: 2.3cqw;
   }
 }
+
+.message.combat {
+  top: auto;
+  bottom: 12%;
+  font-size: 2.05cqw;
+}
+.message.dialogue {
+  color: #ffe392;
+}
+.message.open {
+  background: #053843;
+  border-color: #70ffeb;
+  color: #98ffed;
+}
+@media (max-width: 700px) {
+  .message.combat {
+    font-size: 2.7cqw;
+    bottom: 13%;
+  }
+}
+@media (orientation: landscape) {
+  body.touch .message.combat {
+    left: 61%;
+    font-size: 1.56cqw;
+  }
+  body.touch .course {
+    left: 61%;
+  }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  .message.combat {
+    left: 61%;
+    font-size: 1.56cqw;
+  }
+}

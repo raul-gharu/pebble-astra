@@ -9,6 +9,9 @@ export interface Preferences {
   reduced: boolean;
   touch: boolean;
   contrast: boolean;
+  master: number;
+  music: number;
+  sfx: number;
 }
 export class Saves {
   private store: Store | null;
@@ -16,7 +19,14 @@ export class Saves {
   settings: Preferences;
   warning = "";
   constructor(access: () => Store, map: Section, reduced = false) {
-    this.settings = { reduced, touch: false, contrast: false };
+    this.settings = {
+      reduced,
+      touch: false,
+      contrast: false,
+      master: 75,
+      music: 75,
+      sfx: 75,
+    };
     try {
       this.store = access();
     } catch {
@@ -37,10 +47,28 @@ export class Saves {
       typeof settings.contrast === "boolean"
     )
       this.settings = {
+        ...this.settings,
         reduced: settings.reduced,
         touch: settings.touch,
         contrast: settings.contrast,
       };
+    if (
+      settings &&
+      typeof settings === "object" &&
+      "schema" in settings &&
+      settings.schema === 1
+    ) {
+      for (const key of ["master", "music", "sfx"] as const) {
+        const volume = (settings as Record<string, unknown>)[key];
+        if (
+          typeof volume === "number" &&
+          Number.isInteger(volume) &&
+          volume >= 0 &&
+          volume <= 100
+        )
+          this.settings[key] = volume;
+      }
+    }
     const value = this.read(runKey);
     if (validSnapshot(value, map)) this.data = value;
     else if (value !== null)

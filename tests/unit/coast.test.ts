@@ -27,7 +27,11 @@ for (const mode of ["standard", "easy"] as const)
         let margin = Infinity,
           minX = Infinity,
           waterTicks = 0;
-        while (g.status === "playing" && g.progress.ticks < 10800) {
+        while (
+          g.status === "playing" &&
+          !g.encounter &&
+          g.progress.ticks < 10800
+        ) {
           const p = g.player;
           input = steer(g, line, input);
           g.step(input);
@@ -68,7 +72,7 @@ for (const mode of ["standard", "easy"] as const)
           secret.size,
           "pockets",
         );
-        expect(g.status).toBe("finished");
+        expect(g.phase).toBe("chase");
         expect(g.deaths).toBe(0);
         expect(g.progress.flags).toEqual(["flag-1", "flag-2"]);
         expect(g.progress.ticks / 60).toBeGreaterThanOrEqual(120);

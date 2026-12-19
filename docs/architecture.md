@@ -1,9 +1,9 @@
 # Game architecture
 
-`src/main.ts` owns one Phaser 4.3 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. Audio remains off at this milestone.
+`src/main.ts` owns one Phaser 4.3 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. The browser Web Audio graph is independent of Phaser’s mixer.
 
 1. BootScene loads local textures using paths from the registry relative to Vite's base. A failed texture keeps the title closed and reports its key with recovery instructions.
-2. TitleScene composes the preview layers, ledge, title portrait and wordmark. CoastPreviewScene reuses the coast without the title foreground. This second scene exercises the level registry while the playable map is pending.
+2. TitleScene composes the preview layers, ledge, title portrait and wordmark. CoastPreviewScene reuses the coast without the title foreground. The preview remains available separately from the playable map.
 3. The title and panorama mount native controls through `src/ui/menu.ts`. The scene shutdown handler releases the update listener, keyboard handler and DOM children. The same settings and save service is available across scenes. Vite disposes the game on module replacement.
 
 Rendering uses Phaser's [scene lifecycle](https://docs.phaser.io/api-documentation/class/scene) and the rounded pixel-art mode documented in the installed Phaser 4 Pixel Art Guide. Only cosmetic motion depends on render delta. The engine has its own Vite chunk for caching.
@@ -27,3 +27,9 @@ The course is one Terrain. The main track, bed paths, high shelves and bonus poc
 The camera keeps the horizon upright. Horizontal velocity feeds a lead of up to 98 logical pixels. Vertical movement has a 12-pixel dead zone, with speed and acceleration limits and an outer margin to keep Pebble on screen. The camera frames each loop around its centre, follows swimming at a lower vertical bias, holds on pause and resets when the active player changes. The sunset blend uses a smooth function of world x, so revisiting a location restores its lighting.
 
 The run owns its own tick count. `iceState` uses that clock for the bridge cycle. `hazard` returns both the warning and active volumes of each icicle or grinder. Rendering and collision use the same samples. Collectibles are indexed in 256-pixel horizontal cells to limit per-tick queries.
+
+## Phase 5 encounter
+
+`Run.arrive` changes the active terrain and player at each boundary. Forward speed carries onto the pier. The arena starts at rest. The original controller and fixed clock handle all movement. `Harbour` advances an independent state timer while the main run clock counts only playable ticks. Relative sweeps check threats against player motion. The encounter owns its missiles and spent hearts. The run owns score, death rules, snapshots and results.
+
+The chase and arena share RunScene. The harbour renderer uses a rolling pier view and then a fixed 424-pixel arena, with the same texture surface and animated player as traversal. The shared Web Audio context is created on interaction. Its single looping source remains active across the terrain switch. The scene resets audio on shutdown. Suspending the context freezes the loop and scheduled effects during pause. Music failure leaves the visual cues and simulation available.

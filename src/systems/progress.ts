@@ -1,3 +1,4 @@
+import { harbour, requiredHits, type Phase } from "../boss/harbour.ts";
 import { points, rules, type Mode } from "../config/rules.ts";
 import type { Section } from "../levels/frostfall-coast/section.ts";
 
@@ -15,7 +16,9 @@ export interface Snapshot {
   level: string;
   content: string;
   runId: string;
-  phase: "traversal";
+  phase: "traversal" | Phase;
+  bossHits?: number;
+  aid?: number[];
   mode: Mode;
   hearts: number;
   lives: number | null;
@@ -85,14 +88,13 @@ export function validSnapshot(x: unknown, map: Section): x is Snapshot {
     x.schema !== 1 ||
     x.level !== map.level ||
     x.content !== map.version ||
-    x.phase !== "traversal" ||
+    (x.phase !== "traversal" && x.phase !== "chase" && x.phase !== "arena") ||
     typeof x.runId !== "string" ||
     !/^[-a-zA-Z0-9_]{1,80}$/.test(x.runId) ||
     (x.mode !== "standard" && x.mode !== "easy") ||
     !integer(x.hearts, rules[x.mode].hearts) ||
     x.hearts < 1 ||
     typeof x.anchor !== "string" ||
-    !map.anchors.has(x.anchor) ||
     !progress(x.progress, map, x.mode) ||
     !integer(x.earned, 1000000) ||
     !integer(x.deaths, 1000000)
@@ -100,7 +102,28 @@ export function validSnapshot(x: unknown, map: Section): x is Snapshot {
     return false;
   const p = x.progress;
   const next = map.checks[p.flags.length];
-  if (next && map.anchors.get(x.anchor)!.x >= next.x) return false;
+  if (x.phase === "traversal") {
+    const location = map.anchors.get(x.anchor);
+    if (
+      !location ||
+      (next && location.x >= next.x) ||
+      x.bossHits !== undefined ||
+      x.aid !== undefined
+    )
+      return false;
+  } else {
+    if (
+      p.flags.length !== map.checks.length ||
+      x.anchor !== x.phase ||
+      !integer(x.bossHits, requiredHits - 1) ||
+      (x.phase === "chase" && x.bossHits !== 0) ||
+      !Array.isArray(x.aid) ||
+      x.aid.length > harbour.chase.hearts.length ||
+      new Set(x.aid).size !== x.aid.length ||
+      !x.aid.every((k) => harbour.chase.hearts.includes(k))
+    )
+      return false;
+  }
   if (x.mode === "standard") {
     const maxAwards = Math.floor(
       map.gifts.filter((g) => g.kind === "gem").length / points.extraAt,

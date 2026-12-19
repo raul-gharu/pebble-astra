@@ -49,9 +49,37 @@ export function panel(
   actions.querySelector("button")?.focus({ preventScroll: true });
 }
 export function settings(root: HTMLElement, back: () => void) {
+  function audio() {
+    function volume(key: "master" | "music" | "sfx", label: string): Choice {
+      const v = saves.settings[key];
+      return [
+        label + " · " + (v ? v + "%" : "Muted"),
+        () => {
+          saves.configure({ [key]: v === 0 ? 100 : Math.max(0, v - 25) });
+          audio();
+          const index = ["master", "music", "sfx"].indexOf(key);
+          root.querySelectorAll("button")[index]?.focus();
+        },
+      ];
+    }
+    panel(
+      root,
+      "Audio",
+      "Select to lower by 25%. Select again after mute for full volume.",
+      [
+        volume("master", "Master"),
+        volume("music", "Music"),
+        volume("sfx", "Effects"),
+        ["Back", refresh],
+      ],
+    );
+  }
   function refresh() {
     const prefs = saves.settings;
-    const toggle = (key: keyof typeof prefs, label: string): Choice => [
+    const toggle = (
+      key: "reduced" | "touch" | "contrast",
+      label: string,
+    ): Choice => [
       label + (prefs[key] ? " · On" : " · Off"),
       () => {
         saves.configure({ [key]: !prefs[key] });
@@ -71,6 +99,7 @@ export function settings(root: HTMLElement, back: () => void) {
         toggle("reduced", "Reduce motion"),
         toggle("touch", "Always show touch"),
         toggle("contrast", "High contrast"),
+        ["Audio", audio],
         ["Back", back],
       ],
     );

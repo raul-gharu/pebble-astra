@@ -1,3 +1,4 @@
+import { harbour, requiredHits } from "../boss/harbour";
 import { coast, routeAt } from "../levels/frostfall-coast/geometry";
 import { firstLevel } from "../levels/registry";
 import { Run, timer } from "../systems/run";
@@ -65,6 +66,12 @@ export function gameUI(
   };
   function pauseMenu() {
     subpage = false;
+    if (game.encounter?.state === "defeat") {
+      panel(modal, "Paused", "The stones are safe.", [
+        ["Resume", () => command("Escape")],
+      ]);
+      return;
+    }
     panel(
       modal,
       "Paused",
@@ -133,30 +140,61 @@ export function gameUI(
     set(points, String(g.score).padStart(6, "0"));
     set(clock, timer(g.ticks));
     const x = p.p.x;
-    const lane = routeAt(x, p.p.y);
-    const zone = coast.triggers.findLast((t) => x >= t.x) ?? coast.triggers[0]!;
-    set(
-      route,
-      lane || coast.forks.some((f) => x > f.from && x < f.to)
-        ? firstLevel.routes[lane]!
-        : zone.name,
-    );
-    bar.style.width =
-      Math.round(100 * Math.max(0, Math.min(1, x / game.map.finish))) + "%";
-    const fork = coast.forks.find((f) => x >= f.gate - 480 && x < f.gate + 132);
-    const hint = coast.hints.find(([a, b]) => x >= Number(a) && x < Number(b));
-    set(
-      message,
-      g.ticks < game.noticeUntil
-        ? game.notice
-        : fork && lane === 0
-          ? "Jump for Heights  ·  ↓ for Depths"
-          : p.swimming && x < 3100
-            ? "Steer up or down to swim"
-            : lane === 0 && hint
-              ? String(hint[2])
-              : "",
-    );
+    const e = game.encounter;
+    message.classList.toggle("combat", e?.phase === "arena");
+    message.classList.toggle("dialogue", !!e?.locked);
+    message.classList.toggle("open", e?.state === "exposed");
+    if (e) {
+      const chase = e.phase === "chase";
+      set(
+        route,
+        chase
+          ? "Harbour chase"
+          : "Captain Blubber · " + e.hits + " / " + requiredHits,
+      );
+      const progress = chase
+        ? (x - harbour.chase.start) / (harbour.chase.end - harbour.chase.start)
+        : e.hits / requiredHits;
+      bar.style.width = Math.round(100 * Math.max(0, progress)) + "%";
+      set(
+        message,
+        chase && g.ticks < game.noticeUntil
+          ? game.notice
+          : chase && e.age > 150
+            ? ""
+            : e.title,
+      );
+    } else {
+      const lane = routeAt(x, p.p.y);
+      const zone =
+        coast.triggers.findLast((t) => x >= t.x) ?? coast.triggers[0]!;
+      set(
+        route,
+        lane || coast.forks.some((f) => x > f.from && x < f.to)
+          ? firstLevel.routes[lane]!
+          : zone.name,
+      );
+      bar.style.width =
+        Math.round(100 * Math.max(0, Math.min(1, x / game.map.finish))) + "%";
+      const fork = coast.forks.find(
+        (f) => x >= f.gate - 480 && x < f.gate + 132,
+      );
+      const hint = coast.hints.find(
+        ([a, b]) => x >= Number(a) && x < Number(b),
+      );
+      set(
+        message,
+        g.ticks < game.noticeUntil
+          ? game.notice
+          : fork && lane === 0
+            ? "Jump for Heights  ·  ↓ for Depths"
+            : p.swimming && x < 3100
+              ? "Steer up or down to swim"
+              : lane === 0 && hint
+                ? String(hint[2])
+                : "",
+      );
+    }
     warn(root);
     if (status === game.status) return;
     status = game.status;
@@ -175,7 +213,7 @@ export function gameUI(
       const win = status === "finished";
       panel(
         modal,
-        win ? "Harbour reached!" : "Game over",
+        win ? "Island saved!" : "Game over",
         win
           ? timer(g.ticks) +
               "  ·  " +

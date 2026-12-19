@@ -1,3 +1,4 @@
+import { score } from "../audio/score";
 import { Scene, Scenes } from "phaser";
 import { SCENE } from "../config/game";
 import { Controls } from "../input/controls";
@@ -29,6 +30,7 @@ export class RunScene extends Scene {
         saves.save(game);
         revision = game.revision;
       }
+      score.sync(game, saves.settings);
       ui.update();
     }
     function command(key: string) {
@@ -82,6 +84,7 @@ export class RunScene extends Scene {
       this.events.off(Scenes.Events.UPDATE, update);
       listeners.abort();
       controls.destroy();
+      score.reset();
       view.destroy();
       ui.destroy();
     });

@@ -8,7 +8,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 - [x] 2 · Physics and lab
 - [x] 3 · Core systems
 - [x] 4 · Frostfall Coast
-- [ ] 5 · Chase and boss
+- [x] 5 · Chase and boss
 - [ ] 6 · Art and animation
 - [ ] 7 · Audio and presentation
 - [ ] 8 · Polish and release verification
@@ -94,3 +94,35 @@ Replaced the practice stretch with the coast from the snowy colony to the harbou
 ### Handoff to Phase 5
 
 Stop for user review. The next authorized milestone will replace the immediate harbour result with the playable chase and Captain Blubber encounter, add phase-specific safe restore and verify exactly five valid hits in both modes.
+
+## Phase 5 · Chase and Captain Blubber
+
+### 2026-12-19 · Scope and decisions
+
+The coast marker now leads to the frozen pier, a short exchange, the harbour arena and results. The chase preserves player control, with no forced catch or deadline. The same controller and fixed timestep drive the entire level. The heading below the arena names each attack. A turquoise crystal and a shrinking bar mark the opening. Blubber takes one valid strike per opening, escalates after two and four and stops attacking immediately at five. The ending recovers the stones, grants 1,000 points once and clears the run before results. See [the harbour guide](docs/harbour.md).
+
+- Retained the Phase 4 traversal schema and content ID. Chase and arena add validated phase anchors, hit count and spent pier hearts. Continue replays a safe entrance with a fresh attack cycle. Real Phase 4 snapshots generated from the archived code at start and both checkpoints in both modes round-tripped unchanged through the new loader.
+- One RunScene keeps the shared boss music playing into the arena. A local 48-second synth score and short impact and breakdown effects ship with editable sources. Settings include master, music and effects volume. The other cues, including level music, remain in Phase 7.
+- Initial testing exposed a problem with Easy flight timing. After restoring from rest, the slow shots could meet a well-timed jump at its highest point. Easy now launches earlier and omits two shots. Normalizing the arc height keeps the volley within the screen. Review of the first browser images also led to moving combat text below the playable deck.
+- Normal movement, damage, checkpoints and extra-life rules remain in force. Tests that used to stop at immediate results now check entry to the chase. Separate tests continue through victory.
+
+### Timing evidence
+
+Full main-route simulations used ordinary player actions, with no player or enemy state changes by the pilot. Both won in five openings without losing a life. Times below count active simulation ticks at 60 Hz, excluding the five-second opening dialogue and 3.2-second ending. These are automated timings and may differ from a first playthrough.
+
+| Mode | Coast | Chase | Fight | Total | Pebbles | Score |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard | 123.47 s | 18.97 s | 48.37 s | 190.80 s | 519 | 57,700 |
+| Easy | 121.47 s | 18.97 s | 54.53 s | 194.97 s | 510 | 56,800 |
+
+### Checks
+
+- Locked offline install, TypeScript checks, zero-warning ESLint, all 97 unit tests, level validation, production build and isolated lab build passed. Tests cover the three valid strikes, missed windows, one-hit cooldown, five-hit completion, safe reload, malformed state, consumed health, pause and death rollback. The production build totals 4,027,623 bytes before compression.
+- All 30 production Playwright tests passed with one worker per run, ten each in Chromium, WebKit and Firefox. The Firefox sandbox process crashed creating a blank page. The approved separate Firefox process ran the suite on loopback. Tests include tap controls, rotation, audio settings, loading the boss cue and safe Continue. This phase rebuilt the lab and checked its exclusion from production. The separate lab interaction suite was last run in Phase 4.
+- Regenerated twelve PNGs and the WAV. All thirteen SHA-256 hashes matched. The 1,152,000-sample loop had no clipped samples. FFmpeg measured a peak of −3.4 dBFS. The headless environment did not provide listening tests on speakers or headphones.
+- In separate Chromium development runs, the player continued from real chase-entry saves in each difficulty. Observers read the simulation and dispatched keyboard events. Both runs reached results, with one local music request and one looping source start. The audio clock stayed constant during pause. The fifth hit cleared the save and Title showed no Continue. See [the opening](docs/evidence/phase5/core.png), [volley](docs/evidence/phase5/volley.png), [ending](docs/evidence/phase5/stones.png) and [results](docs/evidence/phase5/results.png).
+- A fresh Chromium run at 1060 × 600 in Canvas mode also went from **New Game → Standard** through the full coast, chase, arena and [results](docs/evidence/phase5/standard-results.png) in one session. A keyboard pilot read position and attack state after each tick to choose the next input. It did not write player state or seed storage. The display showed 3:10, 519 pebbles and 57,700 points. Retry restored three hearts, five lives, zero pebbles and zero points. A fresh checkout of the staged source with an offline locked install rebuilt every production and lab file byte for byte.
+
+### Handoff to Phase 6
+
+The Phase 5 chase and five-hit gates passed. The release remains in progress. The next authorized milestone is the art and animation pass. Full audio, intro, input customization, performance profiling, physical gamepad and mobile testing and release verification remain open. All touch checks used browser emulation. No public deployment or sharing took place. The supplied kit documents remain unchanged.

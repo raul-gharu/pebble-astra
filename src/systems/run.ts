@@ -1,3 +1,4 @@
+import { Harbour, harbour, stages, type Phase } from "../boss/harbour.ts";
 import { hazard } from "../entities/machinery.ts";
 import { points, rules, defeatTicks, type Mode } from "../config/rules.ts";
 import { tuning } from "../config/physics.ts";
@@ -25,6 +26,10 @@ export class Run {
   readonly mode: Mode;
   readonly id: string;
   player: Player;
+  encounter: Harbour | null = null;
+  get phase() {
+    return this.encounter?.phase ?? "traversal";
+  }
   status: Status = "playing";
   lives: number | null;
   earned = 0;
@@ -49,30 +54,55 @@ export class Run {
     const game = new Run(map, data.mode, data.runId);
     game.progress = copyProgress(data.progress);
     game.checkpoint = data.checkpoint ? copyProgress(data.checkpoint) : null;
-    game.safe = map.anchors.get(data.anchor)!;
+    game.safe = map.anchors.get(data.anchor) ?? map.start;
     game.lives = data.lives;
     game.deaths = data.deaths;
     game.earned = data.earned;
-    game.player = game.spawn(data.hearts);
+    if (data.phase === "traversal") game.player = game.spawn(data.hearts);
+    else game.arrive(data.phase, data.hearts, data.bossHits, data.aid);
     return game;
   }
   snapshot(): Snapshot | null {
-    if (this.status === "over" || this.status === "finished") return null;
+    if (
+      this.status === "over" ||
+      this.status === "finished" ||
+      this.encounter?.state === "defeat"
+    )
+      return null;
     return {
       schema: 1,
       level: this.map.level,
       content: this.map.version,
       runId: this.id,
       mode: this.mode,
-      phase: "traversal",
+      phase: this.phase,
+      ...(this.encounter
+        ? { bossHits: this.encounter.hits, aid: [...this.encounter.aid] }
+        : {}),
       hearts: this.player.hearts,
       lives: this.lives,
       deaths: this.deaths,
       earned: this.earned,
-      anchor: this.safe.id,
+      anchor: this.encounter?.phase ?? this.safe.id,
       progress: copyProgress(this.progress),
       checkpoint: this.checkpoint ? copyProgress(this.checkpoint) : null,
     };
+  }
+  private arrive(
+    phase: Phase,
+    hearts: number,
+    hits = 0,
+    aid: number[] = [],
+    speed = 0,
+  ) {
+    this.encounter = new Harbour(phase, this.mode, hits, aid);
+    const world = stages[phase];
+    const p = new Player(world, { x: 0, y: 0 });
+    p.hearts = hearts;
+    p.spawn({ surface: world.edges[0]!, s: harbour[phase].start }, speed);
+    this.player = p;
+    this.noticeUntil = 0;
+    this.revision++;
   }
   private spawn(hearts: number = rules[this.mode].hearts) {
     const p = new Player(this.map.world, { x: 0, y: 0 });
@@ -85,6 +115,56 @@ export class Run {
     } else p.spawn(this.safe.contact);
     return p;
   }
+  private harbourStep(a: Actions) {
+    const e = this.encounter!,
+      p = this.player,
+      g = this.progress;
+    const move = {
+      from: p.p,
+      velocity: { ...p.v },
+      dive: p.dive,
+      slide: p.sliding,
+    };
+    const health = p.hearts,
+      hits = e.hits;
+    if (!e.locked) {
+      p.step(a);
+      g.ticks++;
+    }
+    e.step(p, move);
+    if (!p.hearts || p.p.y > 180) {
+      this.lose();
+      return;
+    }
+    if (e.phase === "chase") {
+      for (const x of harbour.chase.hearts) {
+        if (
+          !e.aid.includes(x) &&
+          p.hearts < rules[this.mode].hearts &&
+          Math.abs(x - p.p.x) < 20 &&
+          Math.abs(p.p.y + 22) < 22
+        ) {
+          e.aid.push(x);
+          p.hearts++;
+          this.revision++;
+          this.tell("Heart restored");
+        }
+      }
+      if (p.p.x >= harbour.chase.end) this.arrive("arena", p.hearts, 0, e.aid);
+    } else if (e.state === "defeat") {
+      if (hits !== e.hits) g.score += points.boss;
+      if (e.age >= e.duration) {
+        this.status = "finished";
+        this.revision++;
+      }
+    }
+    if (
+      p.hearts !== health ||
+      hits !== e.hits ||
+      (!e.locked && g.ticks % 360 === 0)
+    )
+      this.revision++;
+  }
   pause() {
     if (this.status === "playing" || this.status === "defeat") {
       this.status = "paused";
@@ -96,10 +176,15 @@ export class Run {
       this.status = this.wait > 0 ? "defeat" : "playing";
   }
   restart() {
-    if (this.status === "playing" || this.status === "paused") this.lose();
+    if (
+      (this.status === "playing" || this.status === "paused") &&
+      this.encounter?.state !== "defeat"
+    )
+      this.lose();
   }
   private lose() {
     // Commit the new, playable state before displaying the defeat transition.
+    this.encounter = null;
     this.deaths++;
     this.revision++;
     if (this.lives !== null && --this.lives === 0) {
@@ -192,6 +277,7 @@ export class Run {
       return;
     }
     if (this.status !== "playing") return;
+    if (this.encounter) return this.harbourStep(a);
     const p = this.player,
       g = this.progress;
     const from = p.p,
@@ -251,8 +337,7 @@ export class Run {
     this.collect(from);
     this.markSafe();
     if (p.p.x >= this.map.finish) {
-      this.status = "finished";
-      this.revision++;
+      this.arrive("chase", p.hearts, 0, [], Math.max(0, p.v.x));
     } else if (g.ticks % 360 === 0) this.revision++;
   }
 }

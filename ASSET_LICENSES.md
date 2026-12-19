@@ -26,3 +26,9 @@ Codex created the provisional object strip in `public/assets/ui/coast.png` with 
 ## Phase 4 · Route scenery · 2026-12-18
 
 Codex authored the seven original 192 × 160 scenes in `public/assets/backgrounds/vistas.png` with `scripts/vistas.mjs` and the existing seeded pixel drawing functions. The brief was to depict distant penguins, a frozen waterfall, a crystalline grotto, ice spires, a harbour crane, submerged stonework and an ice arch in the existing coastal palette. The script is the editable source. `src/render/terrain.ts` and `src/render/scenery.ts` draw the playable ice, bridge markings, hazards, atmospheric lighting and water treatment. The gameplay screenshots in `docs/evidence/phase4/` were captured from this project in Chromium. No downloaded imagery, fonts or sound were added. The original project terms above apply. No separate attribution requirement is known for these additions.
+
+## Phase 5 · Frozen harbour · 2026-12-19
+
+Codex authored the original art in `public/assets/characters/blubber.png` using the editable shape and palette instructions in `scripts/blubber.mjs` and the project pixel helper. The brief was a seal captain in a violet uniform, an ice-drilling hovercraft with a glowing crystal core, machinery, warnings and Pebble celebrating. `src/render/harbour.ts` draws the dock and staging. The captures in `docs/evidence/phase5/` show this game in Chromium.
+
+The original composition **Seal the Deal** in `public/assets/music/boss.wav` was written for the chase and fight. Codex authored the melodic phrases, chord changes, rhythm parts, synthesizer and deterministic percussion in `scripts/boss-score.mjs` from the kit's orchestral funk brief. The effects and short victory flourish in `src/audio/score.ts` use synthesized oscillators. No recordings, third-party samples, transcribed melodies or external images were used. The project terms and rights caveats above apply. No additional third-party attribution requirement is known.

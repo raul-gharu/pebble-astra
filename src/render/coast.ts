@@ -1,4 +1,5 @@
 import type { Scene } from "phaser";
+import { drawHarbour, harbourFloor } from "./harbour";
 import { pose } from "./pose";
 import { sample } from "../entities/bots";
 import { floor } from "../levels/frostfall-coast/section";
@@ -19,6 +20,9 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   c.imageSmoothingEnabled = false;
   const image = scene.textures
     .get("objects")
+    .getSourceImage() as HTMLImageElement;
+  const ship = scene.textures
+    .get("blubber")
     .getSourceImage() as HTMLImageElement;
   const ice = iceStrips();
   const vista = scene.textures
@@ -42,6 +46,22 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   function render(prior: Vec, alpha: number, delta: number) {
     const p = game.player;
     const pos = plus(prior, diff(p.p, prior), alpha);
+    const e = game.encounter;
+    sprite.setVisible(e?.state !== "defeat");
+    if (e) {
+      c.clearRect(0, 0, 424, 240);
+      const cx = drawHarbour(c, ship, vista, draw, e, pos, prefs.reduced);
+      canvas.refresh();
+      sprite
+        .setPosition(Math.round(pos.x) - cx, Math.round(pos.y) + harbourFloor)
+        .setFrame(pose(p))
+        .setFlipX(p.facing < 0)
+        .setRotation(p.dive ? 0.72 * p.facing : 0)
+        .setAlpha(
+          p.hurt > 0 ? (prefs.reduced ? 0.74 : e.clock % 12 < 5 ? 0.52 : 1) : 1,
+        );
+      return;
+    }
     cam.follow(p, pos, delta, game.status !== "playing");
     const cx = Math.round(cam.x),
       cy = Math.round(cam.y);

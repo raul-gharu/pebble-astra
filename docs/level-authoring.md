@@ -15,7 +15,7 @@ Edit `src/levels/frostfall-coast/level.json` then run `npm run validate:levels`.
 
 Edit `src/levels/frostfall-coast/section.json` for the playable geometry. The header stays at schema 1. The course uses schema 2, the same level ID and a separate content version. Change the content version whenever saved positions, geometry, timers or item identities would otherwise become inconsistent. The validator and browser expand the same data with `geometry.ts` and `section.ts`.
 
-World units are pixels. Positive x goes right, positive y goes down. The initial snow line is y = 0. The four bounds are left, top, right and bottom. Start and finish are x coordinates. The last trigger names the harbour. Both completion and the reserved chase entry refer to that trigger.
+World units are pixels. Positive x goes right, positive y goes down. The initial snow line is y = 0. The four bounds are left, top, right and bottom. Start and finish are x coordinates. The last trigger names the harbour. Both completion and the chase entry refer to that trigger.
 
 | Field                             | Authoring format                                                                                                                                                                                     |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,3 +38,9 @@ For example, `["loop", 8840, 76]` starts the first descent at x = 8840 and gives
 Run `npm run validate:levels` to verify image and music references, IDs, segment joins, anchor clearance, bounds and the graph of physical route connections. Follow with `npm test` for actual input-based traversal. The graph checks cover designed access at all five forks. The input runs check that the controller can use them. Inspect the rendered landing, arrows and sight lines after moving anything.
 
 For a future authorized level, add a separate directory with its own header and data, add a music ID and register the header. Pass its geometry through the run and renderer, replace the current single-coast imports, update the count checks and provide its own route tests. Keep the same boss music ID. This build ships one level.
+
+## Harbour data
+
+`src/levels/frostfall-coast/harbour.json` connects to the coast through `entry`, which must match `bossEntry`. Keep the music ID `boss`. Pier coordinates restart at zero with the snow surface at y = 0. The player starts at x = 82 and reaches the arena at x = 6910. Objects use ascending x coordinates. Grinder, shot and heart positions mark centres. Crates use the left edge of a 108-pixel one-way shelf. Each heart position doubles as its save ID. A change to those IDs needs migration or a content version change.
+
+The arena spans 424 pixels with 10-pixel walls and two 82-pixel ledges at y = −54. The listed pattern order repeats. Mode timings are simulation ticks at 60 Hz except wave speed in pixels per second. Warnings shorten by ten ticks per tier and volley flight by four. The first and second tiers start at hits two and four. After tuning, run both input pilots and check visible cues and safe clearances in a browser.

@@ -1,6 +1,7 @@
 // Paths are relative to the site base, including when hosted under a subdirectory.
 export const images = {
   vistas: "assets/backgrounds/vistas.png",
+  blubber: "assets/characters/blubber.png",
   sky: "assets/backgrounds/sky.png",
   peaks: "assets/backgrounds/peaks.png",
   coast: "assets/backgrounds/coast.png",
@@ -13,7 +14,7 @@ export const images = {
 } as const;
 export type ImageId = keyof typeof images;
 
-// Reserved identifiers. No audio files are loaded until the audio milestone.
+export const tracks = { boss: "assets/music/boss.wav" } as const;
 export const musicIds = [
   "title",
   "intro",

@@ -1,0 +1,28 @@
+{
+  "entry": "harbour",
+  "music": "boss",
+  "chase": {
+    "start": 82,
+    "end": 6910,
+    "grinders": [720, 1830, 2860, 3920, 4980, 6230],
+    "shots": [1300, 2410, 3470, 4510, 5550, 6680],
+    "hearts": [2110, 5870],
+    "crates": [926, 3160, 5230]
+  },
+  "arena": { "start": 68, "width": 424, "ledges": [12, 330], "centre": 212 },
+  "patterns": ["sweep", "volley", "drill"],
+  "standard": {
+    "tell": 140,
+    "attack": 216,
+    "window": 164,
+    "flight": 77,
+    "wave": 148
+  },
+  "easy": {
+    "tell": 172,
+    "attack": 258,
+    "window": 230,
+    "flight": 99,
+    "wave": 115
+  }
+}
