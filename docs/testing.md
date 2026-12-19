@@ -8,8 +8,9 @@ Use Node 24, run `npm ci` and use the browsers matching the pinned Playwright pa
 | npm run lint            | ESLint with no warnings allowed                                                                           |
 | npm test                | Vitest metadata, physics, run and storage checks                                                          |
 | npm run validate:levels | Level header, local PNGs, course entities, flags and safe points                                          |
+| npm run validate:art    | Sprite sheet dimensions, painted cells, pixel edges, clip ranges, feet and scarf positions                |
 | npm run build           | Production bundles and static assets in dist                                                              |
-| npm run check           | All five preceding checks in sequence                                                                     |
+| npm run check           | All six preceding checks in sequence                                                                      |
 | npm run test:e2e        | Starts a localhost production preview on port 4173, tests all three browser engines and stops the preview |
 
 Use `npm run test:e2e -- --project=chromium` to select one engine. Run `TEST_DEV=1 npm run test:e2e` in a POSIX shell for a separate development server on port 5174. Playwright uses dedicated strict ports and bypasses Vite's duplicate-process lock because terminated server processes may stay in the container process table. Stop any process using the selected port first.
@@ -58,3 +59,12 @@ Run `npm test -- tests/unit/harbour.test.ts` or the complete unit suite. The inp
 6. Lose the final heart in the arena. Check rollback to the second flag in Easy and a spent life with a coast reset in Standard. Repeat after saving mid-fight.
 
 `tests/e2e/harbour.spec.ts` earns an Easy arena save via input in Node and loads it through the normal browser Continue command. It checks boss asset delivery, touch rotation, pause, mute and persistence. Emulated [portrait](evidence/phase5/arena-portrait.png) and [landscape](evidence/phase5/arena-landscape.png) captures come from Chromium. A physical device check remains necessary.
+
+## Phase 6 · Visual review (A01)
+
+1. Run `npm run assets:generate` and `npm run validate:art`. Confirm a second generation leaves the files unchanged. The validator checks every player cell for padding, connected scarf coordinates and expected foot or belly baselines where applicable. It checks occupied cells, dimensions and hard alpha edges on the other new sheets.
+2. Open [the gallery](animation.html) without a server. Check both directions and frame selection. Turn on Anchors. Compare the marked collar with the scarf in play. The loose ends and rotation are drawn in the game.
+3. Run from the [fork](evidence/phase6/fork.png) onto the [upper shelf](evidence/phase6/slide.png). Check the foot line, slide and robot poses. Compare [loop](evidence/phase6/loop.png), [cavern](evidence/phase6/cavern.png) and [swimming](evidence/phase6/swim.png) silhouettes. Verify hazards remain legible at low detail and with reduced motion.
+4. Watch the [chase](evidence/phase6/chase.png), [core](evidence/phase6/core.png) and [victory](evidence/phase6/victory.png). Check HUD and controls in [portrait](evidence/phase6/arena-portrait.png) and [landscape](evidence/phase6/arena-landscape.png). Cycle Detail, reload and verify the selected mode. Browser tests exercise the controls and accessible health label. Visual comparisons are manual.
+
+`tests/unit/art.test.ts` checks pose transitions, matching run state with reduced motion on and off over 2,100 steps, and automatic and manual detail changes. Performance profiling and physical input checks are separate release tasks.

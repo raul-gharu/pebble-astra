@@ -1,6 +1,6 @@
 // Local pixel work. Anchor for every frame is column 64, row 68.
 import { sheet } from "./pixels.mjs";
-const art = sheet(128 * 12, 96);
+const art = sheet(128 * 16, 96);
 const ink = "141934",
   dark = "2a3059",
   steel = "5b6393",
@@ -15,13 +15,13 @@ const ink = "141934",
   fur = "8b9ab4",
   pearl = "d7e4ef",
   mint = "52ffdf";
-for (let i = 0; i < 12; i++) {
+for (let i = 0; i < 16; i++) {
   const x = 128 * i + 64;
   const r = (u, v, w, h, c) => art.rect(x + u, 68 + v, w, h, c);
   const p = (c, ...pts) =>
     art.poly(c, ...pts.map((n, j) => n + (j % 2 ? 68 : x)));
   const o = (u, v, w, h, c) => art.oval(x + u, 68 + v, w, h, c);
-  if (i < 3) {
+  if (i < 3 || i >= 12) {
     // Tail fin, pressure vessel, captain's jacket, lapels and flippers.
     p(ink, 19, -4, 35, -34, 43, -34, 40, 7);
     p(orange, 23, -4, 36, -31, 41, -31, 37, 1);
@@ -38,9 +38,31 @@ for (let i = 0; i < 12; i++) {
     p("49288d", 11, -32, 16, -28, 11, -25, 16, -24, -1, -12);
     r(-5, -26, 5, 6, gold);
     for (const d of [-1, 1]) {
-      o(d * 19, -20, 8, 6, ink);
-      o(d * 19, -21, 6, 4, fur);
-      r(d * 19 - 3, -23, 5, 1, pearl);
+      const lift =
+        i === 12 && d < 0
+          ? 11
+          : i === 13
+            ? 4
+            : i === 14
+              ? 7
+              : i === 15
+                ? 14
+                : 0;
+      if (lift)
+        p(
+          purple,
+          d * 11,
+          -17,
+          d * 22,
+          -19 - lift,
+          d * 16,
+          -26 - lift,
+          d * 9,
+          -22,
+        );
+      o(d * 19, -20 - lift, 8, 6, ink);
+      o(d * 19, -21 - lift, 6, 4, fur);
+      r(d * 19 - 3, -23 - lift, 5, 1, pearl);
     }
     // Seal muzzle, brows, whiskers and peaked cap.
     o(-3, -41, 17, 15, ink);
@@ -48,7 +70,7 @@ for (let i = 0; i < 12; i++) {
     o(-7, -41, 11, 12, "b6c5d9");
     for (const u of [-13, -3]) {
       o(u, -42, 4, 5, white);
-      if (i === 2) {
+      if (i === 2 || i === 15) {
         r(u - 4, -43, 8, 2, ink);
         r(u - 2, -44, 3, 1, ink);
       } else {
@@ -58,7 +80,7 @@ for (let i = 0; i < 12; i++) {
     }
     p(ink, -18, -50, -16, -51, -9, -47, -9, -45, -17, -47);
     p(ink, -7, -47, 4, -51, 6, -49, -6, -44);
-    o(-8, -32, 6, 4, ink);
+    o(-8, -32, 6, i >= 12 ? 6 : 4, ink);
     if (i !== 0) o(-8, -31, 4, 2, rose);
     for (const u of [-13, -5]) {
       o(u, -36, 6, 4, white);
@@ -78,6 +100,12 @@ for (let i = 0; i < 12; i++) {
     o(-5, -58, 4, 4, ink);
     o(-5, -58, 3, 3, gold);
     r(-6, -59, 3, 2, white);
+    if (i === 14 || i === 15) {
+      for (const d of [-1, 1]) {
+        o(d * 16, -37, 3, 2, rose);
+        r(d * 17, -36, 3, 1, white);
+      }
+    }
     // Riveted hull with two lift nozzles.
     for (const d of [-1, 1]) {
       r(d * 20 - 8, 7, 16, 13, ink);
@@ -108,6 +136,36 @@ for (let i = 0; i < 12; i++) {
     for (const d of [-1, 1]) {
       r(d * 12 - 1, -1, 3, 3, white);
       r(-1, d * 12 - 1, 3, 3, white);
+    }
+    if (i >= 12) {
+      for (const d of [-1, 1]) {
+        r(
+          24 * d - 6,
+          -6,
+          12,
+          4,
+          i === 12 ? gold : i === 13 ? rose : i === 14 ? mint : steel,
+        );
+        if (i === 15)
+          p(
+            ink,
+            16 * d,
+            -14,
+            21 * d,
+            -6,
+            20 * d,
+            2,
+            28 * d,
+            9,
+            18 * d,
+            3,
+            19 * d,
+            -5,
+          );
+      }
+      if (i === 12) p(orange, -30, -17, -43, -32, -38, -33, -27, -17);
+      if (i === 13)
+        for (let k = 0; k < 3; k++) r(38, -4 + k * 4, 12 - 3 * k, 2, gold);
     }
   } else if (i === 3) {
     for (const [rad, c] of [

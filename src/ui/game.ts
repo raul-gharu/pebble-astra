@@ -25,7 +25,7 @@ export function gameUI(
   root.dataset.screen = "play";
   root.innerHTML = `
  <div class="stats" aria-label="Run statistics">
- <div class="vitals"><span class="hearts"></span><img src="./assets/ui/icon.png" alt="Lives"><span class="lives"></span></div>
+ <div class="vitals"><span class="hearts" role="img"></span><img src="./assets/ui/icon.png" alt="Lives"><span class="lives"></span></div>
  <div class="score"><span class="gem" role="img" aria-label="Pebbles"></span><span class="count"></span><span class="points" aria-label="Score"></span></div>
  <div class="clock"></div>
  </div>
@@ -131,10 +131,14 @@ export function gameUI(
   function update() {
     const p = game.player,
       g = game.progress;
-    set(
-      hearts,
-      "♥".repeat(p.hearts) + "♡".repeat(rules[game.mode].hearts - p.hearts),
-    );
+    const max = rules[game.mode].hearts;
+    if (hearts.getAttribute("data-value") !== String(p.hearts)) {
+      hearts.setAttribute("data-value", String(p.hearts));
+      hearts.setAttribute("aria-label", p.hearts + " of " + max + " hearts");
+      hearts.innerHTML = Array.from({ length: max }, (_, i) =>
+        i < p.hearts ? "<i>♥</i>" : '<i class="empty">♡</i>',
+      ).join("");
+    }
     set(lives, game.lives === null ? "∞" : "×" + game.lives);
     set(gems, String(g.gems));
     set(points, String(g.score).padStart(6, "0"));

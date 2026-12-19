@@ -11,6 +11,8 @@ export function drawHarbour(
   e: Harbour,
   pos: Vec,
   reduced: boolean,
+  victory: (x: number, y: number, tick: number) => void,
+  quality: number,
 ) {
   const chase = e.phase === "chase",
     cx = chase ? Math.round(clamp(pos.x - 106, 0, harbour.chase.end - 164)) : 0;
@@ -34,7 +36,16 @@ export function drawHarbour(
     c.drawImage(sheet, 128 * n, 0, 128, 96, -64, -68, 128, 96);
     c.restore();
   }
-  scenery(c, vista, 46800 + (chase ? cx : 6960), -165, tick, reduced, 262);
+  scenery(
+    c,
+    vista,
+    46800 + (chase ? cx : 6960),
+    -165,
+    tick,
+    reduced,
+    262,
+    quality,
+  );
   paint("#67386d45", 0, 0, 424, floor);
   const ink = "#182246",
     light = "#fff3c3",
@@ -124,7 +135,7 @@ export function drawHarbour(
   if (e.state === "defeat") {
     // Disassembly, recovered stones, then Pebble's victory pose.
     if (q < 0.5) {
-      stamp(2, x + (reduced ? 0 : 480 * q), y - 360 * q, -q);
+      stamp(15, x + (reduced ? 0 : 480 * q), y - 360 * q, -q);
       if (!reduced)
         for (let i = 0; i < 8; i++) {
           const a = i * 0.785;
@@ -146,13 +157,13 @@ export function drawHarbour(
       if (!reduced && (tick + n * 8) % 54 < 14) stamp(9, u + 7, v - 7, 0, 0.45);
     }
     const t = clamp((q - 0.13) * 3, 0, 1);
-    stamp(
-      10,
+    victory(
       pos.x + (x - pos.x) * t,
       floor +
         pos.y * (1 - t) -
         13 * t -
         (reduced ? 0 : 32 * Math.sin(Math.PI * t)),
+      e.age,
     );
     return cx;
   }
@@ -164,7 +175,21 @@ export function drawHarbour(
       paint("#fffbe0", x + 20 * d - 2, y + 19, 4, 4);
     }
   }
-  stamp(hurt ? 2 : active ? 1 : 0, x, y);
+  stamp(
+    hurt
+      ? 2
+      : open
+        ? 14
+        : e.state === "tell"
+          ? 12
+          : active
+            ? 13
+            : chase && tick % 132 < 20
+              ? 1
+              : 0,
+    x,
+    y,
+  );
   if (chase || (active && e.pattern === "sweep"))
     stamp(4 + (Math.floor(tick / 6) % 2), x - 42, y);
   if (active && e.pattern === "drill")

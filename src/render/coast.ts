@@ -1,9 +1,10 @@
 import type { Scene } from "phaser";
 import { drawHarbour, harbourFloor } from "./harbour";
-import { pose } from "./pose";
+import { AutoDetail } from "./quality";
+import { HeroAnimation, frameAt } from "./pose";
 import { sample } from "../entities/bots";
 import { floor } from "../levels/frostfall-coast/section";
-import { clamp, plus, diff, type Vec } from "../physics/math";
+import { plus, diff, type Vec } from "../physics/math";
 import type { Run } from "../systems/run";
 import type { Preferences } from "../systems/storage";
 
@@ -12,8 +13,13 @@ import { iceStrips, obstacles } from "./terrain";
 import { scenery } from "./scenery";
 import { coast, shelves } from "../levels/frostfall-coast/geometry";
 export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
-  const backgrounds = ["sky", "peaks", "coast"].map((k) =>
-    scene.add.image(0, 0, k).setOrigin(0),
+  const sky = scene.add.image(-12, 0, "sky").setOrigin(0);
+  const backgrounds = ["peaks", "coast"].map(
+    (k) =>
+      [
+        scene.add.image(0, 0, k).setOrigin(0),
+        scene.add.image(0, 0, k).setOrigin(0).setFlipX(true),
+      ] as const,
   );
   const canvas = scene.textures.createCanvas("section", 424, 240)!;
   const c = canvas.context;
@@ -24,12 +30,47 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   const ship = scene.textures
     .get("blubber")
     .getSourceImage() as HTMLImageElement;
-  const ice = iceStrips();
+  const asset = (id: string) =>
+    scene.textures.get(id).getSourceImage() as HTMLImageElement;
+  const hero = asset("movement"),
+    bots = asset("robots"),
+    shore = asset("shore");
+  const ice = iceStrips(asset("cliffs"));
+  const quality = new AutoDetail();
+  const animator = new HeroAnimation();
+  animator.sample(game.player, prefs.reduced);
+  let broken = game.progress.defeated.length;
+  const sparks: { x: number; y: number; row: number; at: number }[] = [];
+  let lossAge = 0;
+  function step() {
+    animator.sample(game.player, prefs.reduced);
+    lossAge = game.status === "defeat" ? lossAge + 1 : 0;
+    const { ticks, defeated } = game.progress;
+    if (defeated.length < broken || game.encounter) sparks.length = 0;
+    for (let i = broken; i < defeated.length; i++) {
+      const bot = game.map.bots.find((b) => b.id === defeated[i])!;
+      const pos = sample(bot, ticks, game.mode);
+      sparks.push({ ...pos, row: robotRow(bot.kind), at: ticks });
+    }
+    broken = defeated.length;
+    while (sparks.length && ticks - sparks[0]!.at >= 16) sparks.shift();
+  }
+  function robotRow(kind: string) {
+    return kind === "frostbot" ? 0 : kind === "snowhopper" ? 1 : 2;
+  }
+  function robot(row: number, id: number, x: number, y: number, flip = false) {
+    c.save();
+    c.translate(Math.round(x), Math.round(y));
+    if (flip) c.scale(-1, 1);
+    c.drawImage(bots, id * 48, row * 48, 48, 48, -24, -24, 48, 48);
+    c.restore();
+  }
+
   const vista = scene.textures
     .get("vistas")
     .getSourceImage() as HTMLImageElement;
   scene.add.image(0, 0, "section").setOrigin(0);
-  const sprite = scene.add.sprite(0, 0, "movement");
+
   const cam = new CoastCamera();
   function draw(frame: number, x: number, y: number, flip = false) {
     if (x < -32 || x > 456 || y < -32 || y > 272) return;
@@ -47,35 +88,57 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     const p = game.player;
     const pos = plus(prior, diff(p.p, prior), alpha);
     const e = game.encounter;
-    sprite.setVisible(e?.state !== "defeat");
+    const detail = quality.measure(
+      delta,
+      prefs.quality,
+      game.status === "playing",
+    );
+    const reduced = prefs.reduced;
     if (e) {
       c.clearRect(0, 0, 424, 240);
-      const cx = drawHarbour(c, ship, vista, draw, e, pos, prefs.reduced);
+      const cx = drawHarbour(
+        c,
+        ship,
+        vista,
+        draw,
+        e,
+        pos,
+        reduced,
+        (x, y, age) => animator.draw(c, hero, x, y, p, reduced, age),
+        detail,
+      );
+      if (e.state !== "defeat")
+        animator.draw(c, hero, pos.x - cx, pos.y + harbourFloor, p, reduced);
       canvas.refresh();
-      sprite
-        .setPosition(Math.round(pos.x) - cx, Math.round(pos.y) + harbourFloor)
-        .setFrame(pose(p))
-        .setFlipX(p.facing < 0)
-        .setRotation(p.dive ? 0.72 * p.facing : 0)
-        .setAlpha(
-          p.hurt > 0 ? (prefs.reduced ? 0.74 : e.clock % 12 < 5 ? 0.52 : 1) : 1,
-        );
       return;
     }
     cam.follow(p, pos, delta, game.status !== "playing");
     const cx = Math.round(cam.x),
       cy = Math.round(cam.y);
     const time = game.progress.ticks,
-      anim = prefs.reduced ? 0 : time;
-    backgrounds.forEach((img, i) =>
-      img.setX(
-        prefs.reduced
-          ? -10
-          : -12 - Math.round(11 * Math.sin((cx * coast.parallax[i]!) / 48)),
-      ),
-    );
+      anim = prefs.reduced || !detail ? 0 : time;
+    backgrounds.forEach(([near, mirror], i) => {
+      const x = prefs.reduced ? 12 : Math.round(cx * coast.parallax[i + 1]!);
+      const offset = ((x % 896) + 896) % 896;
+      near.x = -offset + (offset > 448 ? 896 : 0);
+      mirror.x = 448 - offset;
+    });
     c.clearRect(0, 0, 424, 240);
-    scenery(c, vista, cx, cy, anim, prefs.reduced, 271 + backgrounds[0]!.x);
+    scenery(c, vista, cx, cy, anim, prefs.reduced, 271 + sky.x, detail);
+    function garden(id: number, x: number, y: number) {
+      const f = Math.floor((anim + Math.abs(x)) / 16) % 4;
+      c.drawImage(
+        shore,
+        id * 64,
+        64 * f,
+        64,
+        64,
+        Math.round(x - cx) - 32,
+        Math.round(y - cy) - 62,
+        64,
+        64,
+      );
+    }
     for (let n = Math.floor(cx / 164); n <= Math.ceil((cx + 424) / 164); n++) {
       const x = 164 * n + 40 + ((n * 19) % 43);
       if (
@@ -86,7 +149,9 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
         !game.map.checks.some((b) => Math.abs(b.x - x) < 50) &&
         !game.map.gateAt(x)
       )
-        draw((n % 2) + 12, x - cx, floor(x) - cy - 23);
+        garden([1, 2, 0, 4, 7, 5, 1, 3][Math.abs(n) % 8]!, x, floor(x));
+      if (detail && n % 3 === 1 && !game.map.gateAt(x + 68))
+        garden(7, x + 68, floor(x + 68));
     }
     for (const x of [
       443, 1580, 6020, 8370, 15000, 16780, 24800, 27000, 34050, 39100, 44620,
@@ -94,7 +159,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       draw(14, x - cx, floor(x) - cy - 24);
     for (const shelf of shelves)
       if (!shelf.secret && shelf.x - cx < 480 && shelf.x > cx - 170) {
-        draw(12, shelf.x + 33 - cx, shelf.y - cy - 19);
+        garden(1, shelf.x + 33, shelf.y);
       }
     for (const f of coast.forks) {
       if (f.gate < cx - 140 || f.gate > cx + 590) continue;
@@ -108,6 +173,14 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       const wx = w.x - cx,
         wy = w.y - cy;
       if (wx > 424 || wx + w.w < 0 || wy > 240) continue;
+      for (
+        let x = Math.max(w.x, Math.ceil(cx / 118) * 118);
+        x < Math.min(cx + 460, w.x + w.w);
+        x += 118
+      ) {
+        const fork = coast.forks.find((f) => x > f.from && x < f.to);
+        if (fork) garden(6, x, fork.depth);
+      }
       c.fillStyle = "#0879c682";
       c.fillRect(wx, wy, w.w, w.h);
       c.fillStyle = "#aaf6ff";
@@ -122,7 +195,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
           6,
           2,
         );
-      for (let j = 0; j < 60; j++)
+      for (let j = 0; j < detail * 30; j++)
         c.fillRect(
           (j * 93 - (cx % 430) + 430) % 430,
           wy + 180 - ((41 * j + Math.floor(anim / 4)) % 179),
@@ -161,8 +234,10 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       const bot = sample(b, time, game.mode);
       const x = bot.x - cx,
         y = bot.y - cy;
-      draw(
-        b.kind === "aqua" ? 10 : b.kind === "frostbot" ? 8 : 9,
+      const group = { patrol: 0, warn: 4, attack: 8, recover: 12 }[bot.state];
+      robot(
+        robotRow(b.kind),
+        group + (reduced ? 0 : Math.floor((time + b.x) / 6) % 4),
         x,
         y,
         bot.facing > 0,
@@ -173,22 +248,31 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
         c.fillRect(x - 3, y - 16, 7, 2);
       }
     }
+    if (!reduced)
+      for (const spark of sparks)
+        robot(
+          spark.row,
+          16 + Math.floor((time - spark.at) / 4),
+          spark.x - cx,
+          spark.y - cy,
+        );
+    const px = Math.round(pos.x) - cx,
+      py = Math.round(pos.y) - cy;
+    if (lossAge) animator.frame = frameAt("defeat", lossAge - 1);
+    if (detail && p.ground && !reduced && p.sliding) {
+      for (let i = 0; i < 5; i++) {
+        const n = (time + i * 4) % 20;
+        c.fillStyle = i % 2 ? "#d1ffff" : "#ffffff";
+        c.fillRect(
+          px - p.facing * (11 + n),
+          py + 4 - Math.round(((i % 3) + 1) * 3 * Math.sin(n / 6)),
+          2,
+          2,
+        );
+      }
+    }
+    animator.draw(c, hero, px, py, p, reduced);
     canvas.refresh();
-    const angle = p.ground
-      ? p.ground.surface.angle - p.ground.surface.k * p.ground.s
-      : p.dive
-        ? 0.72 * p.facing
-        : p.swimming
-          ? clamp(p.v.y / 500, -0.55, 0.55) * p.facing
-          : 0;
-    sprite
-      .setPosition(Math.round(pos.x) - cx, Math.round(pos.y) - cy)
-      .setFrame(pose(p))
-      .setFlipX(p.facing < 0)
-      .setRotation(angle);
-    sprite.setAlpha(
-      p.hurt > 0 ? (prefs.reduced ? 0.74 : time % 12 < 5 ? 0.52 : 1) : 1,
-    );
   }
-  return { render, destroy: () => scene.textures.remove("section") };
+  return { render, step, destroy: () => scene.textures.remove("section") };
 }

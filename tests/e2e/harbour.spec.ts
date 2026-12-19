@@ -51,6 +51,11 @@ test("Continue at the arena, rotate, pause and change audio", async ({
   await page.screenshot({ path: info.outputPath("arena-landscape.png") });
   await button("Pause").tap();
   await button("Settings").tap();
+  await expect(page.locator(".hearts")).toHaveAccessibleName("5 of 5 hearts");
+  await button("Detail · auto").tap();
+  await button("Detail · high").tap();
+  await button("Detail · medium").tap();
+  await page.screenshot({ path: info.outputPath("detail-settings.png") });
   await button("Audio").tap();
   for (const v of [75, 50, 25]) await button("Music · " + v + "%").tap();
   await expect(button("Music · Muted")).toBeVisible();
@@ -59,6 +64,7 @@ test("Continue at the arena, rotate, pause and change audio", async ({
   await button("Resume").tap();
   await page.reload();
   await button("Settings").tap();
+  await expect(button("Detail · low")).toBeVisible();
   await button("Audio").tap();
   await expect(button("Music · Muted")).toBeVisible();
   expect(errors).toEqual([]);

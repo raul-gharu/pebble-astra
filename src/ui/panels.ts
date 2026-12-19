@@ -1,3 +1,4 @@
+import { modes } from "../render/quality";
 import { section } from "../levels/frostfall-coast/section";
 import { Run } from "../systems/run";
 import { Saves } from "../systems/storage";
@@ -99,6 +100,17 @@ export function settings(root: HTMLElement, back: () => void) {
         toggle("reduced", "Reduce motion"),
         toggle("touch", "Always show touch"),
         toggle("contrast", "High contrast"),
+        [
+          "Detail · " + prefs.quality,
+          () => {
+            saves.configure({
+              quality:
+                modes[(modes.indexOf(prefs.quality) + 1) % modes.length]!,
+            });
+            refresh();
+            root.querySelectorAll("button")[3]?.focus({ preventScroll: true });
+          },
+        ],
         ["Audio", audio],
         ["Back", back],
       ],

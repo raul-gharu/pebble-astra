@@ -9,7 +9,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 - [x] 3 · Core systems
 - [x] 4 · Frostfall Coast
 - [x] 5 · Chase and boss
-- [ ] 6 · Art and animation
+- [x] 6 · Art and animation
 - [ ] 7 · Audio and presentation
 - [ ] 8 · Polish and release verification
 
@@ -126,3 +126,22 @@ Full main-route simulations used ordinary player actions, with no player or enem
 ### Handoff to Phase 6
 
 The Phase 5 chase and five-hit gates passed. The release remains in progress. The next authorized milestone is the art and animation pass. Full audio, intro, input customization, performance profiling, physical gamepad and mobile testing and release verification remain open. All touch checks used browser emulation. No public deployment or sharing took place. The supplied kit documents remain unchanged.
+
+## Phase 6 · Art and animation complete · 2026-12-19
+
+Pebble now has 19 movement clips across 132 frame slots. Some poses intentionally hold across adjacent cells. A separate scarf follows the current collar, swimming direction and speed. Animated robot rows distinguish patrol, warnings, attacks, recovery and breakup. The captain has new warning, attack, exposed and breakdown artwork. The [title](docs/evidence/phase6/title.png), ice, flowers, cavern light, water shafts, sunset and pixel HUD share a common palette. [Pebble in motion](docs/animation.html) provides an offline frame and palette viewer.
+
+- One user-approved Higgsfield concept board cost 0.75 credit. Its prompt and provenance are in [the manifest](ASSET_LICENSES.md). Only a text prompt went to the generator. The build uses locally drawn, editable assets.
+- Contact sheet review caught disconnected feet. Revised the leg connections and checked foot, belly and collar placement across the sheet. Browser review led to clearer colony shapes, a darker cavern, varied ice faces, lavender plants and revised robot and penguin expressions.
+- Detail defaults to Auto, with manual high, medium and low options saved separately from the run. Motion preferences remain independent. No physics, terrain geometry, campaign rules or save content ID changed.
+
+### Verification
+
+- Locked offline npm install, typecheck, lint, 100 unit tests, level validation, 14 registered image paths, art validation and both builds passed. Regeneration reproduced the artwork, collar offsets and gallery byte for byte. Rebuilding reproduced all files of the tested production and lab builds. Production JS gzip estimates were 29.95 kB for the game and 412.37 kB for the engine. The player PNG is 110.82 kB.
+- Production browser tests passed 10/10 each in Chromium, WebKit and Firefox. The isolated Firefox tab crashed on startup inside the sandbox. A separate approved localhost run succeeded outside it. Chromium and WebKit used project-local host libraries. Chromium also passed all three development lab checks, including two-way loop traversal, low-speed detachment and multi-touch cancellation.
+- The offline viewer passed Chromium checks for all clip selectors, pause, play, individual frames, mirror, anchors and narrow layout. Reviewed the [gallery](docs/evidence/phase6/gallery.png), [loop](docs/evidence/phase6/loop.png), [underwater](docs/evidence/phase6/swim.png), [sunset](docs/evidence/phase6/sunset.png), [fight](docs/evidence/phase6/core.png), [ending](docs/evidence/phase6/victory.png) and both touch orientations.
+- A fresh Standard run from New Game to [results](docs/evidence/phase6/results.png) used Chromium in Canvas mode at 1060 × 600. A keyboard pilot read completed steps and sent movement and attack inputs without setting player state. It crossed high, main and submerged sections and beat the boss in five hits. The game displayed 3:16, 385 pebbles and 43,300 points. This is simulated play time. The music clock held while paused and the chase and arena used one looping source. Victory cleared the save and Retry restored three hearts, five lives, zero stones and zero points.
+
+### Handoff to Phase 7
+
+Phase 6 ends here. Mobile checks used browser emulation. Physical phones and gamepads, sustained performance and final release checks remain open. The next milestone covers the remaining original audio, story intro, settings and control presentation. No public deployment took place. The three supplied kit documents remain unchanged.

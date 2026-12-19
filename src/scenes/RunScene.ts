@@ -64,6 +64,7 @@ export class RunScene extends Scene {
         status = game.status;
       prior = before.p;
       game.step(controls.sample());
+      view.step();
       if (before !== game.player) prior = game.player.p;
       if (status !== game.status) controls.clear();
     }

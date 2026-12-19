@@ -10,39 +10,8 @@ import { at, iceState, type Block } from "../physics/surfaces.ts";
 import { hazard } from "../entities/machinery.ts";
 import type { Run } from "../systems/run.ts";
 type Ctx = CanvasRenderingContext2D;
-const palettes = [
-  [
-    "#ffffff",
-    "#c7fdff",
-    "#82e0f6",
-    "#42badf",
-    "#308ec5",
-    "#2262a1",
-    "#174480",
-    "#112b55",
-  ],
-  [
-    "#e6ffff",
-    "#a7f5ec",
-    "#67dfda",
-    "#10b2c9",
-    "#1285ac",
-    "#0f5993",
-    "#124176",
-    "#112b55",
-  ],
-  [
-    "#fff8ff",
-    "#eedaff",
-    "#b6caff",
-    "#7e92ee",
-    "#5c6dcb",
-    "#484996",
-    "#333671",
-    "#192659",
-  ],
-];
 function column(
+  texture: HTMLImageElement,
   c: Ctx,
   x: number,
   y: number,
@@ -50,46 +19,30 @@ function column(
   height: number,
   colour: number,
 ) {
-  const tooth = Math.round(4 * Math.sin(seed / 9) + 2 * Math.sin(seed / 4));
-  const crack = 14 - Math.abs(14 - (seed % 28));
-  const depths = [
-    0,
-    4 + (seed % 2),
-    9 + Math.round(tooth / 2),
-    15 + tooth,
-    24 + tooth + crack,
-    38 + crack * 1.6,
-    60 + crack * 2,
-    115 + tooth,
-    height,
-  ];
-  for (let i = 0; i < 8; i++) {
-    const from = Math.round(depths[i]!);
-    if (from >= height) break;
-    const end = Math.min(height, Math.round(depths[i + 1]!));
-    c.fillStyle = palettes[colour]![i]!;
-    c.fillRect(x, y + from, 1, end - from);
+  const h = Math.min(160, height);
+  const sx = ((seed % 256) + 256) % 256;
+  c.drawImage(texture, sx, colour * 160, 1, h, x, y, 1, h);
+  if (height > 160) {
+    c.fillStyle = colour === 1 ? "#122759" : "#142756";
+    c.fillRect(x, y + 160, 1, height - 160);
   }
-  c.fillStyle = "#12365f";
-  c.fillRect(x, y - 2, 1, 2);
   if (height < 90) {
-    c.fillStyle = "#1a4674";
-    c.fillRect(x, y + height, 1, 3);
+    c.fillStyle = "#16335d";
+    c.fillRect(x, y + height, 1, 2);
   }
-  if (seed % 28 < 2 && height > 28) {
-    c.fillStyle = "#a8f5ff";
-    c.fillRect(x, y + 20, 1, 6);
-  }
+  c.fillStyle = "#23557c";
+  c.fillRect(x, y - 1, 1, 1);
 }
 // Bake small strips only near the camera. Collision frames provide every surface height.
 const width = 256,
   top = -240;
-function strip(index: number) {
+function strip(index: number, texture: HTMLImageElement) {
   const layer = document.createElement("canvas");
   layer.width = width;
   layer.height = 920;
   const c = layer.getContext("2d")!,
     start = index * width;
+  c.imageSmoothingEnabled = false;
   for (let i = 0; i < width; i++) {
     const x = start + i,
       y = Math.round(floor(x)) - top;
@@ -97,8 +50,9 @@ function strip(index: number) {
     const wall = x > 16900 && x < 25500 ? 1 : 0;
     if (fork !== -1) {
       const bed = Math.round(floor(x, beds[fork]!.edges)) - top;
-      column(c, i, bed, x, 920, 1);
+      column(texture, c, i, bed, x, 920, 1);
       column(
+        texture,
         c,
         i,
         y,
@@ -121,10 +75,11 @@ function strip(index: number) {
           );
         }
       }
-    } else column(c, i, y, x, 920, wall);
+    } else column(texture, c, i, y, x, 920, wall);
     for (const s of shelves) {
       if (x >= s.x && x < s.end)
         column(
+          texture,
           c,
           i,
           s.y - top,
@@ -161,12 +116,12 @@ function strip(index: number) {
   }
   return layer;
 }
-export function iceStrips() {
+export function iceStrips(texture: HTMLImageElement) {
   const cache = new Map<number, HTMLCanvasElement>();
   return (c: Ctx, x: number, y: number) => {
     const first = Math.floor(x / width);
     for (let i = first; i <= Math.floor((x + 423) / width); i++) {
-      if (!cache.has(i)) cache.set(i, strip(i));
+      if (!cache.has(i)) cache.set(i, strip(i, texture));
       c.drawImage(cache.get(i)!, i * width - x, top - y);
     }
     for (const n of cache.keys()) if (Math.abs(n - first) > 4) cache.delete(n);

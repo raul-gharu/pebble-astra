@@ -8,7 +8,13 @@ function showCoast(scene: Scene, title: boolean) {
   const layers = firstLevel.previewLayers.map((id) =>
     scene.add.image(0, 0, id).setOrigin(0),
   );
-  const hero = title ? scene.add.image(250, 44, "pebble").setOrigin(0) : null;
+  const portrait = scene.textures.get("pebble");
+  if (title && !portrait.has("wind0"))
+    for (let f = 0; f < 8; f++)
+      portrait.add("wind" + f, 0, f * 174, 0, 174, 156);
+  const hero = title
+    ? scene.add.image(250, 44, "pebble", "wind0").setOrigin(0)
+    : null;
   if (title) {
     scene.add.image(0, 0, "ledge").setOrigin(0).setDepth(1);
     hero?.setDepth(2);
@@ -36,7 +42,10 @@ function showCoast(scene: Scene, title: boolean) {
     for (const [i, s] of stars.entries()) {
       s.setAlpha(Math.max(0, Math.cos(elapsed / 580 + i * 2.8)) ** 4);
     }
-    if (hero) hero.y = 44 + Math.round(Math.sin(elapsed / 400));
+    if (hero) {
+      const frame = Math.floor(elapsed / 125);
+      hero.setFrame("wind" + (frame % 32 === 31 ? 7 : frame % 7));
+    }
     if (!title)
       layers.forEach((image, index) => {
         image.x = -10 + Math.round((index + 1) * 3 * Math.sin(elapsed / 3000));

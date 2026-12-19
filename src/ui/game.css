@@ -140,19 +140,27 @@
   image-rendering: pixelated;
 }
 .stats .hearts {
-  color: #ff5c80;
-  font:
-    900 2.8cqw/1 system-ui,
-    sans-serif;
-  letter-spacing: 0.13em;
+  display: flex;
+  gap: 0.16em;
+  font-size: 2.55cqw;
+}
+.hearts i,
+.score .gem {
+  width: 1em;
+  height: 1em;
+  display: block;
+  background: url("/assets/ui/vitals.png") left center / 300% 100% no-repeat;
+  image-rendering: pixelated;
+  overflow: hidden;
+  text-indent: -100px;
+}
+.hearts i.empty {
+  background-position: center;
 }
 .score .gem {
-  width: 1.65cqw;
-  height: 1.9cqw;
-  transform: rotate(23deg);
-  background: linear-gradient(45deg, #dc205d 32%, #ff62a7 33% 70%, #ffd7fa 71%);
-  border-radius: 37% 34% 49% 35%;
-  border: 0.14cqw solid #ffc6d8;
+  background-position: right;
+  width: 1.1em;
+  height: 1.1em;
 }
 .score .points {
   border-left: 1px solid #7abae7;
@@ -443,4 +451,16 @@ body.touch .pad {
     left: 61%;
     font-size: 1.56cqw;
   }
+}
+
+.options:has(button:nth-child(6)) {
+  grid-template-columns: 1fr 1fr;
+}
+.options button:hover,
+.title-nav .link:hover {
+  box-shadow: inset 0 0 0 0.15em #9bf3ff;
+}
+.options button:active,
+.title-nav button:active {
+  filter: brightness(0.92);
 }

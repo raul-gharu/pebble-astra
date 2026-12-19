@@ -1,10 +1,16 @@
 # Pebble the Penguin
 
-**Phase 5 of 8 · The harbour chase**
+**Phase 6 of 8 · Frostfall Coast in motion**
 
-Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. Final art, the story intro, the remaining music and release testing are still ahead.
+Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The story intro, remaining audio, control customization and release checks are still ahead.
 
-![Captain Blubber exposes the crystal core](docs/evidence/phase5/core.png)
+![Pebble running through a loop](docs/evidence/phase6/loop.png)
+
+## Explore the artwork
+
+After extracting the whole project, open [Pebble in motion](docs/animation.html) in a browser. Select any of 19 clips, pause on a drawing, mirror it or show the body and scarf anchors. The viewer works offline. Play the game to see the scarf trail, slope rotation and speed-sensitive stride.
+
+See the [ice cavern](docs/evidence/phase6/cavern.png), [underwater passage](docs/evidence/phase6/swim.png), [harbour sunset](docs/evidence/phase6/sunset.png) and [open core](docs/evidence/phase6/core.png). **Settings → Detail** cycles through Auto, High, Medium and Low. Choose **Reduce motion** separately to limit decorative movement.
 
 ## Pick your route
 
@@ -14,7 +20,7 @@ Choose **New Game**, then **Standard** or **Easy**. Follow any route across Fros
 
 There are five chances to change routes. Each time the paths come back together you can choose again at the next fork. Follow the arcs of stones over spikes. A yellow warning sign marks a threat, and the cracks on an ice bridge tell you when to jump.
 
-**Save compatibility** · Continue accepts unfinished Phase 4 coast runs on the same browser and origin. The Phase 3 practice map is incompatible.
+**Save compatibility** · Continue accepts unfinished Phase 4 coast and Phase 5 harbour runs on the same browser and origin. The Phase 3 practice map is incompatible.
 
 ## Beat Captain Blubber
 
@@ -66,7 +72,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the committed PNGs with `npm run assets:generate` and the boss track with `npm run audio:generate`. To format code and guides run `npm run format`.
+The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the artwork and viewer with `npm run assets:generate` and the boss track with `npm run audio:generate`. To format code and guides run `npm run format`.
 
 ## Project guide
 

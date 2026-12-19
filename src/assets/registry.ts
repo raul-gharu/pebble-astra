@@ -1,5 +1,8 @@
 // Paths are relative to the site base, including when hosted under a subdirectory.
 export const images = {
+  robots: "assets/characters/robots.png",
+  cliffs: "assets/backgrounds/cliffs.png",
+  shore: "assets/backgrounds/shore.png",
   vistas: "assets/backgrounds/vistas.png",
   blubber: "assets/characters/blubber.png",
   sky: "assets/backgrounds/sky.png",

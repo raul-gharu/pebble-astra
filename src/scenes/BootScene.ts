@@ -1,3 +1,4 @@
+import meta from "../render/clips.json";
 import poses from "../render/poses.png";
 import { Scene } from "phaser";
 import { images } from "../assets/registry";
@@ -8,8 +9,8 @@ export class BootScene extends Scene {
   }
   preload() {
     this.load.spritesheet("movement", poses, {
-      frameWidth: 48,
-      frameHeight: 48,
+      frameWidth: meta.cell,
+      frameHeight: meta.cell,
     });
     for (const [key, path] of Object.entries(images)) {
       this.load.image(key, import.meta.env.BASE_URL + path);

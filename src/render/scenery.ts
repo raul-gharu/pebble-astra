@@ -9,8 +9,31 @@ export function scenery(
   tick: number,
   reduced: boolean,
   sunX: number,
+  quality: number,
 ) {
   const x = cx + 212;
+  if (!quality) tick = 0;
+  if (quality && !reduced) {
+    for (let i = 0; i < quality * 13; i++) {
+      const u =
+        (i * 61 + Math.floor(tick / 4) - (Math.round(cx * 0.1) % 463) + 463) %
+        463;
+      const v = (i * 37 + Math.floor(tick / (5 + (i % 4)))) % 160;
+      c.fillStyle = "#fffefaad";
+      c.fillRect(u, v, 1 + (i % 2), 1);
+    }
+  }
+  if (quality > 0) {
+    for (let i = 0; i < quality * 18; i++) {
+      c.fillStyle = i % 2 ? "#fffad399" : "#c6ffff70";
+      c.fillRect(
+        (i * 79 + Math.floor(tick / 5)) % 430,
+        155 + ((i * 13) % 76),
+        3 + (i % 9),
+        1,
+      );
+    }
+  }
   const fork = basinAt(x);
   const depth = fork ? clamp((cy + 120 - fork.water + 100) / 160, 0, 1) : 0;
   const cave = clamp(Math.min(x - 16650, 25700 - x) / 680, 0, 1);
@@ -34,8 +57,8 @@ export function scenery(
       c.fillRect(sunX - 24 + (n % 3) * 5, 125 + n * 5, 42 - (n % 4) * 6, 2);
   }
   if (dark) {
-    c.globalAlpha = dark;
-    c.fillStyle = "#083060";
+    c.globalAlpha = Math.max(dark, cave * 0.97);
+    c.fillStyle = cave > depth ? "#122750" : "#083060";
     c.fillRect(0, 0, 424, 240);
   }
   c.globalAlpha = 1;
@@ -54,7 +77,12 @@ export function scenery(
       coast.triggers.findLast(
         (t) => (i * 302) / (reduced ? 1 : coast.parallax[3]!) >= t.x,
       ) ?? coast.triggers[0]!;
-    const distant = frames[landmark.theme]!;
+    const distant =
+      landmark.theme === "colony" && i % 5 !== 0
+        ? i % 3 === 0
+          ? 1
+          : 3
+        : frames[landmark.theme]!;
     const slot =
       depth > 0.5
         ? 5
@@ -67,10 +95,28 @@ export function scenery(
       slot === 5 && fork
         ? fork.depth - cy - 160
         : slot === 0
-          ? -23 + (i % 3) * 5
+          ? 5 + (i % 3) * 4
           : 35 + (i % 3) * 9 - Math.round(clamp((cy + 140) * 0.13, -28, 29));
-    c.globalAlpha = slot === 4 ? 0.9 : 0.75;
+    c.globalAlpha = slot === 4 ? 0.84 : slot === 0 ? 0.68 : 0.64;
     c.drawImage(image, 192 * slot, 0, 192, 160, u, v, 192, 160);
+    if (slot === 4) {
+      const shift = Math.round(Math.sin(tick / 81) * 9);
+      c.fillStyle = "#243e6b";
+      c.fillRect(u + 104, v + 40, 1, 54 + shift);
+      c.fillStyle = "#294677";
+      c.fillRect(u + 101, v + 93 + shift, 7, 6);
+      c.fillStyle = "#ffcc57";
+      c.fillRect(u + 102, v + 93 + shift, 5, 3);
+      c.fillStyle = "#fff9a3";
+      c.fillRect(u + 52, v + 59, 8, 2);
+    }
+    if (slot === 2 && quality > 0) {
+      const l = c.createRadialGradient(u + 90, v + 94, 1, u + 90, v + 94, 91);
+      l.addColorStop(0, "#73ffeb69");
+      l.addColorStop(1, "#6df9e000");
+      c.fillStyle = l;
+      c.fillRect(u, v, 192, 160);
+    }
     if (slot === 1) {
       c.fillStyle = "#f0ffff";
       for (let j = 0; j < 15; j++)
@@ -80,6 +126,46 @@ export function scenery(
           2,
           9,
         );
+    }
+    c.globalAlpha = 1;
+  }
+  if (depth > 0 && quality) {
+    const rays = c.createLinearGradient(0, 0, 0, 215);
+    rays.addColorStop(0, "#83fcff6b");
+    rays.addColorStop(1, "#49c7d900");
+    c.globalAlpha = depth;
+    c.fillStyle = rays;
+    for (let i = 0; i < 7; i++) {
+      const u =
+        ((87 * i +
+          Math.floor(tick / 7) -
+          (Math.round(shift * 0.38) % 600) +
+          600) %
+          600) -
+        40;
+      const w = i % 2 ? 32 : 13;
+      c.beginPath();
+      c.moveTo(u, 0);
+      c.lineTo(u + w, 0);
+      c.lineTo(u - 63 + w, 211);
+      c.lineTo(u - 88, 211);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+  }
+  if (cave > 0) {
+    c.globalAlpha = cave;
+    for (let i = 0; i < 18; i++) {
+      const u = i * 30 - (shift % 30);
+      const h =
+        30 +
+        Math.round(
+          26 * Math.sin((u + shift) / 43) + 22 * Math.cos((u + shift) / 21),
+        );
+      for (let j = 0; j < 14; j++) {
+        c.fillStyle = j < 6 ? "#255787" : "#23649c";
+        c.fillRect(u + j, 0, 1, Math.max(0, h + 27 - Math.abs(7 - j) * 4));
+      }
     }
     c.globalAlpha = 1;
   }

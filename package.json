@@ -16,11 +16,12 @@
     "test": "vitest run tests/unit",
     "test:e2e": "playwright test",
     "validate:levels": "node --disable-warning=ExperimentalWarning scripts/validate-levels.ts",
-    "assets:generate": "node scripts/art.mjs && node scripts/lab-art.mjs && node scripts/coast-art.mjs && node scripts/vistas.mjs && node scripts/blubber.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run validate:levels && npm run build",
+    "assets:generate": "node scripts/art.mjs && node scripts/hero.mjs && node scripts/coast-art.mjs && node scripts/vistas.mjs && node scripts/blubber.mjs && node scripts/machines.mjs && node scripts/shore.mjs && node scripts/gallery.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run validate:levels && npm run validate:art && npm run build",
     "lab": "vite --open /?lab",
     "build:lab": "vite build --mode lab --outDir lab-dist",
-    "audio:generate": "node scripts/boss-score.mjs"
+    "audio:generate": "node scripts/boss-score.mjs",
+    "validate:art": "node scripts/validate-art.mjs"
   },
   "dependencies": {
     "phaser": "4.3.0"

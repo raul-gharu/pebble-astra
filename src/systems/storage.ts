@@ -1,3 +1,4 @@
+import { modes, type Quality } from "../render/quality.ts";
 import type { Section } from "../levels/frostfall-coast/section.ts";
 import { validSnapshot, type Snapshot } from "./progress.ts";
 import type { Run } from "./run.ts";
@@ -9,6 +10,7 @@ export interface Preferences {
   reduced: boolean;
   touch: boolean;
   contrast: boolean;
+  quality: Quality;
   master: number;
   music: number;
   sfx: number;
@@ -23,6 +25,7 @@ export class Saves {
       reduced,
       touch: false,
       contrast: false,
+      quality: "auto",
       master: 75,
       music: 75,
       sfx: 75,
@@ -58,6 +61,9 @@ export class Saves {
       "schema" in settings &&
       settings.schema === 1
     ) {
+      if ("quality" in settings)
+        this.settings.quality =
+          modes.find((q) => q === settings.quality) ?? "auto";
       for (const key of ["master", "music", "sfx"] as const) {
         const volume = (settings as Record<string, unknown>)[key];
         if (
