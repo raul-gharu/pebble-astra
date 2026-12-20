@@ -1,14 +1,14 @@
 # Pebble the Penguin
 
-**Frostfall Coast · Phase 8 of 8**
+**[Play Pebble the Penguin now](https://pebble-astra.wellmap28.chatgpt.site)**
 
-Open [Pebble-the-Penguin.html](portable/Pebble-the-Penguin.html) in a desktop browser to play immediately. Extract the ZIP first if you have the full project. The standalone copy includes the art, music and game code. For a consistent save location use the [local server](#play-the-prebuilt-game).
+The game opens directly in your browser. No download or sign-in required. Choose **New Game** to explore Frostfall Coast. Your progress stays in this browser on this device.
 
 Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On touchscreens you can steer and jump with separate fingers. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives, and a lost life sends you back to the start.
 
 Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
 
-![Pebble runs along Frostfall Coast](docs/evidence/phase8/coast.png)
+[![Play Pebble the Penguin on Frostfall Coast](docs/evidence/phase8/coast.png)](https://pebble-astra.wellmap28.chatgpt.site)
 
 ## Listen and customize
 
@@ -41,6 +41,8 @@ Jump the grinders and dodge the snowballs. You can stop and wait. Reach the end 
 See the [harbour guide](docs/harbour.md) for timing, saving and attack patterns. Open **Settings → Audio** to adjust master, music and effect levels.
 
 ## Play the prebuilt game
+
+The full release ZIP includes `portable/Pebble-the-Penguin.html`. Extract the ZIP and open that file to play offline. From a Git checkout, use Node 24 to run `npm ci` and then `npm run build:portable` to create it, or `npm run build` to create `dist/`. The live game, local server and portable copy each have separate saves.
 
 For a stable local address, extract the archive. From the directory containing this README, serve the included build with Python 3.
 
