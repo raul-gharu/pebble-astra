@@ -5,6 +5,9 @@ export interface Box extends Vec {
   w: number;
   h: number;
 }
+export interface Water extends Box {
+  skim?: boolean;
+}
 export interface Block extends Box {
   id: string;
   oneWay?: boolean;
@@ -137,13 +140,13 @@ const cell = 128;
 export class Terrain {
   readonly edges: Surface[];
   readonly solids: Solid[] = [];
-  readonly water: Box[];
+  readonly water: Water[];
   readonly hazards: Block[];
   private readonly grid = new Map<string, Item[]>();
   constructor(
     paths: Path[],
     blocks: Block[] = [],
-    water: Box[] = [],
+    water: Water[] = [],
     hazards: Block[] = [],
   ) {
     this.water = water;

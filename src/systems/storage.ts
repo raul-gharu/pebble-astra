@@ -7,7 +7,7 @@ import {
 } from "../input/bindings.ts";
 import { modes, type Quality } from "../render/quality.ts";
 import type { Section } from "../levels/frostfall-coast/section.ts";
-import { validSnapshot, type Snapshot } from "./progress.ts";
+import { upgradeCoastSave, validSnapshot, type Snapshot } from "./progress.ts";
 import type { Run } from "./run.ts";
 
 export const runKey = "pebble.run.v1";
@@ -127,7 +127,7 @@ export class Saves {
           this.settings[key] = volume;
       }
     }
-    const value = this.read(runKey);
+    const value = upgradeCoastSave(this.read(runKey), map);
     if (validSnapshot(value, map)) this.data = value;
     else if (value !== null)
       this.warning = "Saved run is damaged or from an older course.";

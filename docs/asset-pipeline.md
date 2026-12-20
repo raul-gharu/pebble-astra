@@ -1,6 +1,6 @@
 # Artwork and music
 
-The game uses 14 registered images under `public/assets`, a CSS icon strip and a movement sheet that Vite imports from `src/render`. All are local. Run `npm run assets:generate` from the project root with the locked dependencies installed. It also regenerates [the offline viewer](animation.html). Run `npm run validate:art` after editing. Ordinary builds use the committed files directly.
+The game uses 16 registered images under `public/assets`, a CSS icon strip and a movement sheet that Vite imports from `src/render`. All are local. Run `npm run assets:generate` from the project root with the locked dependencies installed. It also regenerates [the offline viewer](animation.html). Run `npm run validate:art` after editing. Ordinary builds use the committed files directly.
 
 ## Replacing sprites
 
@@ -16,6 +16,8 @@ Change the corresponding drawing instructions, or remove their write step before
 `scripts/coast-art.mjs` produces `public/assets/ui/coast.png`, a 768 × 48 strip of 16 centred cells. Slots 0–3 are the stones, 4 the heart, 5–6 the checkpoint states and 7 the finish. Slots 8–10 are reserved for the old bot images. Slots 11–15 contain spikes, crystals, a direction sign and a warning marker. Preserve the indices or update `src/render/coast.ts`.
 
 ## Route scenery
+
+Two 1024 × 256 indexed PNGs, `pan.png` and `hills.png`, provide the opening panorama. These committed originals are independent of the sprite generators. Replace them together with a matching horizon near y = 165, open water at the joining edges and no baked foreground or UI. See `ASSET_LICENSES.md` for the source prompts. `src/render/inlet.ts` joins 64 columns once per scene. The coast scrolls at 9.5% of camera travel and fades back to the standard scenery at the first checkpoint. Reduced motion holds the village still. The water, flags and launch cues remain legible with effects disabled.
 
 `scripts/vistas.mjs` generates a 1344 × 160 transparent strip of seven 192 × 160 scenes. In order these are colony, falls, geode, spires, wharf, ruins and arch. The first five correspond to section themes. `src/render/scenery.ts` selects underwater stonework at depth and interleaves ice arches. The sky, peaks and coast are separate background textures. The harbour palette follows horizontal distance. Rendering uses the level's parallax coefficients and the active tick for decorative animation.
 

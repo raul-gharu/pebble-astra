@@ -6,6 +6,8 @@ export const images = {
   vistas: "assets/backgrounds/vistas.png",
   blubber: "assets/characters/blubber.png",
   sky: "assets/backgrounds/sky.png",
+  village: "assets/backgrounds/pan.png",
+  fjord: "assets/backgrounds/hills.png",
   peaks: "assets/backgrounds/peaks.png",
   coast: "assets/backgrounds/coast.png",
   ledge: "assets/backgrounds/ledge.png",

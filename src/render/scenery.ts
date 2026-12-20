@@ -10,6 +10,7 @@ export function scenery(
   reduced: boolean,
   sunX: number,
   quality: number,
+  panorama = 0,
 ) {
   const x = cx + 212;
   if (!quality) tick = 0;
@@ -97,7 +98,10 @@ export function scenery(
         : slot === 0
           ? 5 + (i % 3) * 4
           : 35 + (i % 3) * 9 - Math.round(clamp((cy + 140) * 0.13, -28, 29));
-    c.globalAlpha = slot === 4 ? 0.84 : slot === 0 ? 0.68 : 0.64;
+    if (slot !== 5 && panorama === 1) continue;
+    c.globalAlpha =
+      (slot === 5 ? 1 : 1 - panorama) *
+      (slot === 4 ? 0.84 : slot === 0 ? 0.68 : 0.64);
     c.drawImage(image, 192 * slot, 0, 192, 160, u, v, 192, 160);
     if (slot === 4) {
       const shift = Math.round(Math.sin(tick / 81) * 9);

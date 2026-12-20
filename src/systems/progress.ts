@@ -82,6 +82,41 @@ function progress(p: unknown, map: Section, mode: Mode): p is Progress {
     p.awards === (mode === "standard" ? Math.floor(count / points.extraAt) : 0)
   );
 }
+// Only the displaced Snowhopper and its neighbouring anchors changed ID.
+// Upgrade both progress ledgers before applying the normal save validation.
+export function upgradeCoastSave(raw: unknown, map: Section): unknown {
+  if (
+    !record(raw) ||
+    raw.content !== "coast-p4.1" ||
+    map.version !== "coast-skim.1" ||
+    raw.level !== map.level
+  )
+    return raw;
+  const remap = (value: unknown) => {
+    if (!record(value) || !Array.isArray(value.defeated)) return value;
+    return {
+      ...value,
+      defeated: value.defeated.map((id: unknown) =>
+        id === "snowhopper-6160" ? "snowhopper-8370" : id,
+      ),
+    };
+  };
+  let anchor = raw.anchor;
+  if (
+    anchor === "land-8230" ||
+    anchor === "land-8360" ||
+    anchor === "land-8490"
+  )
+    anchor = "land-7840";
+  if (anchor === "high-8235" || anchor === "high-8455") anchor = "high-8015";
+  return {
+    ...raw,
+    anchor,
+    content: map.version,
+    progress: remap(raw.progress),
+    checkpoint: remap(raw.checkpoint),
+  };
+}
 export function validSnapshot(x: unknown, map: Section): x is Snapshot {
   if (
     !record(x) ||

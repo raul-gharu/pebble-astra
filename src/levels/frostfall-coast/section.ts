@@ -5,6 +5,7 @@ import type { Vec } from "../../physics/math.ts";
 import {
   coast as data,
   main,
+  pools,
   beds,
   shelves,
   loops,
@@ -43,7 +44,7 @@ const platforms = data.platforms.map((b) => ({ ...b, oneWay: true }));
 const world = new Terrain(
   [main, ...beds, ...shelves.map((s) => s.path)],
   platforms,
-  water,
+  [...water, ...pools],
   spikes,
 );
 const bots: Bot[] = [];
@@ -84,7 +85,11 @@ function clear(x: number) {
     !platforms.some((b) => b.cycle && x > b.x - 35 && x < b.x + b.w + 35)
   );
 }
-for (const x of data.health) item("heart-" + x, x, floor(x) - 24, "heart");
+for (const x of data.health) {
+  // Keep the old heart ID but place it in reach of the slower swim line.
+  const at = x === 7050 ? data.lagoon.heart : x;
+  item("heart-" + x, at, floor(at) - 24, "heart");
+}
 const config = data.gems;
 for (
   let origin = 175;
@@ -94,6 +99,7 @@ for (
   for (let j = 0; j < config.group; j++) {
     const x = origin + j * config.step;
     if (
+      Math.abs(x - data.lagoon.lip) < 155 ||
       data.spikes.some((k) => Math.abs(x - k) < 155) ||
       data.health.some((k) => Math.abs(k - x) < 29) ||
       checks.some((k) => Math.abs(k.x - x) < 36) ||
@@ -103,6 +109,28 @@ for (
       continue;
     item("stone-" + x, x, floor(x) - 18);
   }
+}
+// A trail across the water, a deeper reward and an arc above the exit lip.
+// Preserve the IDs of the former spike arc so returning saves keep their score.
+for (const pool of pools) {
+  for (let x = pool.x + 255; x < pool.x + pool.w - 240; x += 42)
+    item("spray-" + x, x, pool.y - 12);
+  for (let x = pool.x + 390; x < pool.x + pool.w - 280; x += 67)
+    if (!gifts.some((g) => Math.abs(g.x - x) < 28 && g.y > pool.y))
+      item("reef-" + x, x, floor(x) - 25);
+  const lip = data.lagoon.lip;
+  const arc = [
+    [-104, 54],
+    [-62, 35],
+    [-20, 17],
+    [40, -50],
+    [80, -94],
+    [119, -119],
+    [153, -128],
+  ] as const;
+  arc.forEach(([dx, y], i) =>
+    item("arc-" + lip + "-" + (40 * i - 120), lip + dx, y),
+  );
 }
 for (const spike of data.spikes)
   for (let d = -120; d <= 120; d += 40)
@@ -125,6 +153,7 @@ for (const l of loops) {
 for (let x = 300; x < data.finish - 80; x += 130) {
   const c = track(x);
   if (
+    !pools.some((p) => x >= p.x && x < p.x + p.w) &&
     clear(x) &&
     !gateAt(x) &&
     Math.abs(Math.sin(frame(c.surface, c.s).angle)) < 0.075

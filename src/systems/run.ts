@@ -15,6 +15,7 @@ import type {
 import {
   copyProgress,
   emptyProgress,
+  upgradeCoastSave,
   validSnapshot,
   type Snapshot,
   type Progress,
@@ -49,7 +50,8 @@ export class Run {
     this.safe = map.start;
     this.player = this.spawn();
   }
-  static restore(map: Section, data: unknown) {
+  static restore(map: Section, raw: unknown) {
+    const data = upgradeCoastSave(raw, map);
     if (!validSnapshot(data, map)) return null;
     const game = new Run(map, data.mode, data.runId);
     game.progress = copyProgress(data.progress);

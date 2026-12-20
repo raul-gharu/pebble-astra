@@ -21,6 +21,7 @@ World units are pixels. Positive x goes right, positive y goes down. The initial
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | terrain                           | Rows in increasing x. A row starts with a shape and its starting x. A flat segment fills the gap before each shape.                                                                                  |
 | hill, dip, bowl, basin            | The remaining numbers are bend angle in radians, straight slope length and arc radius. A hill rises first. A bowl forms a broad halfpipe. A basin includes a flat recovery floor under cracking ice. |
+| lagoon                            | A dip with an extra final number for the flat seabed length. The separate lagoon object sets water height, lip, heart and ledge. |
 | loop                              | The last number is the radius. The constructor builds a descent, a four-arc full turn, a runout and a gradual climb. Radius must exceed the standing collider radius.                                |
 | forks                             | Each spans from `from` to `to`. `gate` centres the Down opening. `water` and `depth` are absolute surface and bed y values. `ramp` sets the horizontal span of each shore.                           |
 | shelves and pockets               | Each shelf row gives left, right and y. Pockets add a leading stable ID. Leave a walkable main path underneath.                                                                                      |
@@ -30,6 +31,8 @@ World units are pixels. Positive x goes right, positive y goes down. The initial
 | gems and health                   | The gem settings control cluster spacing and density by route. Health uses explicit x positions. Rings, arcs and bonus pockets have separate trails.                                                 |
 | triggers, hints, parallax, sunset | Section IDs, positions and art themes, tutorial ranges, four depth factors and the start and end x of the sunset blend.                                                                              |
 | checkpoints                       | Two ascending x positions outside all forks. Place each flag on flat ground.                                                                                                                         |
+
+The single `["lagoon", 6050, 0.41, 300, 155, 490]` row builds both curved banks and a 490 px floor. The `lagoon` block sets absolute water y, the jump flag x, the seabed heart x and the three shelf coordinates. Leave enough depth for the standing collider. No automatic save anchors are placed inside this pool. When adjusting the bank, test the collection arc, slide and dive trajectories, both swimming exits and the next loop using `tests/unit/lagoon.test.ts`.
 
 For example, `["loop", 8840, 76]` starts the first descent at x = 8840 and gives the ring a radius of 76. `[2240, 3190, -50]` describes the first high shelf. IDs derived from positions or indices are stable within a content version. Never use just a screen x coordinate to recover a contact on a ring.
 

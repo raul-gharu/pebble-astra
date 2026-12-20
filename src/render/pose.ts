@@ -25,6 +25,7 @@ function motion(p: Player): Clip {
   if (!p.hearts) return "defeat";
   if (p.pose === "hurt") return "hurt";
   if (p.swimming) return Math.hypot(p.v.x, p.v.y) > 160 ? "fast" : "swim";
+  if (p.skimming) return "slide";
   if (p.dive) return "dive";
   const ground = p.ground;
   if (!ground) return p.v.y < 0 ? "jump" : "fall";

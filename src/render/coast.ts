@@ -10,8 +10,9 @@ import type { Preferences } from "../systems/storage";
 
 import { CoastCamera } from "./camera";
 import { iceStrips, obstacles } from "./terrain";
+import { inlet, pennant, foam, shallows } from "./inlet";
 import { scenery } from "./scenery";
-import { coast, shelves } from "../levels/frostfall-coast/geometry";
+import { coast, shelves, pools } from "../levels/frostfall-coast/geometry";
 export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   const sky = scene.add.image(-12, 0, "sky").setOrigin(0);
   const backgrounds = ["peaks", "coast"].map(
@@ -35,6 +36,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
   const hero = asset("movement"),
     bots = asset("robots"),
     shore = asset("shore");
+  const panorama = inlet(asset("village"), asset("fjord"));
   const ice = iceStrips(asset("cliffs"));
   const quality = new AutoDetail();
   const animator = new HeroAnimation();
@@ -92,6 +94,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       const x = 164 * n + 40 + ((n * 19) % 43),
         y = floor(x);
       const visible =
+        !pools.some((w) => x > w.x - 90 && x < w.x + w.w) &&
         !game.map
           .nearbyGifts(x, 18)
           .some((g) => Math.abs(g.x - x) < 18 && Math.abs(g.y - y) < 42) &&
@@ -143,7 +146,18 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       mirror.x = 448 - offset;
     });
     c.clearRect(0, 0, 424, 240);
-    scenery(c, vista, cx, cy, anim, prefs.reduced, 271 + sky.x, detail);
+    const opacity = panorama(c, cx, cy, anim, reduced, detail);
+    scenery(
+      c,
+      vista,
+      cx,
+      cy,
+      anim,
+      prefs.reduced,
+      271 + sky.x,
+      detail,
+      opacity,
+    );
     function garden(id: number, x: number, y: number) {
       const f = Math.floor((anim + Math.abs(x)) / 16) % 4;
       c.drawImage(
@@ -166,7 +180,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
         garden(7, patch.x + 68, patch.rock);
     }
     for (const x of [
-      443, 1580, 6020, 8370, 15000, 16780, 24800, 27000, 34050, 39100, 44620,
+      443, 1580, 8100, 15000, 16780, 24800, 27000, 34050, 39100, 44620,
     ])
       if (x >= cx - 32 && x <= cx + 456) draw(14, x - cx, floor(x) - cy - 24);
     for (const shelf of shelves)
@@ -184,7 +198,16 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     for (const w of game.map.world.water) {
       const wx = w.x - cx,
         wy = w.y - cy;
-      if (wx > 424 || wx + w.w < 0 || wy > 240) continue;
+      if (wx > 460 || wx + w.w < 0) continue;
+      if (w.skim) {
+        if (wy <= 242) shallows(c, wx, wy, w.w, w.h, anim, detail);
+        for (const x of [w.x, coast.lagoon.lip]) {
+          if (x >= cx - 40 && x < cx + 440)
+            pennant(c, x - cx, Math.round(floor(x)) - cy, anim, x !== w.x);
+        }
+        continue;
+      }
+      if (wy > 240) continue;
       for (
         let x = Math.max(w.x, Math.ceil(cx / 118) * 118);
         x < Math.min(cx + 460, w.x + w.w);
@@ -230,7 +253,15 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       const x = item.x - cx;
       if (x < -20 || x > 444 || game.progress.taken.includes(item.id)) continue;
       const y = item.y - cy + Math.sin(anim * 0.08 + item.x * 0.025);
-      draw(item.kind === "gem" ? Math.floor(item.x / 29) % 4 : 4, x, y);
+      const gem = item.id.startsWith("spray-")
+        ? 0
+        : item.id.startsWith("lagoon-") ||
+            item.id.startsWith("arc-" + coast.lagoon.lip + "-")
+          ? 1
+          : item.x > 6360 && item.x < 7020
+            ? 2
+            : Math.floor(item.x / 29) % 4;
+      draw(item.kind === "gem" ? gem : 4, x, y);
       if (anim > 0 && (item.x + anim) % 114 < 6) {
         c.fillStyle = "#fff";
         c.fillRect(x - 5, y - 7, 1, 5);
@@ -271,6 +302,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     const px = Math.round(pos.x) - cx,
       py = Math.round(pos.y) - cy;
     if (lossAge) animator.frame = frameAt("defeat", lossAge - 1);
+    if (p.skimming && !reduced) foam(c, px, py, p.facing, time);
     if (detail && p.ground && !reduced && p.sliding) {
       for (let i = 0; i < 5; i++) {
         const n = (time + i * 4) % 20;

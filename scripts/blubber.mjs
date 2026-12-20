@@ -106,6 +106,24 @@ for (let i = 0; i < 16; i++) {
         r(d * 17, -36, 3, 1, white);
       }
     }
+    // Cigar, drawn relative to the mouth. Keep the ember clear of the flippers.
+    const drop = i === 2 || i === 15 ? 6 : i === 12 ? -2 : i === 14 ? 4 : 2;
+    const warm = i === 12 || i === 1;
+    for (let k = 0; k < 20; k++) {
+      const u = -10 - k,
+        v = -31 + Math.round((drop * k) / 19);
+      const band = k >= 6 && k <= 8;
+      r(u, v - 2, 1, 6, ink);
+      if (!k || k === 19) continue;
+      r(u, v - 1, 1, 4, band ? "af592d" : "6c2e26");
+      r(u, v - 1, 1, 3, band ? "ffb429" : "a94c28");
+      r(u, v - 1, 1, 1, band ? "fff390" : "ec9050");
+      if (k === 16) r(u, v - 1, 1, 4, steel);
+      if (k >= 17) {
+        r(u, v - 1, 1, 4, rose);
+        r(u, v - 1, 1, 2, warm ? white : gold);
+      }
+    }
     // Riveted hull with two lift nozzles.
     for (const d of [-1, 1]) {
       r(d * 20 - 8, 7, 16, 13, ink);

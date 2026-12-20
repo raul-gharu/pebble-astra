@@ -70,7 +70,27 @@ assert.ok(
 );
 assert.ok(data.sunset[0]! < data.sunset[1]! && data.sunset[1]! <= finish);
 for (const [kind] of data.terrain)
-  assert.ok(["hill", "dip", "basin", "bowl", "loop"].includes(String(kind)));
+  assert.ok(
+    ["hill", "dip", "basin", "bowl", "lagoon", "loop"].includes(String(kind)),
+  );
+const lagoons = world.water.filter((w) => w.skim);
+assert.equal(lagoons.length, 1);
+const pool = lagoons[0]!;
+const [shelfStart, shelfEnd, shelfTop] = data.lagoon.shelf as [
+  number,
+  number,
+  number,
+];
+assert.ok(pool.y > 0 && pool.h > tuning.standing * 2 && pool.w > 0);
+assert.ok(
+  data.lagoon.lip > pool.x &&
+    data.lagoon.lip < pool.x + pool.w &&
+    floor(data.lagoon.lip) < pool.y,
+);
+assert.ok(floor(data.lagoon.heart) > pool.y + 2 * tuning.standing);
+assert.ok(
+  shelfStart > data.lagoon.lip && shelfEnd > shelfStart && shelfTop < 0,
+);
 for (const item of entities) {
   assert.ok(item.id);
   if ("x" in item) assert.ok(item.x >= left && item.x <= right, item.id);

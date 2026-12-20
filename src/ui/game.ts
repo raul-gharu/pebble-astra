@@ -1,6 +1,6 @@
 import { localAsset } from "../assets/url";
 import { harbour, requiredHits } from "../boss/harbour";
-import { coast, routeAt } from "../levels/frostfall-coast/geometry";
+import { coast, pools, routeAt } from "../levels/frostfall-coast/geometry";
 import { firstLevel } from "../levels/registry";
 import { Run, timer } from "../systems/run";
 import { rules } from "../config/rules";
@@ -177,13 +177,17 @@ export function gameUI(
       );
     } else {
       const lane = routeAt(x, p.p.y);
+      const lagoon = x >= pools[0]!.x && x < coast.lagoon.shelf[1]!;
+      const lip = coast.lagoon.lip;
       const zone =
         coast.triggers.findLast((t) => x >= t.x) ?? coast.triggers[0]!;
       set(
         route,
-        lane || coast.forks.some((f) => x > f.from && x < f.to)
-          ? firstLevel.routes[lane]!
-          : zone.name,
+        lagoon && !lane
+          ? "Skipper Bay"
+          : lane || coast.forks.some((f) => x > f.from && x < f.to)
+            ? firstLevel.routes[lane]!
+            : zone.name,
       );
       bar.style.width =
         Math.round(100 * Math.max(0, Math.min(1, x / game.map.finish))) + "%";
@@ -197,17 +201,23 @@ export function gameUI(
         message,
         g.ticks < game.noticeUntil
           ? game.notice
-          : fork && lane === 0
-            ? "Jump for Heights  ·  ↓ for Depths"
-            : p.swimming && x < 3100
-              ? "Steer up or down to swim"
-              : lane === 0 && hint
-                ? hint[0] === 130
-                  ? saves.settings.toggle
-                    ? "Tap Slide to tackle bots"
-                    : "Slide into bots to tackle them"
-                  : String(hint[2])
-                : "",
+          : lagoon &&
+              (p.skimming ||
+                (x >= lip - 190 && x < lip + 50 && p.sliding && p.ground))
+            ? "Jump at the red flag"
+            : lagoon && p.swimming
+              ? "Swim up the far bank"
+              : fork && lane === 0
+                ? "Jump for Heights  ·  ↓ for Depths"
+                : p.swimming && x < 3100
+                  ? "Steer up or down to swim"
+                  : lane === 0 && hint
+                    ? hint[0] === 130
+                      ? saves.settings.toggle
+                        ? "Tap Slide to tackle bots"
+                        : "Slide into bots to tackle them"
+                      : String(hint[2])
+                    : "",
       );
     }
     warn(root);

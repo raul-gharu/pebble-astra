@@ -49,3 +49,7 @@ Continue places Pebble at the last safe point reached, at rest. A jump, slide or
 - Writes happen on entry, every 360 active ticks, at checkpoints, on damage, life changes, restart, pause, tab interruption, exit and completion. If a browser closes between writes, the last successful write wins. The game never serializes raw actor coordinates, contact frames or transient knockback.
 - `src/systems/progress.ts` checks types, finite bounded integers, known anchor and item IDs, duplicates, score and award arithmetic, life totals, flag order and checkpoint consistency. Invalid and incompatible saves are ignored. A changed map version will invalidate a saved run. No migration is offered yet. If a write fails, the game tries to remove stale run data and retains the new state in memory. A browser that refuses all access can prevent removal as well.
 - [Harbour saves](harbour.md) add phase, hit count and consumed pier hearts.
+
+## Skipper Bay save migration
+
+The `coast-skim.1` course accepts the preceding `coast-p4.1` revision. Both progress lists translate the relocated Snowhopper. Five displaced land and upper resume points move to preceding safe ground on the same route. Old pickup IDs remain valid. Both storage and direct restore validate the translated snapshot, including scores and duplicate awards. A different origin or browser has its own local storage.

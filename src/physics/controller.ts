@@ -46,11 +46,13 @@ export class Player {
   dive = false;
   usedDive = false;
   swimming = false;
+  skimming = false;
   skidding = false;
   hurt = 0;
   hearts = 3;
   lastEvent = "";
   private grace = 0;
+  private crestTime = 0;
   private queued = 0;
   private jumpActive = false;
   private reenter = 0;
@@ -66,6 +68,7 @@ export class Player {
     if (this.hearts === 0) return "defeat";
     if (this.hurt > 1.72) return "hurt";
     if (this.swimming) return "swim";
+    if (this.skimming) return "slide";
     if (this.dive) return "dive";
     if (!this.ground) return this.v.y < 0 ? "rise" : "fall";
     if (this.sliding) return "slide";
@@ -74,6 +77,7 @@ export class Player {
     return v < 1 ? "idle" : v < 120 ? "walk" : v < 320 ? "run" : "sprint";
   }
   private attach(c: Contact, speed: number, time: number) {
+    this.skimming = false;
     this.ground = c;
     this.p = centre(c, this.radius, time);
     this.speed = clamp(speed, -P.limit, P.limit);
@@ -87,6 +91,7 @@ export class Player {
     this.dive = false;
   }
   spawn(c: Contact, speed = 0) {
+    this.crestTime = 0;
     this.attach(c, speed, this.time);
     if (speed) this.facing = Math.sign(speed);
   }
@@ -112,18 +117,66 @@ export class Player {
     this.p = target;
     this.radius = next;
   }
+  private inLagoon(margin = 0) {
+    return this.world.water.find(
+      (w) =>
+        w.skim && this.p.x >= w.x - margin && this.p.x <= w.x + w.w + margin,
+    );
+  }
   private jump() {
     const c = this.ground;
-    const n = c ? frame(c.surface, c.s).n : { x: 0, y: -1 };
+    let n = c ? frame(c.surface, c.s).n : { x: 0, y: -1 };
+    // Tilt the velocity up into the flipper kick at the end of a skim.
+    // Conserve speed before the normal jump impulse and its safety cap.
+    if (
+      c &&
+      this.crestTime > 0 &&
+      this.v.y <= 0 &&
+      Math.abs(this.speed) >= P.kickMin
+    ) {
+      this.v = { x: this.speed * 0.8, y: -Math.abs(this.speed) * 0.6 };
+      n = { x: 0, y: -1 };
+    }
+    this.crestTime = 0;
     if (!c) this.v.y = Math.min(this.v.y, 0);
     this.v = cap(plus(this.v, n, P.jump), P.limit);
     this.grace = 0;
     this.queued = 0;
+    this.skimming = false;
     this.jumpActive = true;
     this.leave("jump");
   }
   private water(a: Actions, h: number) {
+    this.crestTime = Math.max(0, this.crestTime - h);
     this.reenter = Math.max(0, this.reenter - h);
+    // On an open pool the surface supports a fast belly slide. Keep using
+    // air sweeps for the exit bank, so either shore can be approached.
+    const pool = this.inLagoon();
+    const ride =
+      pool &&
+      a.slide &&
+      !this.swimming &&
+      !this.reenter &&
+      this.v.y >= 0 &&
+      Math.abs(this.v.x) >= P.skimMin &&
+      this.p.y >= pool.y - P.tucked - P.skin &&
+      this.p.y <= pool.y - P.tucked + P.limit * h + P.skin;
+    if (ride) {
+      if (!this.skimming) {
+        const speed = this.ground ? this.speed : this.v.x;
+        this.leave("skim");
+        this.resize(true);
+        this.v = { x: speed, y: 0 };
+        this.p.y = pool.y - P.tucked;
+        this.usedDive = this.dive = this.jumpActive = false;
+        this.skimming = true;
+      }
+      this.grace = P.coyote;
+      return;
+    }
+    // Keep the tucked collider until landing or swimming, including a
+    // release less than one radius from the far slope.
+    this.skimming = false;
     const margin = this.swimming ? P.waterMargin : -P.waterMargin;
     const zone = this.world.water.find(
       (b) =>
@@ -133,6 +186,7 @@ export class Player {
         this.p.y <= b.y + b.h + margin,
     );
     if (!this.swimming && zone && !this.reenter) {
+      this.crestTime = 0;
       this.swimming = true;
       this.jumpActive = false;
       this.grace = 0;
@@ -175,6 +229,20 @@ export class Player {
     if (input && this.sliding && !a.slide && Math.abs(this.speed) < 80) {
       // A forced crouch under a lintel must never trap a stopped player.
       this.speed = approach(this.speed, dir * 80, P.drive * h);
+    } else if (
+      input &&
+      this.sliding &&
+      !opposing &&
+      Math.abs(this.speed) < P.paddleSlide &&
+      a.slide &&
+      this.inLagoon(P.skimApproach)
+    ) {
+      // Low speed flipper strokes keep a held Slide from stalling on the bank.
+      this.speed = approach(
+        this.speed,
+        dir * P.paddleSlide,
+        P.drive * Math.abs(input) * h,
+      );
     } else if (input && !this.sliding) {
       if (opposing) {
         // Spend only the time needed to brake. Otherwise a small gravity
@@ -199,7 +267,8 @@ export class Player {
         (friction + (opposing ? P.brake : 0)) * h,
       );
     }
-    const downhill = P.gravity * f.t.y;
+    const carving = this.sliding && this.speed * f.t.y > 0 && this.inLagoon();
+    const downhill = P.gravity * f.t.y * (carving ? 1.24 : 1);
     // Static friction holds on gentle slopes instead of accumulating tiny steps.
     if (input || this.speed !== 0 || Math.abs(downhill) > traction.run)
       this.speed += downhill * h;
@@ -279,7 +348,13 @@ export class Player {
   }
   private airStep(a: Actions, h: number, departed?: Surface) {
     this.skidding = false;
-    if (this.swimming) {
+    if (this.skimming) {
+      this.v.x = approach(
+        this.v.x,
+        0,
+        (P.skimDrag + (a.x * this.v.x < 0 ? P.brake : 0)) * h,
+      );
+    } else if (this.swimming) {
       const axis = cap({ x: a.x, y: a.y }, 1);
       this.v = cap(
         plus(scale(this.v, Math.exp(-P.drift * h)), axis, P.paddle * h),
@@ -323,7 +398,22 @@ export class Player {
       const closing = dot(relative, hit.n);
       if (hit.contact && !this.swimming && hit.n.y < -0.05 && closing <= 0) {
         const c = hit.contact;
-        const v = dot(relative, frame(c.surface, c.s).t);
+        const tangent = frame(c.surface, c.s).t;
+        let v = dot(relative, tangent);
+        if (this.skimming) {
+          v = this.v.x;
+          this.crestTime = P.crestTime;
+        }
+        if (
+          this.dive &&
+          a.slide &&
+          tangent.y * v > 0 &&
+          Math.abs(tangent.y) > 0.14 &&
+          this.inLagoon()
+        ) {
+          // Redirect a portion of impact energy, never exceeding impact speed.
+          v = Math.sign(v) * Math.hypot(v, closing * 0.72);
+        }
         this.attach(c, v, this.time + h - remaining);
         this.lastEvent = "land";
         if (remaining > 1e-8) {
@@ -347,7 +437,9 @@ export class Player {
   }
   damage() {
     if (this.hurt >= 1e-8 || !this.hearts) return false;
+    this.crestTime = 0;
     this.hearts--;
+    this.skimming = false;
     this.hurt = P.invulnerable;
     this.leave("damage");
     this.v = { x: -this.facing * 140, y: -215 };
@@ -379,6 +471,7 @@ export class Player {
       if (!this.swimming && canJump && this.queued > 0) this.jump();
       else if (
         !this.swimming &&
+        !this.skimming &&
         !this.ground &&
         i === 0 &&
         a.pressSlide &&

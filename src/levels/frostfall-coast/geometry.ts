@@ -8,6 +8,13 @@ import {
 import { tuning, type Material } from "../../config/physics.ts";
 
 export const coast = data;
+export const pools: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  skim: true;
+}[] = [];
 export const main = new Path("main", 0, 0);
 export const loops: { x: number; y: number; radius: number }[] = [];
 export type Shelf = {
@@ -59,6 +66,13 @@ for (const row of data.terrain) {
   } else {
     const turn = kind === "hill" ? -a : a;
     main.arc(r, -turn).line(l, "ice").arc(r, turn);
+    if (kind === "lagoon") {
+      const { y } = tip(main),
+        water = data.lagoon.surface;
+      main.line(Number(args[4]), "ice");
+      const width = 2 * (tip(main).x - x) - Number(args[4]);
+      pools.push({ x, y: water, w: width, h: y - water + 10, skim: true });
+    }
     if (kind === "basin") main.line(44, "rock");
     main.arc(r, turn).line(l, "ice").arc(r, -turn);
   }
@@ -81,6 +95,7 @@ export const beds = data.forks.map((f) => {
   f.shelves.forEach((s, n) => shelf(f.id + "-ledge-" + n, s));
   return bed;
 });
+shelf("lagoon-crest", data.lagoon.shelf, true);
 for (const [name, ...rest] of data.pockets)
   shelf(String(name), rest as number[], true);
 const land = main.edges.filter((e) => e.branch !== "loop");
@@ -122,7 +137,15 @@ export const basinAt = (x: number) =>
   data.forks.find((f) => x >= f.from && x <= f.to);
 export function routeAt(x: number, y: number) {
   const f = basinAt(x);
-  if (!f) return 0;
+  if (!f) {
+    if (
+      x >= data.lagoon.shelf[0]! &&
+      x < data.lagoon.shelf[1]! &&
+      y < data.lagoon.shelf[2]!
+    )
+      return 1;
+    return pools.some((w) => x > w.x && x < w.x + w.w && y > w.y) ? 2 : 0;
+  }
   if (shelves.some((s) => x >= s.x - 50 && x <= s.end + 60 && y <= s.y - 4))
     return 1;
   return y > floor(x) + 10 ? 2 : 0;

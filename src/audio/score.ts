@@ -186,7 +186,7 @@ export function gameSounds(game: Run) {
   let p = game.player,
     g = game.progress,
     event = p.lastEvent,
-    wet = p.swimming,
+    wet = p.swimming || p.skimming,
     dive = p.dive,
     health = p.hearts,
     deaths = game.deaths,
@@ -214,7 +214,7 @@ export function gameSounds(game: Run) {
     if (p === old) {
       if (event !== "jump" && p.lastEvent === "jump") score.play("jump");
       if (!dive && p.dive) score.play("dive");
-      if (wet !== p.swimming) score.play("splash");
+      if (wet !== (p.swimming || p.skimming)) score.play("splash");
       if (p.swimming && p.tick % 72 === 0) score.play("bubbles");
     }
     if (e && e.hits > hits)
@@ -229,6 +229,6 @@ export function gameSounds(game: Run) {
     earned = game.earned;
     event = p.lastEvent;
     dive = p.dive;
-    wet = p.swimming;
+    wet = p.swimming || p.skimming;
   };
 }

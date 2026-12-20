@@ -179,3 +179,12 @@ Phase 7 meets the software playback and control-flow gate. The full release is p
 ## Public game site
 
 Published the production build from `ec11096` to [Pebble the Penguin](https://pebble-astra.wellmap28.chatgpt.site) with public access at the owner's request. The website serves the game and its assets directly. The private GitHub repository retains the source and project history. The live version is a separate static deployment. Updating the game on GitHub requires a fresh build and redeployment to update the site.
+
+## Skipper Bay · Frostfall Coast opening preview
+
+- Replaced the bowl after the first fork with a shallow, two-way lagoon. A held downhill slide or timed dive skims the surface. The uphill flag marks a momentum jump to a new reward ledge. Swimming rejoins the track without a reset. The next loop, later regions, chase and five-hit encounter retain their layouts.
+- Added two indexed panoramic backgrounds with individual landmarks, animated water, a wake, flag cues and an added detail on Captain Blubber’s sprite. See [the lagoon](docs/evidence/skim/lagoon.png) and [the boss](docs/evidence/skim/blubber.png). The backdrops are loaded locally and the art generators retain the existing character designs.
+- Moved a Snowhopper out of the entrance and retired the spike at the exit. Migrated previous coast saves, remapping five unsafe anchors to earlier ground. New save points stay out of the pool. Tests keep pickup IDs, combat credit, score validation and duplicate rejection intact.
+- Verification included `npm run check` with 113 passing tests, 172 safe points, 46 bots, 1,036 pickups, two loops and five forks. The seven new tests cover both modes, both directions, release near the shore, an ordinary swim, a faster dive, the new ledge, the following loop and legacy saves. The lab and portable builds succeeded. The portable HTML passed offline intro, audio, collection, pause and reload checks.
+- All 39 production browser checks passed across runs. Chromium and WebKit completed on the first build. Firefox needed a writable isolated browser profile and a working local PulseAudio output for its audio clock. Its 12 other checks passed on the final build and the audio check passed on repeat. The early slide approach was tuned during browser testing. Orientation checks use browser emulation. Physical phones and gamepads remain unverified.
+- Next playtest with a new player should check whether the second flag leaves enough time to jump on a small screen. The previous hosted version stays unchanged for comparison.
