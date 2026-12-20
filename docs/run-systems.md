@@ -12,7 +12,7 @@ Follow the stones to the right. Hold Shift while moving to slide through a Frost
 | -------------------------- | ------------------------------------------- | --------------------------------------------- |
 | Starting health            | 3 hearts                                    | 5 hearts                                      |
 | Lives                      | 5                                           | Unlimited                                     |
-| Each of two flags          | Fill hearts once in this attempt            | Fill hearts and record checkpoint             |
+| Each of four flags          | Fill hearts once in this attempt            | Fill hearts and record checkpoint             |
 | Death or confirmed restart | Spend a life, restart from the beginning    | Restore the last flag or the start            |
 | Collect 100, 200, … stones | Gain one life per threshold in this attempt | No life limit                                 |
 | Enemy attacks              | Normal                                      | Shorter reach, more warning and recovery time |
@@ -52,4 +52,4 @@ Continue places Pebble at the last safe point reached, at rest. A jump, slide or
 
 ## Skipper Bay save migration
 
-The `coast-skim.1` course accepts the preceding `coast-p4.1` revision. Both progress lists translate the relocated Snowhopper. Five displaced land and upper resume points move to preceding safe ground on the same route. Old pickup IDs remain valid. Both storage and direct restore validate the translated snapshot, including scores and duplicate awards. A different origin or browser has its own local storage.
+The `coast-skim.2` course accepts the preceding `coast-p4.1` and `coast-skim.1` revisions. Flags at 5,800 and 11,180 precede the two original flags. Old checkpoints retain their physical locations at 16,600 and 33,600. For a save between newly added flags, use the progress at the saved location for the latest crossed flag. All routes activate each flag once. Easy restarts on safe main ice. Both progress lists translate the relocated Snowhopper. Five displaced land and upper resume points move to preceding safe ground on the same route. Old pickup IDs remain valid. Both storage and direct restore validate the translated snapshot, including scores and duplicate awards. A different origin or browser has its own local storage.

@@ -26,7 +26,16 @@ function anchor(id: string, x: number, contact = track(x)): Anchor {
   return { id, x, contact };
 }
 const start = anchor("start", data.start);
-const checks = data.checkpoints.map((x, i) => anchor("flag-" + (i + 1), x));
+// All routes trigger the same flag by crossing its x. A restart puts Pebble
+// on safe main ice, even when the flag was reached on a shelf or underwater.
+const checks = data.checkpoints.map((x, i) => {
+  const heights = [floor(x)];
+  for (const s of shelves) if (x >= s.x && x < s.end) heights.push(s.y);
+  const bay = basinAt(x);
+  if (bay && floor(x, beds[data.forks.indexOf(bay)]!.edges) > bay.water + 110)
+    heights.push(bay.water + 124);
+  return { ...anchor("flag-" + (i + 1), x), heights };
+});
 const spikes = data.spikes.map((x, i) => ({
   id: "teeth-" + i,
   x: x - 18,

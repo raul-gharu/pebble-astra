@@ -92,10 +92,10 @@ Author a data-driven map of connected segments, not three disconnected levels. L
 
 | Section | Main route: Frostfall Express | Upper: Glacier Heights | Lower: Sapphire Depths |
 |---|---|---|---|
-| 1. Snowy arrival (0–20%) | Safe flat intro, gentle slopes, first gemstones, slide tutorial | Visible ledge reached by ramp | Optional shallow inlet |
-| 2. Frozen hills (20–40%) | Ice descent, halfpipe, first full loop with bypass | Elevated precision platforms, shortcut | Submerged cavern entrance |
-| 3. Crystal caverns (40–60%) | Curves, enemy and collapsing ice, checkpoint 1 | Crystal ledges, secret alcove and drop-back | Swimming, underwater ruins, exit launch |
-| 4. Glacial ridge (60–85%) | Second speed sequence, curved jumps, machinery, checkpoint 2 | High shortcut and challenge, reconnect | Lower recovery route with water exit |
+| 1. Snowy arrival (0–20%) | Safe flat intro, gentle slopes, first gemstones, slide tutorial, checkpoint 1 before the lagoon | Visible ledge reached by ramp | Optional shallow inlet |
+| 2. Frozen hills (20–40%) | Ice descent, first full loop with bypass, checkpoint 2 | Elevated precision platforms, shortcut | Submerged cavern entrance |
+| 3. Crystal caverns (40–60%) | Curves, enemy and collapsing ice, checkpoint 3 | Crystal ledges, secret alcove and drop-back | Swimming, underwater ruins, exit launch |
+| 4. Glacial ridge (60–85%) | Second speed sequence, curved jumps, machinery, checkpoint 4 | High shortcut and challenge, reconnect | Lower recovery route with water exit |
 | 5. Harbour approach (85–100%) | Sunset, mechanical obstacles, all routes merge | Rejoins main path | Rejoins main path |
 
 Treat percentages as authoring guide. Shared checkpoints should be reachable by all routes, ideally located at convergence points; never require sacrificing route choice. Secret areas hold extra pebbles/health, not unlocks. At least one genuine full loop (prefer two if polished), one halfpipe, multiple curved ramps, at least two meaningful route-switch opportunities, one substantive swim section, and at least two optional hidden collectible pockets. Add alternate safe path around demanding loops. Hazards: icicles with telegraph, spikes visually distinct, timed cracking/collapsing ice with reset/recovery, moving machinery with warning, no unfair instant hits. Allow appropriate solid collision, avoid damage every tick. Bottomless falls/out-of-world are fatal and use normal death rules; use sparingly. Design collectibles as cues to safe arcs or secrets, not copied patterns.
@@ -118,7 +118,7 @@ Boss has exactly five valid damaging hits, both modes. Use finite state machine:
 | Starting lives | 5 | Unlimited (display infinity) |
 | Enemy or ordinary hazard damage | 1 heart | 1 heart |
 | Invulnerability after hit | 2 seconds of simulation time | 2 seconds |
-| Checkpoints (two) | One-time health refill per attempt; no respawn | Health refill and respawn anchor |
+| Checkpoints (four) | One-time health refill per attempt; no respawn | Health refill and respawn anchor |
 | At zero health or fatal fall | Lose one life, reset entire level | Restore checkpoint (or start if none) |
 | Game over | At zero remaining lives; Restart / Title | No life-limit game over |
 | Extra life | Each 100 collected pebbles in current attempt | Not needed |
@@ -258,7 +258,7 @@ Automate where reliable; manual/visual/audio inspection supplements automation, 
 | G02 | Standard starts three hearts/five lives; checkpoints heal once but do not respawn; death resets score/gems/time/world, decrements life; fifth remaining life loss triggers game over; restart works |
 | G03 | Pebble awards extra life at 100 and 200 in current attempt exactly once; duplicate IDs/overlap/reload cannot award extra; Standard attempt reset retains awarded lives |
 | G04 | Easy starts five hearts/unlimited lives; reduced aggression, checkpoint rollback including score and collection IDs; no checkpoint before start; no game over from lives |
-| L01 | Main/upper/lower routes reachable/completable; meaningful switches, secrets, water, bypasses; two checkpoints reachable; route graph validation; no softlock |
+| L01 | Main/upper/lower routes reachable/completable; meaningful switches, secrets, water, bypasses; four checkpoints reachable; route graph validation; no softlock |
 | L02 | Traversal target 2–3 minutes excluding boss, report observed normal play duration and tune layout; safe recovery, high-speed visibility, sunset transition |
 | B01 | Playable chase automatically enters harbour, no forced catch/timer, music continues; boss attack tells and recovery visible |
 | B02 | Boss ignores invalid hits, takes only one valid hit per window, exactly five hits defeat in both modes; no hazards or duplicate rewards afterward |

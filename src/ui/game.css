@@ -403,6 +403,18 @@ body.touch .pad {
   background: #ffcc37;
   left: 0;
 }
+.course .flag-mark {
+  position: absolute;
+  width: max(4px, 0.57cqw);
+  aspect-ratio: 1;
+  bottom: 0.14cqw;
+  transform: translateX(-50%) rotate(45deg);
+  background: #f9fcff;
+  box-shadow: 0 0 0 1px #0b2346;
+}
+.course .flag-mark.active {
+  background: #ffce4d;
+}
 .message {
   white-space: nowrap;
 }

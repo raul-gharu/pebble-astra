@@ -154,3 +154,43 @@ test("old coast saves keep collected stones and defeated robots at safe anchors"
   old.progress.score++;
   expect(Run.restore(section, old)).toBeNull();
 });
+test.each(["coast-p4.1", "coast-skim.1"])(
+  "keeps later flags at the same place after upgrading %s",
+  (content) => {
+    for (const i of [1, 2]) {
+      const legacy = new Run(section, "easy", "old").snapshot()!;
+      legacy.content = content;
+      legacy.anchor = "flag-" + i;
+      legacy.progress.flags = ["flag-1", "flag-2"].slice(0, i);
+      legacy.progress.ticks = 4000 * i;
+      legacy.checkpoint = { ...legacy.progress };
+      const loaded = Run.restore(section, legacy)!;
+      expect(loaded.safe.x).toBe(i === 1 ? 16600 : 33600);
+      expect(loaded.progress.flags).toEqual(
+        section.checks.slice(0, i + 2).map((c) => c.id),
+      );
+      loaded.restart();
+      expect(loaded.safe.x).toBe(i === 1 ? 16600 : 33600);
+      expect(loaded.progress.ticks).toBe(4000 * i);
+      legacy.progress.flags = ["flag-2"];
+      expect(Run.restore(section, legacy)).toBeNull();
+    }
+  },
+);
+test("new flags light up on alternate paths and a restart is safe", () => {
+  const g = new Run(section, "easy", "route");
+  for (const [i, flag] of section.checks.slice(0, 2).entries()) {
+    g.player.ground = null;
+    g.player.p = { x: flag.x, y: i === 1 ? 425 : 31 };
+    g.player.swimming = i === 1;
+    g.player.hearts = 1;
+    g.step(idle);
+    expect(g.progress.flags).toHaveLength(i + 1);
+    expect(g.player.hearts).toBe(5);
+    const resumed = Run.restore(section, g.snapshot())!;
+    resumed.restart();
+    expect(resumed.safe.id).toBe(flag.id);
+    expect(resumed.player.ground?.surface.branch).toBe("main");
+    expect(resumed.player.p.x).toBeCloseTo(flag.x);
+  }
+});

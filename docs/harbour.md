@@ -28,7 +28,7 @@ After hits two and four, watch for shorter warnings, faster waves and different 
 
 Leaving mid-chase returns you to the start of the pier. A saved arena run begins at the left entrance. Blubber starts a new attack cycle based on how many hits you landed. You keep the latest saved health, lives, consumed pier hearts, time, score, collected IDs and hits. Projectiles, momentum and the precise point in an attack are discarded. When the ship breaks, the save is cleared immediately.
 
-Losing your last heart or confirming a restart spends a Standard life and resets the coast. Easy restores the second checkpoint and its totals. You will need to reach the pier again.
+Losing your last heart or confirming a restart spends a Standard life and resets the coast. Easy restores the fourth checkpoint and its totals. You will need to reach the pier again.
 
 ## Music
 

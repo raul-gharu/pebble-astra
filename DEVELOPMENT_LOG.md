@@ -188,3 +188,13 @@ Published the production build from `ec11096` to [Pebble the Penguin](https://pe
 - Verification included `npm run check` with 113 passing tests, 172 safe points, 46 bots, 1,036 pickups, two loops and five forks. The seven new tests cover both modes, both directions, release near the shore, an ordinary swim, a faster dive, the new ledge, the following loop and legacy saves. The lab and portable builds succeeded. The portable HTML passed offline intro, audio, collection, pause and reload checks.
 - All 39 production browser checks passed across runs. Chromium and WebKit completed on the first build. Firefox needed a writable isolated browser profile and a working local PulseAudio output for its audio clock. Its 12 other checks passed on the final build and the audio check passed on repeat. The early slide approach was tuned during browser testing. Orientation checks use browser emulation. Physical phones and gamepads remain unverified.
 - Next playtest with a new player should check whether the second flag leaves enough time to jump on a small screen. The previous hosted version stays unchanged for comparison.
+
+## Skipper Bay release · Four checkpoints
+
+The two additional flags at 5,800 and 11,180 sit before Skipper Bay and beyond the first loop. All four refill hearts on first crossing. Easy restores the last checkpoint on main ice. Standard keeps the existing full-level reset. Progress diamonds light up when claimed. The post-loop checkpoint has matching markers on each route.
+
+The course accepts the two preceding formats. On the previous live course all 176 resume anchors in both modes loaded, retained their scores and produced reloadable saves. The original flags still map to the same ground at 16,600 and 33,600.
+
+The production check passed with 116 unit tests, 174 safe points, 1,036 pickups and 16 image references. Offline audio, intro, pickups, pause and reload passed. Chromium covered Standard save and resume, the arena, both new flags and touch rotation. An overlapping browser test invocation collided with the test server and trace directory. The isolated rerun passed. Physical device playtesting is still outstanding.
+
+The README play link remains on the existing public Site. Publish only the fresh static build and its notices. Source, internal footage and downloadable archives remain outside the live deployment.

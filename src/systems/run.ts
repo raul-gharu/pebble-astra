@@ -257,7 +257,11 @@ export class Run {
       this.safe = flag;
       p.hearts = rules[this.mode].hearts;
       this.tell(
-        "Checkpoint " + g.flags.length + " / " + this.map.checks.length,
+        "Checkpoint " +
+          g.flags.length +
+          " / " +
+          this.map.checks.length +
+          (g.flags.length === 1 ? " · Slide downhill" : ""),
       );
       this.revision++;
     } else if ((p.ground || p.swimming) && !p.sliding && p.hurt <= 0) {

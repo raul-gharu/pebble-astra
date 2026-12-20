@@ -74,7 +74,12 @@ for (const mode of ["standard", "easy"] as const)
         );
         expect(g.phase).toBe("chase");
         expect(g.deaths).toBe(0);
-        expect(g.progress.flags).toEqual(["flag-1", "flag-2"]);
+        expect(g.progress.flags).toEqual([
+          "flag-1",
+          "flag-2",
+          "flag-3",
+          "flag-4",
+        ]);
         expect(g.progress.ticks / 60).toBeGreaterThanOrEqual(120);
         expect(g.progress.ticks / 60).toBeLessThan(180);
         expect(margin).toBeGreaterThan(39);

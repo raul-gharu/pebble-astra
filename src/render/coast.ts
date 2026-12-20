@@ -243,11 +243,12 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     for (const b of game.map.world.hazards)
       draw(11, b.x + 18 - cx, b.y + 7 - cy);
     for (const flag of game.map.checks)
-      draw(
-        game.progress.flags.includes(flag.id) ? 6 : 5,
-        flag.x - cx,
-        -cy - 24,
-      );
+      for (const height of flag.heights)
+        draw(
+          game.progress.flags.includes(flag.id) ? 6 : 5,
+          flag.x - cx,
+          height - cy - 24,
+        );
     draw(7, game.map.finish - cx, -cy - 24);
     for (const item of game.map.nearbyGifts(cx + 212, 244)) {
       const x = item.x - cx;

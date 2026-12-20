@@ -46,12 +46,15 @@ assert.equal(
 );
 assert.equal(data.schema, 2);
 assert.equal(data.id, firstLevel.id);
-assert.equal(checks.length, 2);
-assert.ok(
-  start.x < checks[0]!.x &&
-    checks[0]!.x < checks[1]!.x &&
-    checks[1]!.x < finish,
-);
+assert.equal(checks.length, 4);
+for (const [index, c] of checks.entries()) {
+  assert.ok(c.x > (checks[index - 1]?.x ?? start.x) && c.x < finish);
+  assert.ok(Math.abs(floor(c.x)) < 0.01 && !section.gateAt(c.x), c.id);
+  assert.ok(
+    c.contact.surface.branch === "main" &&
+      frame(c.contact.surface, c.contact.s).t.x > 0.99995,
+  );
+}
 assert.ok(gifts.filter((a) => a.kind === "gem").length >= 2 * points.extraAt);
 assert.equal(new Set(bots.map((b) => b.kind)).size, 3);
 const [left, top, right, bottom] = data.bounds as [
@@ -152,10 +155,13 @@ for (const [i, f] of data.forks.entries()) {
   assert.ok(
     f.from > previous && f.gate > f.from && f.to > f.gate && f.to < finish,
   );
-  assert.ok(
-    !checks.some((c) => f.from < c.x && c.x < f.to),
-    "flag outside shared stretch",
-  );
+  for (const c of checks.filter((c) => f.from < c.x && c.x < f.to)) {
+    const depth = floor(c.x, beds[i]!.edges);
+    if (depth > f.water + 110)
+      assert.ok(c.heights.some((y) => y > f.water && y <= depth));
+    for (const s of shelves)
+      if (c.x >= s.x && c.x < s.end) assert.ok(c.heights.includes(s.y));
+  }
   const fork = f.id + "-in",
     merge = f.id + "-out";
   link(prior, fork);

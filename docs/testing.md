@@ -35,7 +35,7 @@ For a manual check, reach the first flag in Easy and note the score. Collect mor
 
 ## Phase 4 traversal
 
-Run `npm test -- --reporter=verbose` for the input-based traversal suite. The pilot in `tests/unit/traverse.ts` observes position, supports and nearby hazards to choose ordinary actions. It never assigns a position or grants hearts. In each mode the ten combined runs cover the main path, five elevated stretches, five swims, alternating choices and the bonus ledges. Assertions check both flags, harbour completion with no life lost, camera clearance, save consistency at six-second intervals and the two-to-three-minute target. The elevated and water strategies must finish without contacting an inverted loop. The main strategy must invert on both rings. The timing figures are measured from simulation ticks. A first-time human player may take longer.
+Run `npm test -- --reporter=verbose` for the input-based traversal suite. The pilot in `tests/unit/traverse.ts` observes position, supports and nearby hazards to choose ordinary actions. It never assigns a position or grants hearts. In each mode the ten combined runs cover the main path, five elevated stretches, five swims, alternating choices and the bonus ledges. Assertions check all four flags, harbour completion with no life lost, camera clearance, save consistency at six-second intervals and the two-to-three-minute target. The elevated and water strategies must finish without contacting an inverted loop. The main strategy must invert on both rings. The timing figures are measured from simulation ticks. A first-time human player may take longer.
 
 Check these features by hand as well.
 

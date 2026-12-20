@@ -1,7 +1,7 @@
 {
   "schema": 2,
   "id": "frostfall-coast",
-  "version": "coast-skim.1",
+  "version": "coast-skim.2",
   "start": 90,
   "bounds": [0, -465, 46100, 680],
   "finish": 45600,
@@ -27,7 +27,7 @@
   ],
   "parallax": [0.02, 0.09, 0.19, 0.43],
   "sunset": [28500, 42700],
-  "checkpoints": [16600, 33600],
+  "checkpoints": [5800, 11180, 16600, 33600],
   "material": "snow",
   "lagoon": {
     "surface": 90,

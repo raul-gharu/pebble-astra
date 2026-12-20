@@ -168,7 +168,7 @@ describe("G02–G04 attempts, lives and flags", () => {
     expect(resumed.lives).toBe(7);
     expect(validSnapshot(resumed.snapshot(), section)).toBe(true);
   });
-  test("Easy rolls back all progress to either checkpoint or start", () => {
+  test("Easy rolls back all progress to any checkpoint or start", () => {
     const g = game("easy");
     for (let n = 0; n < 6; n++) {
       g.restart();
@@ -319,7 +319,7 @@ describe("ordinary simulated routes", () => {
         g.step(input);
       }
       expect(g.phase).toBe("chase");
-      expect(g.progress.flags.length).toBe(2);
+      expect(g.progress.flags.length).toBe(4);
       expect(g.progress.gems).toBeGreaterThan(100);
       s.save(g);
       const reloaded = new Saves(() => m, section);

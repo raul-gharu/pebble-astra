@@ -135,6 +135,15 @@ export function gameUI(
   }
   const bar = root.querySelector<HTMLElement>(".course i")!;
   const route = root.querySelector<HTMLElement>(".course span")!;
+  const markers = game.map.checks.map((flag) => {
+    const mark = document.createElement("b");
+    mark.className = "flag-mark";
+    mark.style.left = (100 * flag.x) / game.map.finish + "%";
+    mark.setAttribute("aria-hidden", "true");
+    bar.after(mark);
+    return mark;
+  });
+  let lastCount = -2;
   function update() {
     const p = game.player,
       g = game.progress;
@@ -152,6 +161,14 @@ export function gameUI(
     set(clock, timer(g.ticks));
     const x = p.p.x;
     const e = game.encounter;
+    const count = e ? -1 : g.flags.length;
+    if (count !== lastCount) {
+      markers.forEach((mark, i) => {
+        mark.hidden = !!e;
+        mark.classList.toggle("active", i < count);
+      });
+      lastCount = count;
+    }
     message.classList.toggle("combat", e?.phase === "arena");
     message.classList.toggle("dialogue", !!e?.locked);
     message.classList.toggle("open", e?.state === "exposed");

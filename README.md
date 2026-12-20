@@ -1,8 +1,6 @@
 # Pebble the Penguin
 
-**Frostfall Coast · Skipper Bay preview**
-
-Open the included portable HTML in a desktop browser or run `npm ci` and `npm run dev` with Node 24. The [previous live build](https://pebble-astra.wellmap28.chatgpt.site) predates this preview.
+**[Play Pebble the Penguin now](https://pebble-astra.wellmap28.chatgpt.site)**
 
 The game opens directly in your browser. No download or sign-in required. Choose **New Game** to explore Frostfall Coast. Your progress stays in this browser on this device.
 
@@ -10,11 +8,13 @@ Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** wh
 
 Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
 
+Four flags refill your hearts. Look for the first before the lagoon and the second after the first loop. The next two guard the later stretches of the coast. The diamonds on the progress bar turn gold as you pass each flag. Choose **Easy** to respawn at the latest one.
+
 ### Skipper Bay
 
 Keep moving right as the ice arch comes into view. Hold **Slide** down the slope at the first red flag. Follow the pink stones across the water. Hold **Jump** at the uphill flag and release Slide to land on the purple ledge. For a faster entry, jump just before the slope and press Slide in the air to dive into it. A missed skim leads to a turquoise trail and a heart on the seabed. Keep steering right to rejoin the main track.
 
-![Pebble skimming the shallows](docs/evidence/skim/lagoon.png)
+[![Pebble skimming the shallows](docs/evidence/skim/lagoon.png)](https://pebble-astra.wellmap28.chatgpt.site)
 
 ## Listen and customize
 

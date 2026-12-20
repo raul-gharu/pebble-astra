@@ -1,4 +1,8 @@
-# Private hosting
+# Hosting
+
+The GitHub README links to [Pebble the Penguin](https://pebble-astra.wellmap28.chatgpt.site). The game is published separately from the private source repository. Build with Node 24, run `npm run check` and deploy the fresh production `dist/` to the existing static Site. Keep the project ID, audience, URL and static directory. Exclude archives, screenshots, the lab and other development files. A GitHub push alone does not change the hosted version. Check the deployed HTML references the tested bundle after publication.
+
+## Private hosting
 
 Build with `npm ci` and `npm run build`. Serve the contents of `dist/` together, including the notices and assets. The relative Vite base supports a directory under an existing site when its URL ends in a slash. Use the local preview command for testing only.
 

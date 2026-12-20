@@ -82,21 +82,27 @@ function progress(p: unknown, map: Section, mode: Mode): p is Progress {
     p.awards === (mode === "standard" ? Math.floor(count / points.extraAt) : 0)
   );
 }
-// Only the displaced Snowhopper and its neighbouring anchors changed ID.
-// Upgrade both progress ledgers before applying the normal save validation.
+// Reconstruct the previous two-flag course and validate against it before
+// translating old IDs. Never infer a checkpoint from an unchecked position.
 export function upgradeCoastSave(raw: unknown, map: Section): unknown {
   if (
     !record(raw) ||
-    raw.content !== "coast-p4.1" ||
-    map.version !== "coast-skim.1" ||
-    raw.level !== map.level
+    map.version !== "coast-skim.2" ||
+    raw.level !== map.level ||
+    (raw.content !== "coast-p4.1" && raw.content !== "coast-skim.1")
   )
     return raw;
-  const remap = (value: unknown) => {
-    if (!record(value) || !Array.isArray(value.defeated)) return value;
+  const oldFlags = map.checks
+    .slice(2)
+    .map((f, i) => ({ ...f, id: "flag-" + (i + 1) }));
+  const anchors = new Map(map.anchors);
+  for (const flag of map.checks) anchors.delete(flag.id);
+  for (const flag of oldFlags) anchors.set(flag.id, flag);
+  const remap = (p: unknown) => {
+    if (!record(p) || !Array.isArray(p.defeated)) return p;
     return {
-      ...value,
-      defeated: value.defeated.map((id: unknown) =>
+      ...p,
+      defeated: p.defeated.map((id: unknown) =>
         id === "snowhopper-6160" ? "snowhopper-8370" : id,
       ),
     };
@@ -109,12 +115,35 @@ export function upgradeCoastSave(raw: unknown, map: Section): unknown {
   )
     anchor = "land-7840";
   if (anchor === "high-8235" || anchor === "high-8455") anchor = "high-8015";
-  return {
+  const old = {
     ...raw,
     anchor,
-    content: map.version,
     progress: remap(raw.progress),
     checkpoint: remap(raw.checkpoint),
+  };
+  if (
+    !validSnapshot(old, {
+      ...map,
+      anchors,
+      checks: oldFlags,
+      version: raw.content,
+    })
+  )
+    return raw;
+  const index = oldFlags.findIndex((f) => f.id === old.anchor);
+  const location = anchors.get(old.anchor);
+  const n = old.progress.flags.length
+    ? old.progress.flags.length + 2
+    : map.checks.filter((f) => location && f.x <= location.x).length;
+  const flags = map.checks.slice(0, n).map((f) => f.id);
+  return {
+    ...old,
+    content: map.version,
+    anchor: index < 0 ? old.anchor : map.checks[index + 2]!.id,
+    progress: { ...old.progress, flags },
+    checkpoint: n
+      ? { ...(old.checkpoint ?? old.progress), flags: [...flags] }
+      : null,
   };
 }
 export function validSnapshot(x: unknown, map: Section): x is Snapshot {
