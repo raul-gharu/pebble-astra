@@ -1,3 +1,4 @@
+import { localAsset } from "../assets/url";
 import { harbour, requiredHits } from "../boss/harbour";
 import { coast, routeAt } from "../levels/frostfall-coast/geometry";
 import { firstLevel } from "../levels/registry";
@@ -25,7 +26,7 @@ export function gameUI(
   root.dataset.screen = "play";
   root.innerHTML = `
  <div class="stats" aria-label="Run statistics">
- <div class="vitals"><span class="hearts" role="img"></span><img src="./assets/ui/icon.png" alt="Lives"><span class="lives"></span></div>
+ <div class="vitals"><span class="hearts" role="img"></span><img src="${localAsset("assets/ui/icon.png")}" alt="Lives"><span class="lives"></span></div>
  <div class="score"><span class="gem" role="img" aria-label="Pebbles"></span><span class="count"></span><span class="points" aria-label="Score"></span></div>
  <div class="clock"></div>
  </div>

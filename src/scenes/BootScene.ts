@@ -1,3 +1,4 @@
+import { localAsset } from "../assets/url";
 import meta from "../render/clips.json";
 import poses from "../render/poses.png";
 import { Scene } from "phaser";
@@ -13,7 +14,7 @@ export class BootScene extends Scene {
       frameHeight: meta.cell,
     });
     for (const [key, path] of Object.entries(images)) {
-      this.load.image(key, import.meta.env.BASE_URL + path);
+      this.load.image(key, localAsset(path));
     }
   }
   create() {

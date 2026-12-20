@@ -1,3 +1,4 @@
+import { localAsset } from "../assets/url";
 import { tracks, type Cue } from "../assets/registry";
 import { firstLevel } from "../levels/registry";
 import type { Run } from "../systems/run";
@@ -80,7 +81,7 @@ class Score {
     const c = this.ctx!;
     let task = this.cache.get(id);
     if (!task) {
-      task = fetch(import.meta.env.BASE_URL + tracks[id])
+      task = fetch(localAsset(tracks[id]))
         .then(async (r) => {
           if (!r.ok) throw Error("Missing cue " + id);
           return c.decodeAudioData(await r.arrayBuffer());

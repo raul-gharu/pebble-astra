@@ -45,6 +45,11 @@ test("Standard pause, save, reload, cancel replacement and Continue", async ({
   await expect(page.locator(".points")).toHaveText(
     String(before!.progress.score).padStart(6, "0"),
   );
+  await page
+    .locator("canvas")
+    .dispatchEvent("webglcontextlost", { cancelable: true });
+  await expect(button(page, "Resume")).toBeVisible();
+  await button(page, "Resume").click();
   await page.evaluate(() => window.dispatchEvent(new Event("blur")));
   await button(page, "Restart attempt").click();
   await button(page, "Restart").click();

@@ -59,6 +59,9 @@ export class RunScene extends Scene {
     const listeners = new AbortController();
     for (const name of ["blur", "pagehide"])
       window.addEventListener(name, blur, { signal: listeners.signal });
+    canvas.addEventListener("webglcontextlost", blur, {
+      signal: listeners.signal,
+    });
     document.addEventListener("visibilitychange", visibility, {
       signal: listeners.signal,
     });
@@ -77,6 +80,7 @@ export class RunScene extends Scene {
       if (before !== game.player) prior = game.player.p;
       if (status !== game.status) controls.clear();
     }
+    let frozen = false;
     function update(_time: number, ms: number) {
       if (
         controls.pausePressed() &&
@@ -86,10 +90,11 @@ export class RunScene extends Scene {
         command("KeyP");
       if (game.status !== "playing" && game.status !== "defeat")
         ui.padNavigation();
-      const alpha =
-        game.status === "playing" || game.status === "defeat"
-          ? clock.advance(ms / 1000, step)
-          : 1;
+      // Menu input stays live. Keep the last canvas texture until play resumes.
+      const active = game.status === "playing" || game.status === "defeat";
+      if (!active && frozen) return;
+      frozen = !active;
+      const alpha = active ? clock.advance(ms / 1000, step) : 1;
       const moving =
         shake &&
         saves.settings.shake &&

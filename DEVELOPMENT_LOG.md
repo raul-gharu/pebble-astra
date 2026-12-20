@@ -11,7 +11,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 - [x] 5 · Chase and boss
 - [x] 6 · Art and animation
 - [x] 7 · Audio and presentation
-- [ ] 8 · Polish and release verification
+- [x] 8 · Polish and release verification
 
 ### 2026-12-17 · Phase 1 review
 
@@ -164,3 +164,14 @@ Phase 6 ends here. Mobile checks used browser emulation. Physical phones and gam
 ### Handoff to Phase 8
 
 Phase 7 meets the software playback and control-flow gate. The full release is pending final performance profiling, broad regression and playability review, device checks where available and the release checklist. The original kit remains unchanged. Nothing was deployed or published.
+
+## Phase 8 · Local release
+
+### 2026-12-20 · Performance and handoff
+
+- Cached each shoreline decoration against the spatial grid, culled distant signs and stopped refreshing the scene texture on every idle menu frame. Pausing still processes controller navigation and settings. Context loss requests pause. The physics, course, scoring and save schema are unchanged.
+- Moved prompts and stats outside the play area on tall phones and added a starry surround. A 768 × 1024 review found that the large swapped joystick ran below the screen. Constrained it to the available height and checked rotation and cancellation. A first ad hoc joystick test still had the directional pad selected. Retesting via the controls menu and the dedicated regression verified the actual joystick.
+- Added a standalone HTML build with local music and graphics. Its Chromium offline test exercised the first opening, audio, movement, pickup count, pause, reload and Continue. Use the static build for a stable local origin. The ZIP also includes the isolated lab and all tracked source and guides.
+- Two browser runs through the mixed route and five-hit battle finished Standard in 3:16 and Easy in 3:21. Both cleared the save and allowed a clean Retry. The [release record](docs/release.md) includes results, timings, the failed and repeated WebKit image check, screenshots, testing limits and reproduction instructions.
+- The initial lint run flagged missing browser global declarations in the profiling script. Added explicit declarations and a Node URL import. The locked install, strict checks, all 106 unit and integration cases, both validators, three builds and three Chromium lab checks passed. The 39 production checks passed across runs. Firefox ran outside the sandbox with a virtual sound device after a sandboxed tab crashed. Hardware controller, real phone, speaker and GPU recovery checks remain unverified.
+- Software acceptance is met for a private, one-level build. No known progression blocker remains. No deployment, new external asset, additional paid generation or public release occurred. Keep the project private until rights and target-device checks are complete. All supplied kit documents are unchanged.

@@ -84,6 +84,25 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
     c.drawImage(image, 48 * frame, 0, 48, 48, x - 24, y - 24, 48, 48);
     if (flip) c.restore();
   }
+  // Shore props are static. Resolve their footprint against the pickup grid
+  // once per scene, keeping collision and animation independent of detail.
+  const gardens = Array.from(
+    { length: Math.ceil(game.map.finish / 164) + 1 },
+    (_, n) => {
+      const x = 164 * n + 40 + ((n * 19) % 43),
+        y = floor(x);
+      const visible =
+        !game.map
+          .nearbyGifts(x, 18)
+          .some((g) => Math.abs(g.x - x) < 18 && Math.abs(g.y - y) < 42) &&
+        !game.map.bots.some((b) => Math.abs(b.x - x) < 65) &&
+        !game.map.checks.some((b) => Math.abs(b.x - x) < 50) &&
+        !game.map.gateAt(x);
+      const rock =
+        n % 3 === 1 && !game.map.gateAt(x + 68) ? floor(x + 68) : undefined;
+      return { x, y, visible, rock, id: [1, 2, 0, 4, 7, 5, 1, 3][n % 8]! };
+    },
+  );
   function render(prior: Vec, alpha: number, delta: number) {
     const p = game.player;
     const pos = plus(prior, diff(p.p, prior), alpha);
@@ -140,23 +159,16 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       );
     }
     for (let n = Math.floor(cx / 164); n <= Math.ceil((cx + 424) / 164); n++) {
-      const x = 164 * n + 40 + ((n * 19) % 43);
-      if (
-        !game.map.gifts.some(
-          (g) => Math.abs(g.x - x) < 18 && Math.abs(g.y - floor(x)) < 42,
-        ) &&
-        !game.map.bots.some((b) => Math.abs(b.x - x) < 65) &&
-        !game.map.checks.some((b) => Math.abs(b.x - x) < 50) &&
-        !game.map.gateAt(x)
-      )
-        garden([1, 2, 0, 4, 7, 5, 1, 3][Math.abs(n) % 8]!, x, floor(x));
-      if (detail && n % 3 === 1 && !game.map.gateAt(x + 68))
-        garden(7, x + 68, floor(x + 68));
+      const patch = gardens[n];
+      if (!patch) continue;
+      if (patch.visible) garden(patch.id, patch.x, patch.y);
+      if (detail && patch.rock !== undefined)
+        garden(7, patch.x + 68, patch.rock);
     }
     for (const x of [
       443, 1580, 6020, 8370, 15000, 16780, 24800, 27000, 34050, 39100, 44620,
     ])
-      draw(14, x - cx, floor(x) - cy - 24);
+      if (x >= cx - 32 && x <= cx + 456) draw(14, x - cx, floor(x) - cy - 24);
     for (const shelf of shelves)
       if (!shelf.secret && shelf.x - cx < 480 && shelf.x > cx - 170) {
         garden(1, shelf.x + 33, shelf.y);

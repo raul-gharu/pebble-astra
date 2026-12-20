@@ -565,6 +565,12 @@ body.touch .pad {
   }
   .stick {
     width: calc(28cqw * var(--size, 1));
+    /* Allow room for the stage, course label and home indicator. */
+    max-width: clamp(
+      84px,
+      calc(50dvh - 44cqw - env(safe-area-inset-bottom)),
+      172px
+    );
   }
   body:has(.shade) main {
     overflow: visible;
@@ -687,5 +693,103 @@ body.touch .pad {
     gap: 5px;
     border-radius: 10px;
     font-size: max(16px, 3.3cqw);
+  }
+}
+
+/* Carry the coast's night sky into the space around the fixed aspect stage. */
+body {
+  background:
+    radial-gradient(ellipse at 12% 34%, #26dcdd36, transparent 45%),
+    radial-gradient(ellipse at 86% 26%, #5765dd54, transparent 50%),
+    linear-gradient(#061532, #11456d 48%, #061630 96%);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18px 22px, #cbf9ffb3 1px, transparent 1.5px) 0
+      0/113px 123px,
+    radial-gradient(circle at 63px 57px, #87fff988 1px, transparent 1.5px) 0
+      0/157px 93px;
+  mask-image: linear-gradient(black, transparent 62%, #0004);
+}
+#stage {
+  box-shadow:
+    0 0 0 2px #a6eeff55,
+    0 14px 56px #000e2a88;
+}
+@media (orientation: portrait) and (max-width: 960px) and (max-aspect-ratio: 4/5) {
+  .stats,
+  .gamepause {
+    top: auto;
+    bottom: calc(100% + 3cqw);
+    height: max(44px, 10cqw);
+  }
+  .gamepause {
+    width: max(44px, 10cqw);
+    border: 1px solid #98ebff80;
+  }
+  .stats {
+    width: calc(94% - max(44px, 10cqw));
+    font-size: 3.3cqw;
+  }
+  .stats .hearts {
+    font-size: 3.75cqw;
+  }
+  .vitals,
+  .score,
+  .clock {
+    height: 100%;
+    border-radius: 2cqw;
+  }
+  .message,
+  .message.combat {
+    bottom: calc(100% + max(44px, 10cqw) + 5cqw);
+    top: auto;
+    height: auto;
+    padding: 0.5em 1em;
+    text-align: center;
+    white-space: normal;
+    width: max-content;
+    max-width: 96%;
+    font-size: 3.65cqw;
+    border-radius: 2cqw;
+  }
+  .course {
+    top: 103%;
+    bottom: auto;
+    font-size: 3.55cqw;
+    min-width: 53%;
+    border-radius: 1.5cqw;
+  }
+  .course i {
+    height: 3px;
+  }
+  .pad {
+    top: 124%;
+  }
+  .pad button {
+    box-shadow: 0 1cqw #04112d;
+  }
+  .pad button:not([data-action="slide"], [data-action="jump"]) {
+    font-size: 5.4cqw;
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .title-nav:has(> .link) .primary {
+    font-size: 2.7cqw;
+    padding-block: 0.38em 0.56em;
+  }
+  .title-nav:has(> .link) .link {
+    font-size: 2.4cqw;
+    padding-block: 0.35em;
+  }
+}
+@media (orientation: landscape) {
+  .reverse .message.combat,
+  .reverse .course {
+    left: 39%;
   }
 }

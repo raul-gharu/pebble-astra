@@ -77,3 +77,22 @@ Run `npm run check` and `npm run test:e2e` as above. To focus on presentation us
 - Browser cases run the opening at ordinary speed. They verify the first Skip button is absent, blur freezes both the displayed timeline and audio clock, Resume continues the same song, the flag survives reload and a later New Game offers Skip. Continue is tested separately with an unfinished run.
 - A browser test uses a synthetic standard gamepad and pointer events to verify reassigning controls, reset, joystick movement, release, disconnect and pause. Existing touch scenarios exercise the button layout and rotation. Check each mode with physical controllers and phones before release.
 - Open [the player](soundtrack.html), try each row, then listen across all three loop boundaries. In the game, follow a submerged route, move onto the pier, pause during the arena, resume and finish. Verify there is no new music source at the transition from chase to arena. Check the boss impact, breakdown and ending separately from the results cue.
+
+## Phase 8 · Release verification
+
+See the [release record](release.md) for measured results and limitations. Rebuild the ordinary, lab and portable editions separately. After installing Playwright and its browsers, run the following from the project root.
+
+```sh
+npm run check
+npm run build:lab
+npm run build:portable
+npm run test:e2e
+TEST_DEV=1 npm run test:e2e -- tests/e2e/lab.spec.ts --project=chromium --workers=1
+npm run test:portable
+```
+
+The portable test opens the actual HTML over a file URL in an offline Chromium context. It checks for unexpected web requests, console errors, decoded opening and level music, movement, stone collection and Continue after a reload. Pass a filename after `--` to check another copy.
+
+To profile a fresh production build, run the local server from [Private hosting](deployment.md). From another terminal run `npm run profile -- http://127.0.0.1:4173/ auto`. Repeat with `low` or `high` after allowing the machine to idle. The script uses an Easy save earned from ordinary movement and restores at land-8230. It holds Right for six seconds, records animation frame intervals and Chromium script time, then samples two seconds of pause. Each of 12 cycles enters Continue, confirms a restart, pauses and saves back to the title. The script samples DOM counts and JavaScript heap after forced collection on cycles 2, 7 and 12. Frame callbacks are a timing proxy. The counters exclude GPU memory and do not prove that no leak is possible.
+
+Before wider use, repeat on real iOS Safari and Android Chrome. Test notches, toolbar changes, backgrounding mid-touch, cancelling a two-finger jump, swapping joystick sides, rotating at the harbour and resuming after a call. Check remapping and disconnection with a physical standard controller. Listen to the loop boundaries and effects on speakers and headphones.

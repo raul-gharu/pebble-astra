@@ -1,10 +1,14 @@
 # Pebble the Penguin
 
-**Phase 7 of 8 · The Missing Pebbles**
+**Frostfall Coast · Phase 8 of 8**
 
-Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly. The final performance and release checks remain in Phase 8.
+Open [Pebble-the-Penguin.html](portable/Pebble-the-Penguin.html) in a desktop browser to play immediately. Extract the ZIP first if you have the full project. The standalone copy includes the art, music and game code. For a consistent save location use the [local server](#play-the-prebuilt-game).
 
-![Captain Blubber collects the stones](docs/evidence/phase7/theft.png)
+Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On touchscreens you can steer and jump with separate fingers. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives, and a lost life sends you back to the start.
+
+Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
+
+![Pebble runs along Frostfall Coast](docs/evidence/phase8/coast.png)
 
 ## Listen and customize
 
@@ -38,13 +42,13 @@ See the [harbour guide](docs/harbour.md) for timing, saving and attack patterns.
 
 ## Play the prebuilt game
 
-Extract the archive. From the directory containing this README, serve the included build with Python 3.
+For a stable local address, extract the archive. From the directory containing this README, serve the included build with Python 3.
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Open http://127.0.0.1:4173/ in your browser. Stop the server with Ctrl+C. Opening index.html directly with a file URL can block module loading.
+Open http://127.0.0.1:4173/ in your browser. Stop the server with Ctrl+C. Use the same address, port and browser profile when returning. The hosted build needs HTTP. Only the separate portable edition is designed to open as a local file. Local file storage varies by browser, and moving the file may give it a new save location. Saves stay on one device.
 
 | Action                  | Keyboard           | Standard gamepad    |
 | ----------------------- | ------------------ | ------------------- |
@@ -76,13 +80,18 @@ Run `npm run lab` after installation. Hold Right from rest for a full loop, or c
 
 ```sh
 npm run check
+npm run build:lab
+npm run build:portable
 npx playwright install chromium firefox webkit
 npm run test:e2e
+npm run test:portable
 ```
 
 The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the artwork and viewer with `npm run assets:generate` and the six music cues with `npm run audio:generate`. To format code and guides run `npm run format`.
 
 ## Project guide
+
+- [Release checks and screenshots](docs/release.md) cover playthroughs, profiling and device limitations.
 
 - [Design baseline](GAME_DESIGN.md) and [working rules](AGENTS.md) preserve the kit. [Milestones and evidence](DEVELOPMENT_LOG.md) track progress.
 - [Architecture](docs/architecture.md) covers scene lifetimes, data and simulation.

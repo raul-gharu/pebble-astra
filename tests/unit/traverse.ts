@@ -2,9 +2,9 @@ import {
   coast,
   basinAt,
   shelves,
-} from "../../src/levels/frostfall-coast/geometry";
-import { actions, type Actions } from "../../src/input/actions";
-import type { Run } from "../../src/systems/run";
+} from "../../src/levels/frostfall-coast/geometry.ts";
+import { actions, type Actions } from "../../src/input/actions.ts";
+import type { Run } from "../../src/systems/run.ts";
 export type Line = "main" | "high" | "low" | "mix" | "secrets";
 const obstacles = [...coast.spikes, ...coast.machines, ...coast.icicles];
 // React to distances and terrain using only the same inputs available to a player.

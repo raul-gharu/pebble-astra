@@ -21,7 +21,10 @@
     "lab": "vite --open /?lab",
     "build:lab": "vite build --mode lab --outDir lab-dist",
     "audio:generate": "node scripts/boss-score.mjs && node scripts/coast-score.mjs",
-    "validate:art": "node scripts/validate-art.mjs"
+    "validate:art": "node scripts/validate-art.mjs",
+    "profile": "node scripts/profile.mjs",
+    "build:portable": "node scripts/standalone.mjs",
+    "test:portable": "node scripts/verify-portable.mjs"
   },
   "dependencies": {
     "phaser": "4.3.0"

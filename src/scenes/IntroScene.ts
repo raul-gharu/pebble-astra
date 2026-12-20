@@ -82,6 +82,11 @@ export class IntroScene extends Scene {
     );
     for (const name of ["blur", "pagehide", "gamepaddisconnected"])
       window.addEventListener(name, () => pause(true), opts);
+    this.game.canvas.addEventListener(
+      "webglcontextlost",
+      () => pause(true),
+      opts,
+    );
     document.addEventListener(
       "visibilitychange",
       () => {
