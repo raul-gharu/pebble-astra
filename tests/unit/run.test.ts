@@ -113,7 +113,7 @@ describe("G01 attacks and damage", () => {
   });
 });
 describe("G02–G04 attempts, lives and flags", () => {
-  test("Standard refills once per flag and returns to the start at death", () => {
+  test("Standard refills once per flag and returns to that flag at death", () => {
     const g = game();
     expect(g.lives).toBe(5);
     g.player.hearts = 1;
@@ -127,13 +127,14 @@ describe("G02–G04 attempts, lives and flags", () => {
     wait(g, 1);
     expect(g.status).toBe("defeat");
     expect(g.lives).toBe(4);
-    expect(g.progress).toEqual(game().progress);
-    expect(g.safe).toBe(section.start);
+    expect(g.progress).toEqual(g.checkpoint);
+    expect(g.safe).toBe(section.checks[0]);
+    expect(g.player.hearts).toBe(3);
     expect(g.snapshot()?.lives).toBe(4);
     wait(g, defeatTicks);
-    expect(g.progress.ticks).toBe(0);
+    expect(g.progress.ticks).toBe(1);
   });
-  test("the fifth fatal fall ends the run and clears its save", () => {
+  test("before a checkpoint, the fifth fatal fall ends the run and clears its save", () => {
     const g = game();
     for (let n = 0; n < 5; n++) {
       g.player.ground = null;
@@ -144,7 +145,7 @@ describe("G02–G04 attempts, lives and flags", () => {
     expect(g.status).toBe("over");
     expect(g.snapshot()).toBeNull();
   });
-  test("awards once per threshold, persists awards and allows new attempts", () => {
+  test("awards each threshold once across checkpoint retries and reloads", () => {
     const g = game();
     gems(g, 99);
     expect(g.lives).toBe(5);
@@ -162,11 +163,15 @@ describe("G02–G04 attempts, lives and flags", () => {
     expect(resumed.lives).toBe(7);
     resumed.restart();
     expect(resumed.lives).toBe(6);
-    expect(resumed.progress.gems).toBe(0);
+    expect(resumed.progress).toEqual(resumed.checkpoint);
+    expect(resumed.progress.gems).toBeLessThan(200);
     wait(resumed, defeatTicks);
-    gems(resumed, 100);
-    expect(resumed.lives).toBe(7);
-    expect(validSnapshot(resumed.snapshot(), section)).toBe(true);
+    const retry = Run.restore(section, resumed.snapshot())!;
+    gems(retry, 200);
+    expect(retry.lives).toBe(6);
+    gems(retry, 300);
+    expect(retry.lives).toBe(7);
+    expect(validSnapshot(retry.snapshot(), section)).toBe(true);
   });
   test("Easy rolls back all progress to any checkpoint or start", () => {
     const g = game("easy");
@@ -248,6 +253,8 @@ describe("S01–S02 saves", () => {
     { lives: -1 },
     { anchor: "loop" },
     { earned: 5 },
+    { refills: 1, lives: 10 },
+    { peakAwards: 1 },
     { progress: { ticks: NaN } },
   ])("rejects invalid fields %j", (fields) => {
     const data =
@@ -386,3 +393,26 @@ test.each(["standard", "easy"] as const)(
     expect(g.lives).toBe(mode === "standard" ? 7 : null);
   },
 );
+test("losing the final life keeps the latest checkpoint through repeated continues", () => {
+  let g = game();
+  for (const flag of section.checks.slice(0, 2)) {
+    at(g, flag.x);
+    g.step(idle);
+  }
+  const flag = section.checks[1]!;
+  const saved = g.snapshot()!.checkpoint!;
+  for (let death = 1; death <= 11; death++) {
+    g.player.hearts = 0;
+    g.step(idle);
+    expect(g.safe.id).toBe(flag.id);
+    expect(g.lives).toBe(5 - (death % 5));
+    expect(g.player.hearts).toBe(3);
+    expect(g.progress).toEqual(saved);
+    expect(g.status).toBe("defeat");
+    const retry = g.snapshot()!;
+    expect(retry.refills).toBe(Math.floor(death / 5));
+    g = Run.restore(section, retry)!;
+    expect(g.player.p.x).toBeCloseTo(flag.x);
+    expect(g.status).toBe("playing");
+  }
+});

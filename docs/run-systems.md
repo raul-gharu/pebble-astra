@@ -12,8 +12,8 @@ Follow the stones to the right. Hold Shift while moving to slide through a Frost
 | -------------------------- | ------------------------------------------- | --------------------------------------------- |
 | Starting health            | 3 hearts                                    | 5 hearts                                      |
 | Lives                      | 5                                           | Unlimited                                     |
-| Each of four flags          | Fill hearts once in this attempt            | Fill hearts and record checkpoint             |
-| Death or confirmed restart | Spend a life, restart from the beginning    | Restore the last flag or the start            |
+| Each of four flags          | Fill hearts and record checkpoint            | Fill hearts and record checkpoint             |
+| Death or confirmed restart | Spend a life and return to the last flag    | Restore the last flag or the start            |
 | Collect 100, 200, … stones | Gain one life per threshold in this attempt | No life limit                                 |
 | Enemy attacks              | Normal                                      | Shorter reach, more warning and recovery time |
 
@@ -21,7 +21,7 @@ One stone is worth 100 points, regardless of colour. Defeating a bot earns 200. 
 
 ![Swimming among the ruins](evidence/phase4/depths.png)
 
-Standard resets points, elapsed time, items, enemies, flags and the award counter when a life is spent. Earned lives stay in the life total. With no lives left, choose **Restart** for five new lives or **Title**. Easy restores the checkpoint's score, time, items and enemies with full hearts. It discards progress beyond that flag. Defeating Captain Blubber awards 1,000 points, shows the totals and offers **Retry** or **Title**.
+Both modes restore the last flag’s score, time, items and enemies with full hearts. Standard spends one life on death or restart. If that was the last life and you reached a flag, you get five fresh lives at that flag. Before the first flag, losing the last life ends the run. The same 100-stone milestone can only grant one extra life across retries at a flag. Defeating Captain Blubber awards 1,000 points, shows the totals and offers **Retry** or **Title**.
 
 ## Opening and controls
 
@@ -44,7 +44,7 @@ Continue places Pebble at the last safe point reached, at rest. A jump, slide or
 ## Implementation notes
 
 - `src/config/rules.ts` centralizes the mode values and scoring. `src/entities/bots.ts` derives patrol, warning, attack and recovery positions from each bot's origin, mode and active tick. Swept contact uses relative player and enemy movement. The current slide and dive thresholds are 110 horizontal pixels per second and 140 total pixels per second respectively.
-- `src/systems/run.ts` commits a playable reset before the 42-tick defeat banner. Easy copies the latest checkpoint. Standard starts fresh with the remaining life total. Movement uses the same physics in both modes.
+- `src/systems/run.ts` commits a playable reset before the 42-tick defeat banner. Both modes restore the latest checkpoint. The optional save fields `refills` and `peakAwards` track five-life refills and the highest stone milestone already rewarded. Movement uses the same physics in both modes.
 - `pebble.run.v1` stores a versioned run snapshot with the run ID, level, content version, mode, hearts, lives, earned lives, deaths, safe anchor, current progress and optional checkpoint progress. Progress includes active ticks, score, stones, awards and the taken, defeated and flag IDs. `pebble.settings.v1` keeps reduced motion, high contrast, detail level and the option to always show touch buttons, along with volume, input mappings, slide preference, shake and touch layout.
 - Writes happen on entry, every 360 active ticks, at checkpoints, on damage, life changes, restart, pause, tab interruption, exit and completion. If a browser closes between writes, the last successful write wins. The game never serializes raw actor coordinates, contact frames or transient knockback.
 - `src/systems/progress.ts` checks types, finite bounded integers, known anchor and item IDs, duplicates, score and award arithmetic, life totals, flag order and checkpoint consistency. Invalid and incompatible saves are ignored. A changed map version will invalidate a saved run. No migration is offered yet. If a write fails, the game tries to remove stale run data and retains the new state in memory. A browser that refuses all access can prevent removal as well.
@@ -52,4 +52,4 @@ Continue places Pebble at the last safe point reached, at rest. A jump, slide or
 
 ## Skipper Bay save migration
 
-The `coast-skim.2` course accepts the preceding `coast-p4.1` and `coast-skim.1` revisions. Flags at 5,800 and 11,180 precede the two original flags. Old checkpoints retain their physical locations at 16,600 and 33,600. For a save between newly added flags, use the progress at the saved location for the latest crossed flag. All routes activate each flag once. Easy restarts on safe main ice. Both progress lists translate the relocated Snowhopper. Five displaced land and upper resume points move to preceding safe ground on the same route. Old pickup IDs remain valid. Both storage and direct restore validate the translated snapshot, including scores and duplicate awards. A different origin or browser has its own local storage.
+The `coast-skim.2` course accepts the preceding `coast-p4.1` and `coast-skim.1` revisions. Flags at 5,800 and 11,180 precede the two original flags. Old checkpoints retain their physical locations at 16,600 and 33,600. For a save between newly added flags, use the progress at the saved location for the latest crossed flag. All routes activate each flag once. Both modes restart on safe main ice. Both progress lists translate the relocated Snowhopper. Five displaced land and upper resume points move to preceding safe ground on the same route. Old pickup IDs remain valid. Both storage and direct restore validate the translated snapshot, including scores and duplicate awards. A different origin or browser has its own local storage.

@@ -103,7 +103,11 @@ export function gameUI(
               "Restart attempt?",
               game.mode === "easy"
                 ? "Return to the latest checkpoint or the start."
-                : "This costs one life and resets the entire attempt.",
+                : !game.checkpoint
+                  ? "This costs one life and restarts the level."
+                  : game.lives === 1
+                    ? "Return to the last checkpoint with five fresh lives."
+                    : "Spend one life to return to the last checkpoint.",
               [
                 ["Cancel", pauseMenu],
                 ["Restart", () => command("restart")],

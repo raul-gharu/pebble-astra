@@ -152,14 +152,9 @@ test.each(modes)(
     expect(loss.deaths).toBe(1);
     expect(loss.phase).toBe("traversal");
     expect(loss.player.hearts).toBe(rules[mode].hearts);
-    if (mode === "easy") {
-      expect(loss.progress).toEqual(s.checkpoint);
-      expect(loss.safe.id).toBe(s.progress.flags.at(-1));
-    } else {
-      expect(loss.lives).toBe(s.lives! - 1);
-      expect(loss.progress.ticks).toBe(0);
-      expect(loss.safe).toEqual(section.start);
-    }
+    expect(loss.progress).toEqual(s.checkpoint);
+    expect(loss.safe.id).toBe(s.progress.flags.at(-1));
+    if (mode === "standard") expect(loss.lives).toBe(s.lives! - 1);
     expect(Run.restore(section, loss.snapshot())?.snapshot()).toEqual(
       loss.snapshot(),
     );

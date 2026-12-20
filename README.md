@@ -4,11 +4,11 @@
 
 The game opens directly in your browser. No download or sign-in required. Choose **New Game** to explore Frostfall Coast. Your progress stays in this browser on this device.
 
-Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On touchscreens you can steer and jump with separate fingers. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives, and a lost life sends you back to the start.
+Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On touchscreens you can steer and jump with separate fingers. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives. Both modes return you to the last checkpoint with full hearts. After reaching a flag, spending your last Standard life gives you five fresh lives at that flag.
 
 Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
 
-Four flags refill your hearts. Look for the first before the lagoon and the second after the first loop. The next two guard the later stretches of the coast. The diamonds on the progress bar turn gold as you pass each flag. Choose **Easy** to respawn at the latest one.
+Four flags refill your hearts. Look for the first before the lagoon and the second after the first loop. The next two guard the later stretches of the coast. The diamonds on the progress bar turn gold as you pass each flag. Before the first flag, losing all five Standard lives ends the run.
 
 ### Skipper Bay
 

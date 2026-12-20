@@ -23,6 +23,8 @@ export interface Snapshot {
   hearts: number;
   lives: number | null;
   deaths: number;
+  refills?: number;
+  peakAwards?: number;
   earned: number;
   anchor: string;
   progress: Progress;
@@ -188,6 +190,10 @@ export function validSnapshot(x: unknown, map: Section): x is Snapshot {
     )
       return false;
   }
+  // Older saves predate checkpoint life refills and reward tracking.
+  const refills = x.refills === undefined ? 0 : x.refills;
+  const peak = x.peakAwards === undefined ? p.awards : x.peakAwards;
+  if (!integer(refills) || !integer(peak)) return false;
   if (x.mode === "standard") {
     const maxAwards = Math.floor(
       map.gifts.filter((g) => g.kind === "gem").length / points.extraAt,
@@ -195,12 +201,17 @@ export function validSnapshot(x: unknown, map: Section): x is Snapshot {
     if (
       !integer(x.lives) ||
       x.lives < 1 ||
-      x.lives !== rules.standard.lives + x.earned - x.deaths ||
-      x.earned < p.awards ||
+      (refills > 0 && !p.flags.length) ||
+      refills * rules.standard.lives > x.deaths ||
+      x.lives !== (1 + refills) * rules.standard.lives + x.earned - x.deaths ||
+      peak < p.awards ||
+      peak > maxAwards ||
+      x.earned < peak ||
       x.earned > p.awards + x.deaths * maxAwards
     )
       return false;
-  } else if (x.lives !== null || x.earned !== 0) return false;
+  } else if (x.lives !== null || x.earned !== 0 || refills !== 0 || peak !== 0)
+    return false;
   const saved = x.checkpoint;
   if (!p.flags.length) return saved === null;
   return (

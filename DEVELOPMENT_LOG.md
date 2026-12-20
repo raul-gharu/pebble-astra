@@ -198,3 +198,11 @@ The course accepts the two preceding formats. On the previous live course all 17
 The production check passed with 116 unit tests, 174 safe points, 1,036 pickups and 16 image references. Offline audio, intro, pickups, pause and reload passed. Chromium covered Standard save and resume, the arena, both new flags and touch rotation. An overlapping browser test invocation collided with the test server and trace directory. The isolated rerun passed. Physical device playtesting is still outstanding.
 
 The README play link remains on the existing public Site. Publish only the fresh static build and its notices. Source, internal footage and downloadable archives remain outside the live deployment.
+
+## Frozen Hills grinder and checkpoint retries
+
+Moved the first grinder from x 15,800 to x 15,990. Its full width sits on level ice about 125 px beyond the crest. A single pickup arc covers it and the spikes at x 16,080. Existing pickup IDs and save anchors are unchanged.
+
+Both modes restore the latest flag on death or confirmed restart. Standard spends a life and, after a flag, restores a stock of five when the last one is spent. Before the first flag, exhausting Standard lives still leads to Game Over. The saved reward peak prevents farming extra lives from a replayed stretch.
+
+The production check passed with 120 tests and the offline check passed. Verified 348 previous save locations across both modes through death and reload. Chromium covered the first two flags, the pre-flag Game Over screen, last-life restart and a last-life collision in a 393 × 852 viewport followed by Continue. Jump tests cover both modes at three takeoff distances with clearance above the fully extended grinder. Physical phone testing remains outstanding.

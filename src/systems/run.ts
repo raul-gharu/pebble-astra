@@ -35,6 +35,8 @@ export class Run {
   lives: number | null;
   earned = 0;
   deaths = 0;
+  private refills = 0;
+  private peakAwards = 0;
   progress = emptyProgress();
   checkpoint: Progress | null = null;
   safe: Anchor;
@@ -59,6 +61,8 @@ export class Run {
     game.safe = map.anchors.get(data.anchor) ?? map.start;
     game.lives = data.lives;
     game.deaths = data.deaths;
+    game.refills = data.refills ?? 0;
+    game.peakAwards = data.peakAwards ?? data.progress.awards;
     game.earned = data.earned;
     if (data.phase === "traversal") game.player = game.spawn(data.hearts);
     else game.arrive(data.phase, data.hearts, data.bossHits, data.aid);
@@ -84,6 +88,8 @@ export class Run {
       hearts: this.player.hearts,
       lives: this.lives,
       deaths: this.deaths,
+      refills: this.refills,
+      peakAwards: this.peakAwards,
       earned: this.earned,
       anchor: this.encounter?.phase ?? this.safe.id,
       progress: copyProgress(this.progress),
@@ -189,11 +195,18 @@ export class Run {
     this.encounter = null;
     this.deaths++;
     this.revision++;
+    const back = this.checkpoint;
+    let refilled = false;
     if (this.lives !== null && --this.lives === 0) {
-      this.status = "over";
-      return;
+      if (!back) {
+        this.status = "over";
+        return;
+      }
+      this.lives = rules.standard.lives;
+      this.refills++;
+      refilled = true;
     }
-    const back = this.mode === "easy" ? this.checkpoint : null;
+    if (!back) this.peakAwards = 0;
     this.progress = back ? copyProgress(back) : emptyProgress();
     this.checkpoint = back;
     this.safe =
@@ -202,7 +215,9 @@ export class Run {
     this.status = "defeat";
     this.wait = defeatTicks;
     this.notice = back
-      ? "Back at checkpoint " + back.flags.length
+      ? "Back at checkpoint " +
+        back.flags.length +
+        (refilled ? " · Lives restored" : "")
       : "Try again";
     this.noticeUntil = this.progress.ticks + 75;
   }
@@ -222,10 +237,15 @@ export class Run {
       g.score += points.pebble;
       if (this.lives !== null && g.gems >= (g.awards + 1) * points.extraAt) {
         g.awards++;
-        this.lives++;
-        this.earned++;
-        this.revision++;
-        this.tell("Extra life!");
+        // Roll back stones with the checkpoint, but never award the same
+        // hundred twice by replaying the stretch since the flag.
+        if (g.awards > this.peakAwards) {
+          this.peakAwards = g.awards;
+          this.lives++;
+          this.earned++;
+          this.revision++;
+          this.tell("Extra life!");
+        }
       }
     }
     g.taken.push(item.id);

@@ -141,13 +141,19 @@ for (const pool of pools) {
     item("arc-" + lip + "-" + (40 * i - 120), lip + dx, y),
   );
 }
-for (const spike of data.spikes)
-  for (let d = -120; d <= 120; d += 40)
+for (const spike of data.spikes) {
+  // Lead a close pair with one jump, retaining the original collection IDs.
+  const gear = data.machines.find((x) => x < spike && spike - x < 120);
+  const centre = gear === undefined ? spike : Math.round((gear + spike) / 2);
+  for (let d = -120; d <= 120; d += 40) {
+    const x = centre + d;
     item(
       "arc-" + spike + "-" + d,
-      spike + d,
-      floor(spike + d) - 18 - 62 * (1 - (d / 120) ** 2),
+      x,
+      floor(x) - 18 - 62 * (1 - (d / 120) ** 2),
     );
+  }
+}
 for (const l of loops) {
   const n = Math.ceil((2 * Math.PI * (l.radius - 17)) / config.loopStep);
   for (let j = 1; j < n; j++) {
