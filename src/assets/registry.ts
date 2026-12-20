@@ -17,7 +17,15 @@ export const images = {
 } as const;
 export type ImageId = keyof typeof images;
 
-export const tracks = { boss: "assets/music/boss.wav" } as const;
+export const tracks = {
+  title: "assets/music/title.wav",
+  intro: "assets/music/intro.wav",
+  frostfall: "assets/music/frostfall.wav",
+  boss: "assets/music/boss.wav",
+  victory: "assets/music/victory.wav",
+  gameover: "assets/music/gameover.wav",
+} as const;
+export type Cue = keyof typeof tracks;
 export const musicIds = [
   "title",
   "intro",

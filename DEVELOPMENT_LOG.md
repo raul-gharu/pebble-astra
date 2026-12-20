@@ -10,7 +10,7 @@ Started in a clean project directory. Preserved all three original kit files. Th
 - [x] 4 · Frostfall Coast
 - [x] 5 · Chase and boss
 - [x] 6 · Art and animation
-- [ ] 7 · Audio and presentation
+- [x] 7 · Audio and presentation
 - [ ] 8 · Polish and release verification
 
 ### 2026-12-17 · Phase 1 review
@@ -145,3 +145,22 @@ Pebble now has 19 movement clips across 132 frame slots. Some poses intentionall
 ### Handoff to Phase 7
 
 Phase 6 ends here. Mobile checks used browser emulation. Physical phones and gamepads, sustained performance and final release checks remain open. The next milestone covers the remaining original audio, story intro, settings and control presentation. No public deployment took place. The three supplied kit documents remain unchanged.
+
+## Phase 7 · Audio and presentation complete · 2026-12-20
+
+- Added five instrumental cues to the existing boss score. All six ship as local, editable PCM recordings with a separate [soundtrack player](docs/soundtrack.html). A single music channel spans each route and both harbour stages. Sixteen reusable synthesized effects share an eight-source budget. No new runtime dependencies, external assets or credits were used.
+- The four illustrated panels show [the glowing coast](docs/evidence/phase7/coast.png), [the theft](docs/evidence/phase7/theft.png), [the dark island](docs/evidence/phase7/dark.png) and [Pebble setting off](docs/evidence/phase7/scarf.png). The opening lasts 18 active seconds and is compulsory on first viewing. It pauses on interruption. Completing it enables Skip for later New Games. Continue enters play directly.
+- [Settings](docs/evidence/phase7/settings.png) now include [keyboard](docs/evidence/phase7/keys.png) and gamepad reassignment, reset, optional toggle slide, boss shake, fullscreen where available and [touch preferences](docs/evidence/phase7/controls.png). Defaults preserve hold-to-slide and the button layout. Occupied bindings swap. Touch players can use a [joystick and reversed layout](docs/evidence/phase7/joystick.png). Boss entrance lines advance on Jump.
+- During screenshot review, moved the ship down to keep the hat in frame and brought the stone trail to the intake. Initial audio traces showed an unexpected suspension after a menu click. Capturing blur on the window also caught focus changes on removed buttons. Switched to a window-only listener and added audio clock advancement checks before play and after Resume. The original joystick test pressed beyond the circle's curved edge. Moved its starting point inside the active area and checked movement and release.
+
+### Verification
+
+- Locked offline install, formatting, typecheck, lint, 106 Vitest cases, level and art validation, production and lab builds passed. The production game JS was 88.94 kB (36.23 kB gzip) plus the 412.37 kB gzipped engine. The six uncompressed tracks total about 9.08 MB. A separate regeneration matched each WAV byte for byte. PCM peaks were between 20,001 and 24,191 against a 32,767 limit. The offline player loaded and started all six tracks, toggled Loop and fit a 360-pixel viewport in Chromium.
+- All 12 production browser scenarios per engine passed across the runs in Chromium, WebKit and Firefox. The ten existing scenarios per browser ran before the audio blur correction. The two new presentation scenarios per browser passed on the corrected build. The final production files matched that corrected preview byte for byte. Chromium also passed all three development lab checks including multi-pointer cancellation.
+- The isolated Firefox tab crashed in the sandbox. An approved localhost run outside it worked. With no sound device the Firefox Web Audio clock stayed at zero, including with the built-in test backend. A temporary workspace-local PulseAudio null sink allowed the unchanged playback assertion to pass. Chromium and WebKit used project-local host libraries. These tests check signal and timing in software. Physical speaker quality, actual touch devices and real controllers remain unverified.
+- A fresh Chromium Canvas run at 1060 × 600 watched the opening and played Standard with keyboard events chosen from the previous simulation step. It traversed upper, main and submerged sections, entered the chase and beat all five boss openings. [Results](docs/evidence/phase7/results.png) showed 3:16 of game time, 385 pebbles and 43,300 points. One music source at most and six concurrent effect sources at most were observed. The level theme ran past its first loop. The boss track started once and continued across the arena change. Its context clock stayed at 133.462 seconds while paused and advanced on resume. Victory cleared the run. Retry started with three hearts, five lives and zero score and stones.
+- On the title menu a Chromium analyser measured a nonzero music signal, zero after mute, then nonzero after restoring the channel. Browser audio clocks can lag the wall timer under heavy headless load. Story cuts use active elapsed time independently and can reach the next scene before the end of an audio cue on a slow device.
+
+### Handoff to Phase 8
+
+Phase 7 meets the software playback and control-flow gate. The full release is pending final performance profiling, broad regression and playability review, device checks where available and the release checklist. The original kit remains unchanged. Nothing was deployed or published.

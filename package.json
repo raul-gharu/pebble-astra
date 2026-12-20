@@ -20,7 +20,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run validate:levels && npm run validate:art && npm run build",
     "lab": "vite --open /?lab",
     "build:lab": "vite build --mode lab --outDir lab-dist",
-    "audio:generate": "node scripts/boss-score.mjs",
+    "audio:generate": "node scripts/boss-score.mjs && node scripts/coast-score.mjs",
     "validate:art": "node scripts/validate-art.mjs"
   },
   "dependencies": {

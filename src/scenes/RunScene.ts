@@ -1,4 +1,4 @@
-import { score } from "../audio/score";
+import { score, gameSounds } from "../audio/score";
 import { Scene, Scenes } from "phaser";
 import { SCENE } from "../config/game";
 import { Controls } from "../input/controls";
@@ -13,6 +13,7 @@ export class RunScene extends Scene {
     super(SCENE.run);
   }
   create({ game }: { game: Run }) {
+    const canvas = this.game.canvas;
     const clock = new FixedClock();
     const view = createCoast(this, game, saves.settings);
     const ui = gameUI(
@@ -21,7 +22,9 @@ export class RunScene extends Scene {
       (next) => this.scene.restart({ game: next }),
       command,
     );
-    const controls = new Controls(ui.pad, command);
+    const controls = new Controls(ui.pad, command, saves.settings);
+    const sounds = gameSounds(game);
+    let shake = 0;
     controls.clear(); // Require a released gamepad confirm before the first jump.
     let prior = game.player.p,
       revision = -1;
@@ -30,7 +33,7 @@ export class RunScene extends Scene {
         saves.save(game);
         revision = game.revision;
       }
-      score.sync(game, saves.settings);
+      score.sync(game);
       ui.update();
     }
     function command(key: string) {
@@ -63,19 +66,40 @@ export class RunScene extends Scene {
       const before = game.player,
         status = game.status;
       prior = before.p;
-      game.step(controls.sample());
+      const hits = game.encounter?.hits ?? 0;
+      const a = controls.sample();
+      if (game.encounter?.locked && a.pressJump) game.encounter.advanceLine();
+      game.step(a);
+      if ((game.encounter?.hits ?? 0) > hits) shake = 10;
+      if (shake > 0) shake--;
+      sounds();
       view.step();
       if (before !== game.player) prior = game.player.p;
       if (status !== game.status) controls.clear();
     }
     function update(_time: number, ms: number) {
-      if (controls.pausePressed() && !document.hidden) command("KeyP");
+      if (
+        controls.pausePressed() &&
+        !document.hidden &&
+        !document.querySelector("[data-capture]")
+      )
+        command("KeyP");
       if (game.status !== "playing" && game.status !== "defeat")
         ui.padNavigation();
       const alpha =
         game.status === "playing" || game.status === "defeat"
           ? clock.advance(ms / 1000, step)
           : 1;
+      const moving =
+        shake &&
+        saves.settings.shake &&
+        !saves.settings.reduced &&
+        game.status === "playing";
+      const style = canvas.style;
+      if (moving)
+        style.transform =
+          "scale(1.012) translateX(" + (shake % 2 ? -0.31 : 0.31) + "%)";
+      else if (style.transform) style.transform = "";
       view.render(prior, alpha, ms);
       sync();
     }
@@ -85,6 +109,7 @@ export class RunScene extends Scene {
       this.events.off(Scenes.Events.UPDATE, update);
       listeners.abort();
       controls.destroy();
+      canvas.style.transform = "";
       score.reset();
       view.destroy();
       ui.destroy();

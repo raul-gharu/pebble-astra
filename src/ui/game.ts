@@ -48,6 +48,12 @@ export function gameUI(
     el.tabIndex = -1;
     pad.append(el);
   }
+  const stick = document.createElement("div");
+  stick.className = "stick";
+  stick.innerHTML = "<i></i>";
+  stick.setAttribute("aria-label", "Virtual joystick");
+  stick.role = "group";
+  pad.prepend(stick);
   const pause = button("", () => command("Escape"), "motion gamepause");
   pause.title = "Pause";
   pause.setAttribute("aria-label", "Pause");
@@ -195,7 +201,11 @@ export function gameUI(
             : p.swimming && x < 3100
               ? "Steer up or down to swim"
               : lane === 0 && hint
-                ? String(hint[2])
+                ? hint[0] === 130
+                  ? saves.settings.toggle
+                    ? "Tap Slide to tackle bots"
+                    : "Slide into bots to tackle them"
+                  : String(hint[2])
                 : "",
       );
     }

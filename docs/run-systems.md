@@ -1,4 +1,4 @@
-# Playing Frostfall Coast in Phase 5
+# Playing Frostfall Coast
 
 Pick **New Game** on the title screen. A second confirmation protects an unfinished run if one exists. **Continue** keeps its mode. Use **View coast** to visit the scenery without changing your run.
 
@@ -23,11 +23,21 @@ One stone is worth 100 points, regardless of colour. Defeating a bot earns 200. 
 
 Standard resets points, elapsed time, items, enemies, flags and the award counter when a life is spent. Earned lives stay in the life total. With no lives left, choose **Restart** for five new lives or **Title**. Easy restores the checkpoint's score, time, items and enemies with full hearts. It discards progress beyond that flag. Defeating Captain Blubber awards 1,000 points, shows the totals and offers **Retry** or **Title**.
 
+## Opening and controls
+
+The first opening is four scenes of 4.5 seconds each. The active run clock starts after the story. Pause or resume using Escape, P, Start or the story button. Finishing the opening stores the separate `pebble.intro.v1` flag. Later New Games show **Skip**. Returning to an unfinished run, retrying and restarting enter play directly. Losing storage access can make the first viewing repeat on a later visit.
+
+In **Settings → Controls**, choose **Keyboard** or **Gamepad**, select one of seven actions and press a new key or button. Assigning an occupied input swaps the two actions. Reset defaults restores the selected device. Escape cancels assignment. Arrows and Escape are always available in play. Menus retain Tab and Enter, or the D-pad, south to choose and east to go back. The left stick keeps a 22% deadzone. Disconnecting a controller pauses play. Release held controls before resuming.
+
+The default touch row provides four directions and separate Slide and Jump buttons. Use two directions together for diagonals. With **Touch · Joystick**, drag the round control to steer while using the action buttons with your other hand. Swap sides, choose 90%, 100% or 110% size and choose 55%, 70%, 85% or 100% opacity. High contrast keeps the buttons opaque. Portrait places them below the wide game view. Enable **Always show touch** to use these controls on a desktop.
+
+Slide is held by default. **Toggle slide** latches the input until another press or a control reset. Diving still needs a fresh press. **Boss shake** adds a small, brief jolt on successful hits. It defaults off and reduced motion disables it. A fullscreen option appears on browsers that expose the standard API.
+
 ## Saving and continuing
 
 Pause with Escape, P, Start or the pause control. **Save & quit** returns to the title after confirmation. Leaving the tab pauses the run and clears held controls. Resume must be explicit. **Restart attempt** asks before spending a life in Standard.
 
-The game keeps one unfinished run and separate preferences in the current browser profile and site origin. Keep the same browser, address and port. A different port or changing between localhost and 127.0.0.1 creates a different origin. Losing access to browser storage shows a warning. The current session can still play, but progress may disappear on reload. Clearing site data erases both the run and settings.
+The game keeps one unfinished run and separate preferences in the current browser profile and site origin. Keep the same browser, address and port. A different port or changing between localhost and 127.0.0.1 creates a different origin. Losing access to browser storage shows a warning. The current session can still play, but progress may disappear on reload. Clearing site data erases the run, settings and opening flag.
 
 Continue places Pebble at the last safe point reached, at rest. A jump, slide or long stretch between safe spots can put you some distance back. The last committed hearts, lives, points, stones, timer and defeated enemies follow you. Crossing an already active flag gives no refill. Winning the fight or reaching game over clears the run and keeps settings. There is no account, cloud sync, best-time history or leaderboard.
 
@@ -35,7 +45,7 @@ Continue places Pebble at the last safe point reached, at rest. A jump, slide or
 
 - `src/config/rules.ts` centralizes the mode values and scoring. `src/entities/bots.ts` derives patrol, warning, attack and recovery positions from each bot's origin, mode and active tick. Swept contact uses relative player and enemy movement. The current slide and dive thresholds are 110 horizontal pixels per second and 140 total pixels per second respectively.
 - `src/systems/run.ts` commits a playable reset before the 42-tick defeat banner. Easy copies the latest checkpoint. Standard starts fresh with the remaining life total. Movement uses the same physics in both modes.
-- `pebble.run.v1` stores a versioned run snapshot with the run ID, level, content version, mode, hearts, lives, earned lives, deaths, safe anchor, current progress and optional checkpoint progress. Progress includes active ticks, score, stones, awards and the taken, defeated and flag IDs. `pebble.settings.v1` keeps reduced motion, high contrast, detail level and the option to always show touch buttons, along with master, music and effects volume.
+- `pebble.run.v1` stores a versioned run snapshot with the run ID, level, content version, mode, hearts, lives, earned lives, deaths, safe anchor, current progress and optional checkpoint progress. Progress includes active ticks, score, stones, awards and the taken, defeated and flag IDs. `pebble.settings.v1` keeps reduced motion, high contrast, detail level and the option to always show touch buttons, along with volume, input mappings, slide preference, shake and touch layout.
 - Writes happen on entry, every 360 active ticks, at checkpoints, on damage, life changes, restart, pause, tab interruption, exit and completion. If a browser closes between writes, the last successful write wins. The game never serializes raw actor coordinates, contact frames or transient knockback.
 - `src/systems/progress.ts` checks types, finite bounded integers, known anchor and item IDs, duplicates, score and award arithmetic, life totals, flag order and checkpoint consistency. Invalid and incompatible saves are ignored. A changed map version will invalidate a saved run. No migration is offered yet. If a write fails, the game tries to remove stale run data and retains the new state in memory. A browser that refuses all access can prevent removal as well.
-- [Harbour saves](harbour.md) add phase, hit count and consumed pier hearts. Full control customization, story scenes, and remaining audio are scheduled for later phases.
+- [Harbour saves](harbour.md) add phase, hit count and consumed pier hearts.

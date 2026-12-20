@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="UTF-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Frostfall Coast · Original soundtrack</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #071a34;
+      color: #eefaff;
+      margin: 0;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    main {
+      width: min(880px, 92vw);
+      margin: clamp(16px, 5vh, 58px) auto;
+    }
+    header {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      aspect-ratio: 3.55;
+      border-radius: 18px;
+      background:
+        url(../public/assets/backgrounds/coast.png) center 60% / cover,
+        url(../public/assets/backgrounds/peaks.png) center 53% / cover,
+        url(../public/assets/backgrounds/sky.png) center 36% / cover;
+      image-rendering: pixelated;
+    }
+    header img {
+      width: 46%;
+      position: absolute;
+      top: 7%;
+      left: 6%;
+    }
+    header:after {
+      content: "";
+      background: url(../public/assets/characters/pebble.png) left top/800% 100%
+        no-repeat;
+      position: absolute;
+      right: 7%;
+      top: 5%;
+      height: 100%;
+      aspect-ratio: 174/156;
+    }
+    section {
+      background: #102e54;
+      padding: clamp(14px, 3vw, 28px);
+      border-radius: 18px;
+      margin: 16px 0;
+      border: 1px solid #224b77;
+    }
+    h1 {
+      font-size: clamp(24px, 4.7vw, 42px);
+      line-height: 1.06;
+      letter-spacing: -0.045em;
+      margin: 0.22em 0;
+    }
+    small {
+      color: #91eafe;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    p {
+      margin: 0.52em 0;
+      color: #bdd7f1;
+    }
+    audio {
+      display: block;
+      width: 100%;
+      margin-top: 14px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 0;
+      color: inherit;
+    }
+    button:focus-visible {
+      outline: 3px solid white;
+      outline-offset: 2px;
+    }
+    #loop {
+      float: right;
+      color: #b2dcff;
+      border: 1px solid #6696c5;
+      border-radius: 12px;
+      padding: 9px 13px;
+      background: #0b2243;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 44px;
+    }
+    #loop[aria-pressed="true"] {
+      color: #152849;
+      background: #ffd65a;
+      border-color: #ffd65a;
+    }
+    #songs {
+      display: grid;
+      gap: 6px;
+    }
+    #songs button {
+      display: grid;
+      align-items: center;
+      text-align: left;
+      grid-template-columns: 32px 1fr 20% 85px 50px;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #102b4b;
+    }
+    #songs button:hover {
+      background: #1c4367;
+    }
+    #songs button[aria-current="true"] {
+      background: #174570;
+      box-shadow: inset 4px 0 #ffcd4a;
+    }
+    #songs span,
+    #songs em {
+      font-size: 0.86em;
+      font-style: normal;
+      color: #b9d6ee;
+    }
+    #songs b {
+      font-size: 1.05em;
+    }
+    #songs i {
+      font-variant-numeric: tabular-nums;
+      font-style: normal;
+      text-align: right;
+    }
+    #songs button[aria-current="true"] b,
+    #songs button[aria-current="true"] span {
+      color: #ffdc68;
+    }
+    footer {
+      color: #9cb6d4;
+      font-size: 14px;
+      margin: 18px 6px;
+    }
+    @media (max-width: 640px) {
+      #songs button {
+        grid-template-columns: 24px 1fr 38px;
+        gap: 3px 9px;
+        padding: 10px 12px;
+      }
+      #songs em {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      #songs em + em {
+        display: none;
+      }
+      #songs i {
+        grid-row: 1/3;
+        grid-column: 3;
+      }
+      #songs b {
+        font-size: 1em;
+      }
+      #songs span {
+        grid-row: 1/3;
+      }
+      small {
+        font-size: 10px;
+      }
+      #loop {
+        font-size: 12px;
+        padding: 6px;
+      }
+      h1 {
+        max-width: 70%;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <img alt="Pebble the Penguin" src="../public/assets/ui/logo.png" />
+    </header>
+    <section>
+      <button id="loop" aria-pressed="false">Loop off</button>
+      <small>Original soundtrack</small>
+      <h1 aria-live="polite">Pebble’s Adventure</h1>
+      <p id="notes"></p>
+      <audio
+        controls
+        preload="metadata"
+        aria-label="Play the selected track"
+      ></audio>
+    </section>
+    <div id="songs" role="group" aria-label="Choose a song"></div>
+    <footer>
+      Select a song to play it. Turn on Loop to check the transition back to the
+      first bar. All six tracks play from the extracted project.
+    </footer>
+  </main>
+  <script>
+    const songs = [
+      [
+        "title",
+        "Pebble’s Adventure",
+        "Title",
+        "120",
+        "0:32",
+        "Warm electric piano answers the bass over a light backbeat.",
+      ],
+      [
+        "intro",
+        "The Missing Pebbles",
+        "Opening",
+        "106⅔",
+        "0:18",
+        "Each pair of bars follows one scene, from the lighthouse to Pebble’s dash.",
+      ],
+      [
+        "frostfall",
+        "Frostfall Funk",
+        "All routes",
+        "150",
+        "1:16.8",
+        "Muted guitar and syncopated bass carry the melody through the ice caverns.",
+      ],
+      [
+        "boss",
+        "Seal the Deal",
+        "Chase and boss",
+        "160",
+        "0:48",
+        "Bowed strings and low brass trade short phrases over a D minor groove.",
+      ],
+      [
+        "victory",
+        "Cool as Ice",
+        "Results",
+        "144",
+        "0:06.7",
+        "Four bars of bright brass bring the stones home.",
+      ],
+      [
+        "gameover",
+        "Slippery Situation",
+        "Game over",
+        "96",
+        "0:07.5",
+        "A descending reed line lands on a low piano note.",
+      ],
+    ];
+    const out = document.querySelector("audio"),
+      loop = document.getElementById("loop"),
+      list = document.getElementById("songs"),
+      notes = document.getElementById("notes");
+    loop.onclick = () => {
+      out.loop = !out.loop;
+      loop.setAttribute("aria-pressed", out.loop);
+      loop.textContent = out.loop ? "Loop on" : "Loop off";
+    };
+    function select(index, play) {
+      const [id, name, , , , desc] = songs[index];
+      document.querySelector("h1").textContent = name;
+      notes.textContent = desc;
+      [...list.children].forEach((button, i) =>
+        button.setAttribute("aria-current", i === index),
+      );
+      out.src = "../public/assets/music/" + id + ".wav";
+      if (play)
+        out.play().catch((e) => {
+          if (e.name !== "AbortError")
+            notes.textContent =
+              "Check the extracted music folder, then press Play.";
+        });
+    }
+    songs.forEach(([, name, use, bpm, dur], i) => {
+      const b = document.createElement("button");
+      b.innerHTML =
+        "<span>0" +
+        (i + 1) +
+        "</span><b>" +
+        name +
+        "</b><em>" +
+        use +
+        "</em><em>" +
+        bpm +
+        " BPM</em><i>" +
+        dur +
+        "</i>";
+      b.onclick = () => select(i, true);
+      list.append(b);
+    });
+    select(0, false);
+  </script>
+</html>

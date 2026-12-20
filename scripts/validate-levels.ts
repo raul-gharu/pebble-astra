@@ -227,8 +227,44 @@ for (const timing of [harbour.standard, harbour.easy]) {
   assert.ok(Object.values(timing).every((n) => Number.isInteger(n) && n > 20));
   assert.ok(timing.attack > timing.flight + 32);
 }
-const wav = readFileSync(new URL("../public/" + tracks.boss, import.meta.url));
-assert.equal(wav.toString("ascii", 8, 12), "WAVE");
-assert.equal(wav.readUInt32LE(40), wav.length - 44);
-assert.equal(wav.readUInt32LE(40) / wav.readUInt32LE(28), 48);
-console.log("Harbour and 48-second boss loop verified.");
+const lengths = {
+  title: 32,
+  intro: 18,
+  frostfall: 76.8,
+  boss: 48,
+  victory: 20 / 3,
+  gameover: 7.5,
+};
+for (const key of Object.keys(tracks) as (keyof typeof tracks)[]) {
+  const wav = readFileSync(
+    new URL("../public/" + tracks[key], import.meta.url),
+  );
+  assert.equal(wav.toString("ascii", 8, 12), "WAVE");
+  assert.equal(wav.readUInt32LE(40), wav.length - 44);
+  assert.equal(wav.readUInt16LE(20), 1);
+  assert.equal(wav.readUInt16LE(22), 1);
+  assert.equal(wav.readUInt32LE(24), 24000);
+  assert.equal(wav.readUInt16LE(34), 16);
+  assert.equal((wav.length - 44) / 48000, lengths[key]);
+  let peak = 0,
+    energy = 0;
+  for (let j = 44; j < wav.length; j += 2) {
+    const n = wav.readInt16LE(j);
+    peak = Math.max(peak, Math.abs(n));
+    energy += n * n;
+  }
+  assert.ok(
+    peak < 30000 && Math.sqrt(energy / ((wav.length - 44) / 2)) > 1100,
+    key + " level",
+  );
+  const seam = Math.abs(wav.readInt16LE(44) - wav.readInt16LE(wav.length - 2));
+  assert.ok(seam < 4096, key + " seam");
+  console.log(
+    key,
+    lengths[key].toFixed(2),
+    "seconds, peak",
+    peak,
+    "boundary delta",
+    seam,
+  );
+}

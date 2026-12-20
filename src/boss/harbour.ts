@@ -166,6 +166,10 @@ export class Harbour {
         ? [340, 142, 269]
         : [88, 213, 336];
   }
+  advanceLine() {
+    if (this.phase === "arena" && this.state === "entrance")
+      this.age = this.age < 150 ? 149 : this.duration - 1;
+  }
   get title() {
     if (this.phase === "chase") return "Follow the drill ship";
     switch (this.state) {

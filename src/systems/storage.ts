@@ -1,12 +1,28 @@
+import {
+  keyboard,
+  gamepad,
+  mapping,
+  validKey,
+  validButton,
+} from "../input/bindings.ts";
 import { modes, type Quality } from "../render/quality.ts";
 import type { Section } from "../levels/frostfall-coast/section.ts";
 import { validSnapshot, type Snapshot } from "./progress.ts";
 import type { Run } from "./run.ts";
 
 export const runKey = "pebble.run.v1";
+const introKey = "pebble.intro.v1";
 const settingsKey = "pebble.settings.v1";
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 export interface Preferences {
+  keyboard: typeof keyboard;
+  gamepad: typeof gamepad;
+  stick: boolean;
+  swap: boolean;
+  toggle: boolean;
+  size: number;
+  opacity: number;
+  shake: boolean;
   reduced: boolean;
   touch: boolean;
   contrast: boolean;
@@ -19,9 +35,23 @@ export class Saves {
   private store: Store | null;
   private data: Snapshot | null = null;
   settings: Preferences;
+  introSeen = false;
+  finishIntro() {
+    this.introSeen = true;
+    this.write(introKey, { schema: 1, introSeen: true });
+  }
+
   warning = "";
   constructor(access: () => Store, map: Section, reduced = false) {
     this.settings = {
+      keyboard: { ...keyboard },
+      gamepad: { ...gamepad },
+      stick: false,
+      swap: false,
+      toggle: false,
+      size: 100,
+      opacity: 85,
+      shake: false,
       reduced,
       touch: false,
       contrast: false,
@@ -36,6 +66,14 @@ export class Saves {
       this.store = null;
       this.unavailable();
     }
+    const intro = this.read(introKey);
+    this.introSeen =
+      !!intro &&
+      typeof intro === "object" &&
+      "schema" in intro &&
+      intro.schema === 1 &&
+      "introSeen" in intro &&
+      intro.introSeen === true;
     const settings = this.read(settingsKey);
     if (
       settings &&
@@ -61,6 +99,20 @@ export class Saves {
       "schema" in settings &&
       settings.schema === 1
     ) {
+      const raw = settings as Record<string, unknown>;
+      this.settings.keyboard = mapping(raw.keyboard, keyboard, validKey);
+      this.settings.gamepad = mapping(raw.gamepad, gamepad, validButton);
+      for (const key of ["stick", "toggle", "swap", "shake"] as const) {
+        if (typeof raw[key] === "boolean") this.settings[key] = raw[key];
+      }
+      for (const key of ["opacity", "size"] as const) {
+        const value = raw[key];
+        if (
+          typeof value === "number" &&
+          (key === "size" ? [90, 100, 110] : [55, 70, 85, 100]).includes(value)
+        )
+          this.settings[key] = value;
+      }
       if ("quality" in settings)
         this.settings.quality =
           modes.find((q) => q === settings.quality) ?? "auto";

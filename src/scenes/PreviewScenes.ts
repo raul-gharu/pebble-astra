@@ -1,3 +1,4 @@
+import { score } from "../audio/score";
 import { saves } from "../ui/panels";
 import { Scene, Scenes } from "phaser";
 import { SCENE } from "../config/game";
@@ -5,6 +6,7 @@ import { firstLevel } from "../levels/registry";
 import { mountMenu } from "../ui/menu";
 
 function showCoast(scene: Scene, title: boolean) {
+  score.select("title");
   const layers = firstLevel.previewLayers.map((id) =>
     scene.add.image(0, 0, id).setOrigin(0),
   );
@@ -32,7 +34,8 @@ function showCoast(scene: Scene, title: boolean) {
   const menu = mountMenu(
     title,
     () => scene.scene.start(title ? SCENE.coast : SCENE.title),
-    (game) => scene.scene.start(SCENE.run, { game }),
+    (game, intro) =>
+      scene.scene.start(intro ? SCENE.intro : SCENE.run, { game }),
   );
   let elapsed = 0;
   function animate(_time: number, delta: number) {

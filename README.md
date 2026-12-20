@@ -1,8 +1,16 @@
 # Pebble the Penguin
 
-**Phase 6 of 8 · Frostfall Coast in motion**
+**Phase 7 of 8 · The Missing Pebbles**
 
-Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The story intro, remaining audio, control customization and release checks are still ahead.
+Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly. The final performance and release checks remain in Phase 8.
+
+![Captain Blubber collects the stones](docs/evidence/phase7/theft.png)
+
+## Listen and customize
+
+Open [the soundtrack player](docs/soundtrack.html) directly from the extracted folder to hear all six tracks. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. Select repeatedly to reach mute.
+
+**Settings → Controls** lets you reassign keys or controller buttons, switch to a joystick, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
 
 ![Pebble running through a loop](docs/evidence/phase6/loop.png)
 
@@ -72,7 +80,7 @@ npx playwright install chromium firefox webkit
 npm run test:e2e
 ```
 
-The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the artwork and viewer with `npm run assets:generate` and the boss track with `npm run audio:generate`. To format code and guides run `npm run format`.
+The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the artwork and viewer with `npm run assets:generate` and the six music cues with `npm run audio:generate`. To format code and guides run `npm run format`.
 
 ## Project guide
 
@@ -80,4 +88,5 @@ The browser suite needs Playwright's host libraries. See [Testing](docs/testing.
 - [Architecture](docs/architecture.md) covers scene lifetimes, data and simulation.
 - [Level data](docs/level-authoring.md) describes the map, branches, hazards and save anchors.
 - [Artwork and sound](docs/asset-pipeline.md) covers local files, replacement and the music registry. See [credits](ASSET_LICENSES.md).
+- [Music and effects](docs/audio.md) explains the arrangements, audio options and editable sources.
 - [Private hosting](docs/deployment.md) explains static output and access control.

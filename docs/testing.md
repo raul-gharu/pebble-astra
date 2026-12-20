@@ -68,3 +68,12 @@ Run `npm test -- tests/unit/harbour.test.ts` or the complete unit suite. The inp
 4. Watch the [chase](evidence/phase6/chase.png), [core](evidence/phase6/core.png) and [victory](evidence/phase6/victory.png). Check HUD and controls in [portrait](evidence/phase6/arena-portrait.png) and [landscape](evidence/phase6/arena-landscape.png). Cycle Detail, reload and verify the selected mode. Browser tests exercise the controls and accessible health label. Visual comparisons are manual.
 
 `tests/unit/art.test.ts` checks pose transitions, matching run state with reduced motion on and off over 2,100 steps, and automatic and manual detail changes. Performance profiling and physical input checks are separate release tasks.
+
+## Phase 7 · Opening, input and music
+
+Run `npm run check` and `npm run test:e2e` as above. To focus on presentation use `npm run test:e2e -- tests/e2e/presentation.spec.ts --workers=1`. A real or virtual audio output is needed for progression of the Web Audio clock. On headless Linux with no sound card, provide a PulseAudio null sink to Firefox. The test still checks real decoding, source starts, playback time and pause behavior. Listening quality and physical speaker output require a separate check.
+
+- The unit suite checks storage fallback, binding swaps, deadzone, digital opposition, slide toggle edges, effect buffers, cooldowns, the eight-source limit and boss dialogue advance.
+- Browser cases run the opening at ordinary speed. They verify the first Skip button is absent, blur freezes both the displayed timeline and audio clock, Resume continues the same song, the flag survives reload and a later New Game offers Skip. Continue is tested separately with an unfinished run.
+- A browser test uses a synthetic standard gamepad and pointer events to verify reassigning controls, reset, joystick movement, release, disconnect and pause. Existing touch scenarios exercise the button layout and rotation. Check each mode with physical controllers and phones before release.
+- Open [the player](soundtrack.html), try each row, then listen across all three loop boundaries. In the game, follow a submerged route, move onto the pier, pause during the arena, resume and finish. Verify there is no new music source at the transition from chase to arena. Check the boss impact, breakdown and ending separately from the results cue.

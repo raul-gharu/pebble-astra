@@ -16,14 +16,14 @@ import {
 export function mountMenu(
   title: boolean,
   next: () => void,
-  start: (game: Run) => void,
+  start: (game: Run, intro?: boolean) => void,
 ) {
   const root = document.querySelector<HTMLElement>("#interface")!;
   let page: "main" | "mode" | "confirm" | "settings" = "main";
   function choose() {
     page = "mode";
     const begin = (mode: Mode) => {
-      if (!saves.saved) return start(newRun(mode));
+      if (!saves.saved) return start(newRun(mode), true);
       page = "confirm";
       panel(
         root,
@@ -31,7 +31,7 @@ export function mountMenu(
         "Starting again erases your unfinished run on this device.",
         [
           ["Keep saved run", show],
-          ["Replace run", () => start(newRun(mode))],
+          ["Replace run", () => start(newRun(mode), true)],
         ],
       );
     };

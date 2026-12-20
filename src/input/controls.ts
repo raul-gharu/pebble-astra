@@ -1,46 +1,45 @@
 import { actions, idle, type Actions } from "./actions";
-type Button = "left" | "right" | "up" | "down" | "jump" | "slide";
-const keys: Record<string, Button> = {
-  KeyA: "left",
-  ArrowLeft: "left",
-  KeyD: "right",
-  ArrowRight: "right",
-  KeyW: "up",
-  ArrowUp: "up",
-  KeyS: "down",
-  ArrowDown: "down",
-  Space: "jump",
-  ShiftLeft: "slide",
-  ShiftRight: "slide",
-};
+import {
+  fixed,
+  keyboard,
+  gamepad,
+  names,
+  readPad,
+  type Binding,
+} from "./bindings";
+import type { Preferences } from "../systems/storage";
 export class Controls {
-  private held = new Map<string, Button>();
+  private held = new Map<string, Binding>();
   private previous: Actions = idle;
   private jumpEdge = false;
   private slideEdge = false;
+  private latched = false;
+  private slideDown = false;
   private controller = new AbortController();
-  private connected = false;
-  private startHeld = false;
+  private startHeld = true;
   private neutralRequired = false;
-  private readPad() {
-    try {
-      return navigator.getGamepads?.().find((p) => p?.connected) ?? null;
-    } catch {
-      return null;
-    }
-  }
+  private prefs: Pick<Preferences, "keyboard" | "gamepad" | "toggle">;
+  private stick: { id: number; x: number; y: number } | undefined;
+  private knob: HTMLElement | null;
   pausePressed() {
-    const pressed = !!(this.connected && this.readPad()?.buttons[9]?.pressed);
+    const pressed = !!readPad()?.buttons[this.prefs.gamepad.pause]?.pressed;
     const edge = pressed && !this.startHeld;
     this.startHeld = pressed;
     return edge;
   }
-  constructor(pad: HTMLElement, command: (key: string) => void) {
+  constructor(
+    pad: HTMLElement,
+    command: (key: string) => void,
+    prefs?: Preferences,
+  ) {
+    this.prefs = prefs ?? { keyboard, gamepad, toggle: false };
     const opts = { signal: this.controller.signal };
+    this.knob = pad.querySelector(".stick i");
     window.addEventListener(
       "keydown",
       (e) => {
         if (
+          e.defaultPrevented ||
           e.metaKey ||
           e.ctrlKey ||
           e.altKey ||
@@ -48,12 +47,25 @@ export class Controls {
         )
           return;
         if (e.code === "Space" && e.target instanceof HTMLButtonElement) return;
-        if (keys[e.code]) {
+        const key =
+          fixed[e.code] ??
+          names.find((k) => this.prefs.keyboard[k] === e.code) ??
+          (e.code === "ShiftRight" &&
+          this.prefs.keyboard.slide === "ShiftLeft" &&
+          !Object.values(this.prefs.keyboard).includes("ShiftRight")
+            ? "slide"
+            : undefined);
+        if (key) {
           e.preventDefault();
-          if (!e.repeat) this.press(e.code, keys[e.code]!);
+          if (!e.repeat) {
+            if (key === "pause")
+              command(e.code === "Escape" ? "Escape" : "KeyP");
+            else this.press(e.code, key);
+          }
         } else if (
+          !prefs &&
           !e.repeat &&
-          ["KeyR", "KeyP", "KeyH", "Period", "Escape"].includes(e.code)
+          ["KeyR", "KeyH", "Period"].includes(e.code)
         ) {
           e.preventDefault();
           command(e.code);
@@ -62,13 +74,17 @@ export class Controls {
       opts,
     );
     window.addEventListener("keyup", (e) => this.held.delete(e.code), opts);
-    for (const b of pad.querySelectorAll("button")) {
+    for (const b of pad.querySelectorAll("button[data-action]")) {
       b.addEventListener(
         "pointerdown",
-        (e) => {
+        (ev) => {
+          const e = ev as PointerEvent;
           e.preventDefault();
           b.setPointerCapture(e.pointerId);
-          this.press("tap" + e.pointerId, b.dataset.action as Button);
+          this.press(
+            "tap" + e.pointerId,
+            (b as HTMLElement).dataset.action as Binding,
+          );
         },
         opts,
       );
@@ -79,7 +95,55 @@ export class Controls {
       ] as const)
         b.addEventListener(
           type,
-          (e) => this.held.delete("tap" + e.pointerId),
+          (ev) => {
+            const id = "tap" + (ev as PointerEvent).pointerId;
+            if (type !== "pointerup" && this.held.has(id)) {
+              const action = this.held.get(id);
+              if (action === "slide") this.latched = this.slideEdge = false;
+              if (action === "jump") this.jumpEdge = false;
+            }
+            this.held.delete(id);
+          },
+          opts,
+        );
+    }
+    const stick = pad.querySelector<HTMLElement>(".stick");
+    if (stick) {
+      const move = (e: PointerEvent) => {
+        if (e.pointerId !== this.stick?.id) return;
+        const r = stick.getBoundingClientRect(),
+          dx = (e.clientX - r.left - r.width / 2) / (r.width * 0.35),
+          dy = (e.clientY - r.top - r.height / 2) / (r.height * 0.35);
+        const m = Math.max(1, Math.hypot(dx, dy)),
+          x = dx / m,
+          y = dy / m;
+        this.stick.x = Math.abs(x) > 0.2 ? x : 0;
+        this.stick.y = Math.abs(y) > 0.2 ? y : 0;
+        this.knob!.style.transform =
+          "translate(" + x * 78 + "%," + y * 78 + "%)";
+      };
+      stick.addEventListener(
+        "pointerdown",
+        (e) => {
+          e.preventDefault();
+          if (this.stick) return;
+          stick.setPointerCapture(e.pointerId);
+          this.stick = { id: e.pointerId, x: 0, y: 0 };
+          move(e);
+        },
+        opts,
+      );
+      stick.addEventListener("pointermove", move, opts);
+      for (const name of [
+        "pointerup",
+        "pointercancel",
+        "lostpointercapture",
+      ] as const)
+        stick.addEventListener(
+          name,
+          (e) => {
+            if (this.stick?.id === e.pointerId) this.centre();
+          },
           opts,
         );
     }
@@ -91,20 +155,17 @@ export class Controls {
       },
       opts,
     );
-    window.addEventListener(
-      "gamepadconnected",
-      () => {
-        this.connected = true;
-      },
-      opts,
-    );
-    this.connected = !!this.readPad();
+    window.addEventListener("orientationchange", () => this.clear(), opts);
   }
-  private down(key: Button) {
-    for (const value of this.held.values()) if (value === key) return true;
+  private centre() {
+    this.stick = undefined;
+    if (this.knob) this.knob.style.transform = "";
+  }
+  private down(key: Binding) {
+    for (const v of this.held.values()) if (v === key) return true;
     return false;
   }
-  private press(id: string, b: Button) {
+  private press(id: string, b: Binding) {
     if (!this.down(b)) {
       if (b === "jump") this.jumpEdge = true;
       if (b === "slide") this.slideEdge = true;
@@ -112,43 +173,45 @@ export class Controls {
     this.held.set(id, b);
   }
   sample() {
-    let pad = this.connected ? this.readPad() : null;
-    if (pad && this.neutralRequired) {
+    let pad = readPad();
+    if (this.neutralRequired) {
       if (
-        pad.buttons.some((b) => b.pressed) ||
-        pad.axes.some((v) => Math.abs(v) > 0.22)
+        pad &&
+        (pad.buttons.some((b) => b.pressed) ||
+          pad.axes.slice(0, 2).some((v) => Math.abs(v) > 0.22))
       )
         pad = null;
       else this.neutralRequired = false;
     }
-    const button = (n: number) => !!pad?.buttons[n]?.pressed;
-    const axis = (i: number) => {
-      const v = pad?.axes[i] ?? 0;
+    const down = (k: Binding) =>
+      this.down(k) || !!pad?.buttons[this.prefs.gamepad[k]]?.pressed;
+    const axis = (neg: Binding, pos: Binding, i: number, s = 0) => {
+      if (down(pos) || down(neg)) return Number(down(pos)) - Number(down(neg));
+      const v = s || pad?.axes[i] || 0;
       return Math.abs(v) > 0.22 ? v : 0;
     };
-    const x =
-      Number(this.down("right") || button(15)) -
-      Number(this.down("left") || button(14));
-    const y =
-      Number(this.down("down") || button(13)) -
-      Number(this.down("up") || button(12));
+    const raw = down("slide"),
+      edge = this.slideEdge || (raw && !this.slideDown);
+    if (this.prefs.toggle && edge) this.latched = !this.latched;
+    this.slideDown = raw;
     const next = actions(
-      x || axis(0),
-      y || axis(1),
-      this.down("jump") || button(0),
-      this.down("slide") || button(2),
+      axis("left", "right", 0, this.stick?.x),
+      axis("up", "down", 1, this.stick?.y),
+      down("jump"),
+      this.prefs.toggle ? this.latched : raw,
       this.previous,
     );
     next.pressJump ||= this.jumpEdge;
-    next.pressSlide ||= this.slideEdge;
+    next.pressSlide ||= edge;
     this.jumpEdge = this.slideEdge = false;
     this.previous = next;
     return next;
   }
   clear() {
     this.held.clear();
+    this.centre();
     this.neutralRequired = true;
-    this.jumpEdge = this.slideEdge = false;
+    this.jumpEdge = this.slideEdge = this.slideDown = this.latched = false;
     this.previous = idle;
   }
   destroy() {

@@ -10,13 +10,13 @@ const saved = (page: Page): Promise<Snapshot | null> =>
 test("Standard pause, save, reload, cancel replacement and Continue", async ({
   page,
 }, info) => {
-  test.setTimeout(60000);
+  test.setTimeout(100000);
   const faults: string[] = [];
   page.on("pageerror", (err) => faults.push(err.message));
   await page.goto("/");
   await button(page, "New Game").click();
   await page.getByRole("button", { name: /^Standard/ }).click();
-  await expect(page.locator(".lives")).toHaveText("×5");
+  await expect(page.locator(".lives")).toHaveText("×5", { timeout: 30000 });
   await page.keyboard.down("ArrowRight");
   await page.waitForFunction(
     () => Number(document.querySelector(".count")?.textContent) > 7,
@@ -59,10 +59,11 @@ test("Standard pause, save, reload, cancel replacement and Continue", async ({
 test("game over clears Continue and offers a fresh attempt", async ({
   page,
 }) => {
-  test.setTimeout(60000);
+  test.setTimeout(100000);
   await page.goto("/");
   await button(page, "New Game").click();
   await page.getByRole("button", { name: /^Standard/ }).click();
+  await expect(button(page, "Pause")).toBeVisible({ timeout: 30000 });
   for (let n = 0; n < 5; n++) {
     await button(page, "Pause").click();
     await button(page, "Restart attempt").click();
@@ -71,13 +72,14 @@ test("game over clears Continue and offers a fresh attempt", async ({
   await expect(page.getByRole("heading", { name: "Game over" })).toBeVisible();
   expect(await saved(page)).toBeNull();
   await button(page, "Restart").click();
-  await expect(page.locator(".lives")).toHaveText("×5");
+  await expect(page.locator(".lives")).toHaveText("×5", { timeout: 30000 });
   await button(page, "Pause").click();
   await button(page, "Save & quit").click();
   await button(page, "Save & quit").click();
   await button(page, "New Game").click();
   await page.getByRole("button", { name: /^Easy/ }).click();
   await button(page, "Replace run").click();
+  await button(page, "Skip").click();
   await expect(page.locator(".lives")).toHaveText("∞");
   expect((await saved(page))?.mode).toBe("easy");
 });
@@ -87,11 +89,13 @@ test.describe("touch gameplay", () => {
   test("Easy survives rotation with working pause and controls", async ({
     page,
   }, info) => {
-    test.setTimeout(60000);
+    test.setTimeout(100000);
     await page.goto("/");
     await button(page, "New Game").tap();
     await page.getByRole("button", { name: /^Easy/ }).tap();
-    await expect(page.locator(".hearts")).toHaveText("♥♥♥♥♥");
+    await expect(page.locator(".hearts")).toHaveText("♥♥♥♥♥", {
+      timeout: 30000,
+    });
     for (const [width, height] of [
       [390, 844],
       [844, 390],
@@ -114,6 +118,7 @@ for (const blocked of [false, true])
       ? "blocked storage keeps play available"
       : "damaged save hides Continue",
     async ({ page }) => {
+      test.setTimeout(55000);
       await page.addInitScript((deny) => {
         if (deny)
           Object.defineProperty(window, "localStorage", {
@@ -130,6 +135,6 @@ for (const blocked of [false, true])
       await expect(button(page, "Continue")).toHaveCount(0);
       await button(page, "New Game").click();
       await page.getByRole("button", { name: /^Easy/ }).click();
-      await expect(page.locator(".lives")).toHaveText("∞");
+      await expect(page.locator(".lives")).toHaveText("∞", { timeout: 30000 });
     },
   );
