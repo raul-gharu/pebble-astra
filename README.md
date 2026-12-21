@@ -95,7 +95,7 @@ npm run test:e2e
 npm run test:portable
 ```
 
-The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerate the artwork and viewer with `npm run assets:generate` and the six music cues with `npm run audio:generate`. To format code and guides run `npm run format`.
+The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerating artwork also needs Python 3 and Pillow 13.0.0. See the [asset guide](docs/asset-pipeline.md). Rebuild the artwork and viewer with `npm run assets:generate` and the six music cues with `npm run audio:generate`. To format code and guides run `npm run format`.
 
 ## Project guide
 

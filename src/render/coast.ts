@@ -154,7 +154,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       cy,
       anim,
       prefs.reduced,
-      271 + sky.x,
+      101 + sky.x,
       detail,
       opacity,
     );
@@ -239,7 +239,7 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
         );
     }
     ice(c, cx, cy);
-    obstacles(c, game, cx, cy, draw);
+    obstacles(c, game, cx, cy, image, draw);
     for (const b of game.map.world.hazards)
       draw(11, b.x + 18 - cx, b.y + 7 - cy);
     for (const flag of game.map.checks)

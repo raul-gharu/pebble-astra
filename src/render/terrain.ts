@@ -153,6 +153,7 @@ export function obstacles(
   game: Run,
   cx: number,
   cy: number,
+  objects: HTMLImageElement,
   draw: (id: number, x: number, y: number) => void,
 ) {
   c.save();
@@ -169,42 +170,23 @@ export function obstacles(
       c.fillRect(t.x - 16, y - 155, 32, 6);
       c.fillStyle = "#86edff";
       c.fillRect(t.x - 12, y - 155, 24, 3);
-      if (h.visible) {
-        for (let k = 0; k < 25; k++) {
-          const w = Math.ceil((25 - k) / 3);
-          c.fillStyle = "#481e50";
-          c.fillRect(t.x - w, Math.round(h.y) + k, 2 * w, 1);
-          c.fillStyle = k < 18 ? "#ff4571" : "#ffda76";
-          c.fillRect(
-            t.x - w + 2,
-            Math.round(h.y) + k,
-            Math.max(0, w * 2 - 4),
-            1,
-          );
-        }
-      }
+      if (h.visible)
+        c.drawImage(
+          objects,
+          17 * 48,
+          0,
+          48,
+          48,
+          t.x - 24,
+          Math.round(h.y) - 12,
+          48,
+          48,
+        );
     } else {
       c.save();
       c.translate(t.x, Math.round(h.y) + 17);
       c.rotate(game.progress.ticks / 15);
-      for (let k = 0; k < 10; k++) {
-        c.rotate(Math.PI / 5);
-        c.fillStyle = "#192947";
-        c.fillRect(-4, -18, 8, 8);
-        c.fillStyle = "#ff7d45";
-        c.fillRect(-3, -16, 6, 6);
-      }
-      for (const [r, col] of [
-        [13, "#1b2a4c"],
-        [10, "#f3963c"],
-        [6, "#742f4a"],
-        [3, "#fff47b"],
-      ] as const) {
-        c.fillStyle = col;
-        c.beginPath();
-        c.arc(0, 0, r, 0, 7);
-        c.fill();
-      }
+      c.drawImage(objects, 16 * 48, 0, 48, 48, -24, -24, 48, 48);
       c.restore();
     }
     c.fillStyle = h.warning || h.live ? "#ffbe40" : "#405072";

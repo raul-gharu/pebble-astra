@@ -29,7 +29,7 @@ export function scenery(
       c.fillStyle = i % 2 ? "#fffad399" : "#c6ffff70";
       c.fillRect(
         (i * 79 + Math.floor(tick / 5)) % 430,
-        155 + ((i * 13) % 76),
+        185 + ((i * 13) % 51),
         3 + (i % 9),
         1,
       );
@@ -52,10 +52,10 @@ export function scenery(
     c.globalAlpha = glow;
     c.fillStyle = "#fff3ad";
     c.beginPath();
-    c.arc(sunX, 61, 21, 0, 7);
+    c.arc(sunX, 60, 12, 0, 7);
     c.fill();
     for (let n = 0; n < 9; n++)
-      c.fillRect(sunX - 24 + (n % 3) * 5, 125 + n * 5, 42 - (n % 4) * 6, 2);
+      c.fillRect(sunX - 24 + (n % 3) * 5, 190 + n * 5, 42 - (n % 4) * 6, 2);
   }
   if (dark) {
     c.globalAlpha = Math.max(dark, cave * 0.97);
@@ -103,17 +103,6 @@ export function scenery(
       (slot === 5 ? 1 : 1 - panorama) *
       (slot === 4 ? 0.84 : slot === 0 ? 0.68 : 0.64);
     c.drawImage(image, 192 * slot, 0, 192, 160, u, v, 192, 160);
-    if (slot === 4) {
-      const shift = Math.round(Math.sin(tick / 81) * 9);
-      c.fillStyle = "#243e6b";
-      c.fillRect(u + 104, v + 40, 1, 54 + shift);
-      c.fillStyle = "#294677";
-      c.fillRect(u + 101, v + 93 + shift, 7, 6);
-      c.fillStyle = "#ffcc57";
-      c.fillRect(u + 102, v + 93 + shift, 5, 3);
-      c.fillStyle = "#fff9a3";
-      c.fillRect(u + 52, v + 59, 8, 2);
-    }
     if (slot === 2 && quality > 0) {
       const l = c.createRadialGradient(u + 90, v + 94, 1, u + 90, v + 94, 91);
       l.addColorStop(0, "#73ffeb69");

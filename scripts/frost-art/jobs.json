@@ -1,0 +1,56 @@
+[
+  {
+    "index": 0,
+    "job_id": "b186b016-74b2-436a-8ab1-66b0b9de64d6",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Sprite atlas. Entire background absolutely flat solid neon green #00ff00 for keying, no green within sprites. Zero ground or shadows. Each sprite centered in its own equal cell with wide blank padding all sides, detached and completely visible. Dark navy contours. Pure side elevation, extremely concise bold simple shapes, legible at tiny size. Strict 3 columns x 3 rows of 9 cute menacing small villain robots, no humans. Every row shows the SAME robot facing LEFT in three states from left to right: active patrol with glowing yellow angry slit eyes, attack with glowing red eyes and open jagged mouth, stunned with closed eyes. Row one orange round mini snowplow tank with black visor, steel shovel blade on left, caterpillar tracks and exhaust pipe. Row two violet rabbit-like spring robot with stubby ears, black visor, steel coil and single broad foot. Row three teal torpedo robot piranha facing left with sharp white teeth, orange eye and big tail fin on right. Consistent shape and scale within each row."
+  },
+  {
+    "index": 1,
+    "job_id": "7210a379-f430-44ec-b498-a6a2221c2e1a",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Sprite atlas. Entire background absolutely flat solid neon green #00ff00 for keying, no green within sprites. Zero ground or shadows. Each sprite centered in its own equal cell with wide blank padding all sides, detached and completely visible. Dark navy contours. Pure side elevation, extremely concise bold simple shapes, legible at tiny size. Exactly 4 columns by 4 rows. 16 arcade pickup icons. Row 1 four identical chunky faceted octagonal jewels colored respectively ruby pink, golden amber, turquoise, violet. Row 2 red heart, red pennant flying right on silver pole, cyan pennant on pole, black white checkered finish flag on pole. Row 3 bed of three triangular red ice spikes, yellow right arrow on wooden post, orange warning exclamation badge, orange circular saw blade with large serrated teeth. Row 4 sparkling white starburst, orange mechanical explosion, purple mechanical explosion, turquoise mechanical explosion."
+  },
+  {
+    "index": 2,
+    "job_id": "ef44f6f1-3c5c-4744-843d-a88486e9252b",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "1:1",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Sprite atlas. Entire background absolutely flat solid neon green #00ff00 for keying, no green within sprites. Zero ground or shadows. Each sprite centered in its own equal cell with wide blank padding all sides, detached and completely visible. Dark navy contours. Pure side elevation, extremely concise bold simple shapes, legible at tiny size. Exactly 3 columns by 3 rows of nine individual snowy environment props. Row 1 frosted blue grass tuft, lavender arctic flowers, three tall cyan crystals on a snowy rock. Row 2 violet crystal cluster, tall frosted spruce fir, smaller bent snowy pine. Row 3 spiky violet blue ice plant, small pile of snowcapped blue rocks, two tall blue quartz crystals."
+  },
+  {
+    "index": 3,
+    "job_id": "ed522dbe-2491-43ea-a8d6-59a5b40710c9",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "3:2",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Sprite atlas. Entire background absolutely flat solid neon green #00ff00 for keying, no green within sprites. Zero ground or shadows. Each sprite centered in its own equal cell with wide blank padding all sides, detached and completely visible. Dark navy contours. Pure side elevation, extremely concise bold simple shapes, legible at tiny size. Strict 3 columns by 2 rows. Six separate medium-size background landmarks, snowy scenery vignettes, atmospheric blue outlines. Top left glacial turquoise waterfall cascading over a frosted cliff, top middle giant fan of luminous violet and sapphire crystals, top right towering glacier needles with sea spray. Bottom left orange harbour crane suspending a red cargo container on cable, bottom middle arch of ruined ancient slate stone pillars, bottom right tall elegant arch of glacial ice with wide empty green opening. No floating platforms."
+  },
+  {
+    "index": 4,
+    "job_id": "a1a15d04-96ad-494a-8291-cbe6bd7b277b",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "16:9",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Full bleed continuous panoramic distant background. Top 50 percent blue sky from cobalt to bright pale cyan, streaky sunlit cream clouds and pale glowing sun. Middle distant snowy soaring alpine mountain range with glacier valleys. Bottom third sparkling sapphire and turquoise arctic sea, horizontal light ripples and ice floes. At far left and right on horizon small coastal glacial cliffs, clear open water in center. Pure landscape, no foreground, no people, buildings, animals or ships."
+  },
+  {
+    "index": 5,
+    "job_id": "ae8bb1a2-317b-4417-b2cd-3d07aadec859",
+    "model": "nano_banana_3",
+    "use_case": "illustration",
+    "aspect_ratio": "16:9",
+    "resolution": "1k",
+    "prompt": "Original Frostfall Coast game assets. Professional hand-pixelled 16-bit side-scrolling platform adventure, gorgeous crisp chunky pixel clusters, bright arctic cyan and periwinkle, deep indigo shadows, warm vanilla glints from upper left, stepped highlights, dramatic readable iconic silhouettes. No text, letters, captions, borders, grid lines, logos or interface. Full bleed seamless repeating horizontal terrain texture. Straight side view continuous cutaway vertical glacier cliff wall stretches edge to edge, NO sky. Flat bright thin continuous cap of sparkling snow right along the very top edge. Below beautiful layered sharp angular vertical ice crystals and long icicles embedded in the wall in clustered irregular shapes, bright turquoise and azure near surface fading deeper to entirely dark solid navy at bottom third. No objects, landscape, characters, ground, grass or water."
+  }
+]

@@ -90,6 +90,8 @@ for (const [path, w, h, x, y] of [
   ["characters/blubber", 128, 96, 16, 1],
   ["backgrounds/shore", 64, 64, 8, 4],
   ["backgrounds/cliffs", 256, 160, 1, 3],
+  ["ui/coast", 48, 48, 18, 1],
+  ["backgrounds/vistas", 192, 160, 7, 1],
   ["ui/vitals", 16, 16, 3, 1],
 ]) {
   atlas("public/assets/" + path + ".png", w, h, x, y);

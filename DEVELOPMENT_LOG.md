@@ -224,3 +224,9 @@ Reduced the joystick diameter by 25% with an 84 px minimum where space allows. T
 Reproduced a stuck rightward input in Chromium by suppressing pointerup and lostpointercapture. The previously failing browser test now passes. Release events are handled across the window. Touch end and cancellation independently verify whether a steering contact remains, and a fresh primary press can replace a stale pointer. This preserves long uninterrupted holds without timers.
 
 Chromium emulation covered release outside the joystick, steering while Jump is released, release with Jump still held, cancellation, swapping sides, rotation and D-pad switching. The exact interruption on the reported device is unknown. Check multi-touch on physical phones next.
+
+## Frostfall artwork pass
+
+Six Higgsfield generations supplied the artwork for eleven runtime PNGs. The three ordinary enemies now read as a tracked snowplow, a spring rabbit and a piranha. Their original state clocks and collision boxes remain. New item and terrain sheets cover checkpoint flags, stones, warning cues, spike beds, falling ice, grinders, plants, landmarks, the later coastline, title scenery and HUD symbols. The previous panoramas, penguin sprites, captain and craft sheet, logo and music are unchanged.
+
+The packer and indexed inputs are in `scripts/frost-art`. Rebuilding twice produced identical PNGs. The production check passed with 120 unit tests. Five Chromium checks covered the mobile layouts, arena rotation, both early checkpoints and the last-life checkpoint restore. Offline opening, sound, pickup, pause and reload passed. Visual review caught a duplicate sun and stretched clouds, corrected in the final layers. Physical phone testing remains open, particularly hazard readability at speed.

@@ -43,7 +43,7 @@ export function drawHarbour(
     -165,
     tick,
     reduced,
-    262,
+    89,
     quality,
   );
   paint("#67386d45", 0, 0, 424, floor);
