@@ -214,3 +214,7 @@ New players start with a virtual joystick. Saved touch layouts still apply. The 
 The production check passed with 120 unit tests. The offline opening, music, movement, pause and reload passed. Reviewing phone screenshots exposed overlapping arrows in an early grid. The browser test now checks all four positions at 320 × 568, 768 × 1024, 844 × 390 and 390 × 844. Chromium and WebKit passed all eight targeted checks, including rotation, saved layout and swapped sides. Chromium also exercised simultaneous touches and cancellation. Firefox passed the mobile and swapped joystick tests after an isolated rerun with a stable build. The initial Firefox attempts hit browser sandbox startup and a reload during a rebuild.
 
 Next, check thumb reach, diagonal swimming and safe areas on physical iOS and Android phones. The tests used browser emulation.
+
+## Compact joystick
+
+Reduced the joystick diameter by 25% with an 84 px minimum where space allows. The movement area keeps its original height so Jump and Slide stay in place. The D-pad keeps its original size. Chromium emulation passed both mobile tests, including a 108 px joystick at 390 × 844 and 102 px at 844 × 390 with the 110% setting. Physical thumb reach remains unverified.

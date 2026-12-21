@@ -197,6 +197,7 @@
 /* The movement control and action buttons capture separate pointers. */
 .pad {
   --steer: clamp(104px, calc(18cqw * var(--size, 1)), 162px);
+  min-height: var(--steer);
   --action: clamp(50px, calc(10cqw * var(--size, 1)), 90px);
   display: none;
   align-items: center;
@@ -271,6 +272,7 @@
   box-shadow: 0 4px #041737a8;
 }
 .stick {
+  width: min(var(--steer), max(84px, calc(var(--steer) * 0.75)));
   display: none;
   place-items: center;
 }

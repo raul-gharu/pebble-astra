@@ -36,6 +36,8 @@ test("large swapped joystick fits the tablet, rotates and releases on cancel", a
       await expect(target).toBeInViewport({ ratio: 0.999 });
     }
     expect((await stick.boundingBox())!.x).toBeGreaterThan(width / 2);
+    if (width === 844)
+      expect((await stick.boundingBox())!.width).toBeCloseTo(102, 0);
     if (width === 768 || width === 390)
       await page.screenshot({
         path: info.outputPath("stick-" + width + ".png"),

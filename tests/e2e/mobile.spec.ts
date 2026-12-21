@@ -25,6 +25,7 @@ test("mobile steering switches, slides across directions and remembers the layou
   await tap("Continue");
   await expect(stick).toBeVisible();
   await expect(dpad).toBeHidden();
+  expect((await stick.boundingBox())!.width).toBeCloseTo(108, 0);
   await page.screenshot({ path: info.outputPath("mobile-stick.png") });
   await tap("Pause");
   await tap("Use D-pad");
