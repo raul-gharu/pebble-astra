@@ -19,7 +19,8 @@ export class Controls {
   private startHeld = true;
   private neutralRequired = false;
   private prefs: Pick<Preferences, "keyboard" | "gamepad" | "toggle">;
-  private stick: { id: number; x: number; y: number } | undefined;
+  private stick:
+    { id: number; touch: boolean; x: number; y: number } | undefined;
   private directions = new Set<number>();
   private arrows: HTMLButtonElement[] = [];
   private knob: HTMLElement | null;
@@ -131,9 +132,15 @@ export class Controls {
         "pointerdown",
         (e) => {
           e.preventDefault();
-          if (this.stick) return;
+          // A new primary contact can recover from a completely missed release.
+          if (this.stick && !e.isPrimary) return;
           stick.setPointerCapture(e.pointerId);
-          this.stick = { id: e.pointerId, x: 0, y: 0 };
+          this.stick = {
+            id: e.pointerId,
+            touch: e.pointerType === "touch",
+            x: 0,
+            y: 0,
+          };
           move(e);
         },
         opts,
@@ -144,12 +151,27 @@ export class Controls {
         "pointercancel",
         "lostpointercapture",
       ] as const)
-        stick.addEventListener(
+        window.addEventListener(
           name,
           (e) => {
             if (this.stick?.id === e.pointerId) this.centre();
           },
-          opts,
+          { ...opts, capture: true },
+        );
+      // Touch targets stay fixed at the element where each finger landed.
+      // A finger on Jump or Slide must neither keep steering alive nor cancel it.
+      for (const name of ["touchend", "touchcancel"] as const)
+        window.addEventListener(
+          name,
+          (e) => {
+            if (!this.stick?.touch) return;
+            for (const touch of Array.from(e.touches)) {
+              if (touch.target instanceof Node && stick.contains(touch.target))
+                return;
+            }
+            this.centre();
+          },
+          { ...opts, capture: true, passive: true },
         );
     }
     window.addEventListener(

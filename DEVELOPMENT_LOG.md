@@ -218,3 +218,9 @@ Next, check thumb reach, diagonal swimming and safe areas on physical iOS and An
 ## Compact joystick
 
 Reduced the joystick diameter by 25% with an 84 px minimum where space allows. The movement area keeps its original height so Jump and Slide stay in place. The D-pad keeps its original size. Chromium emulation passed both mobile tests, including a 108 px joystick at 390 × 844 and 102 px at 844 × 390 with the 110% setting. Physical thumb reach remains unverified.
+
+## Joystick release recovery
+
+Reproduced a stuck rightward input in Chromium by suppressing pointerup and lostpointercapture. The previously failing browser test now passes. Release events are handled across the window. Touch end and cancellation independently verify whether a steering contact remains, and a fresh primary press can replace a stale pointer. This preserves long uninterrupted holds without timers.
+
+Chromium emulation covered release outside the joystick, steering while Jump is released, release with Jump still held, cancellation, swapping sides, rotation and D-pad switching. The exact interruption on the reported device is unknown. Check multi-touch on physical phones next.

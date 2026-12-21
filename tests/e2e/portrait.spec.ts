@@ -69,3 +69,84 @@ test("large swapped joystick fits the tablet, rotates and releases on cancel", a
     await expect(stick.locator("i")).not.toHaveAttribute("style", /translate/);
   }
 });
+
+test("joystick releases when pointer events are lost or end outside the control", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "chromium", "Uses Chromium touch injection");
+  await page.addInitScript(
+    (save) => {
+      localStorage.setItem("pebble.run.v1", JSON.stringify(save));
+      // Simulate a browser dropping both pointer release notifications.
+      for (const type of ["pointerup", "lostpointercapture"]) {
+        window.addEventListener(
+          type,
+          (e) => {
+            if ((e.target as Element)?.closest?.(".stick"))
+              e.stopImmediatePropagation();
+          },
+          true,
+        );
+      }
+    },
+    new Run(section, "easy", "release").snapshot(),
+  );
+  await page.goto("/");
+  await page.getByRole("button", { name: "Continue" }).tap();
+  const stick = page.locator(".stick");
+  const knob = stick.locator("i");
+  await expect(stick).toBeVisible();
+  const r = (await stick.boundingBox())!;
+  const right = { x: r.x + r.width * 0.9, y: r.y + r.height / 2 };
+  const session = await page.context().newCDPSession(page);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [right],
+  });
+  await expect(knob).toHaveAttribute("style", /translate\(7[78]/);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(knob).not.toHaveAttribute("style", /translate/);
+  // With two fingers, dropping Jump must keep movement, and the reverse
+  // must release movement even when Jump is still held.
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [right],
+  });
+  const remaining = (selector: string) =>
+    page.locator(selector).evaluate((target) => {
+      window.dispatchEvent(
+        new TouchEvent("touchend", {
+          touches: [new Touch({ identifier: 1, target })],
+        }),
+      );
+    });
+  await remaining(".stick");
+  await expect(knob).toHaveAttribute("style", /translate/);
+  await remaining("[data-action=jump]");
+  await expect(knob).not.toHaveAttribute("style", /translate/);
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await stick.evaluate((el) =>
+    el.addEventListener(
+      "pointerdown",
+      (e) => {
+        document.body.dispatchEvent(
+          new PointerEvent("pointerup", {
+            pointerId: (e as PointerEvent).pointerId,
+            bubbles: true,
+          }),
+        );
+      },
+      { once: true },
+    ),
+  );
+  await page.mouse.move(right.x, right.y);
+  await page.mouse.down();
+  await expect(knob).not.toHaveAttribute("style", /translate/);
+  await page.mouse.up();
+});
