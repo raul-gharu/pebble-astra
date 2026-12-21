@@ -4,7 +4,7 @@
 
 The game opens directly in your browser. No download or sign-in required. Choose **New Game** to explore Frostfall Coast. Your progress stays in this browser on this device.
 
-Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On touchscreens you can steer and jump with separate fingers. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives. Both modes return you to the last checkpoint with full hearts. After reaching a flag, spending your last Standard life gives you five fresh lives at that flag.
+Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On a phone, drag the joystick to steer and use your other thumb for **Jump** and **Slide**. Tap **Pause → Use D-pad → Resume** for an eight-way pad. Slide between directions without lifting your thumb. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives. Both modes return you to the last checkpoint with full hearts. After reaching a flag, spending your last Standard life gives you five fresh lives at that flag.
 
 Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
 
@@ -20,7 +20,7 @@ Keep moving right as the ice arch comes into view. Hold **Slide** down the slope
 
 Open [the soundtrack player](docs/soundtrack.html) directly from the extracted folder to hear all six tracks. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. Select repeatedly to reach mute.
 
-**Settings → Controls** lets you reassign keys or controller buttons, switch to a joystick, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
+**Settings → Controls** lets you reassign keys or controller buttons, switch between joystick and D-pad, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
 
 ![Pebble running through a loop](docs/evidence/phase6/loop.png)
 

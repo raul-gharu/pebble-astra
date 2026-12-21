@@ -106,7 +106,7 @@ test.describe("touch gameplay", () => {
       [844, 390],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await expect(button(page, "right")).toBeInViewport();
+      await expect(page.locator(".stick")).toBeInViewport();
       await button(page, "jump").tap();
       await page.screenshot({
         path: info.outputPath("touch-" + width + ".png"),

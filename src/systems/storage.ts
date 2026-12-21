@@ -46,7 +46,7 @@ export class Saves {
     this.settings = {
       keyboard: { ...keyboard },
       gamepad: { ...gamepad },
-      stick: false,
+      stick: true,
       swap: false,
       toggle: false,
       size: 100,

@@ -6,6 +6,7 @@ import { Run, timer } from "../systems/run";
 import { rules } from "../config/rules";
 import {
   applyPreferences,
+  type Choice,
   button,
   panel,
   settings,
@@ -31,15 +32,24 @@ export function gameUI(
  <div class="clock"></div>
  </div>
  <div class="course"><span></span><i></i></div><div class="message" role="status"></div>
- <div class="pad"></div>
+ <div class="pad">
+   <div class="stick" role="group" aria-label="Virtual joystick">
+     <svg viewBox="0 0 100 100" aria-hidden="true">
+       <path d="M44 15L50 9L56 15 M85 44L91 50L85 56 M56 85L50 91L44 85 M15 56L9 50L15 44"/>
+     </svg>
+     <i></i>
+   </div>
+   <div class="dpad" role="group" aria-label="Directional pad"></div>
+ </div>
  <div class="modal"></div>`;
   const pad = root.querySelector<HTMLElement>(".pad")!;
   const modal = root.querySelector<HTMLElement>(".modal")!;
+  const dpad = pad.querySelector<HTMLElement>(".dpad")!;
   for (const [action, name] of Object.entries({
-    left: "←",
-    right: "→",
-    up: "↑",
-    down: "↓",
+    left: "",
+    right: "",
+    up: "",
+    down: "",
     slide: "Slide",
     jump: "Jump",
   })) {
@@ -47,14 +57,8 @@ export function gameUI(
     el.dataset.action = action;
     el.setAttribute("aria-label", action);
     el.tabIndex = -1;
-    pad.append(el);
+    (action === "slide" || action === "jump" ? pad : dpad).append(el);
   }
-  const stick = document.createElement("div");
-  stick.className = "stick";
-  stick.innerHTML = "<i></i>";
-  stick.setAttribute("aria-label", "Virtual joystick");
-  stick.role = "group";
-  pad.prepend(stick);
   const pause = button("", () => command("Escape"), "motion gamepause");
   pause.title = "Pause";
   pause.setAttribute("aria-label", "Pause");
@@ -79,6 +83,22 @@ export function gameUI(
       ]);
       return;
     }
+    const layout: Choice[] = [];
+    if (
+      saves.settings.touch ||
+      matchMedia(
+        "(pointer: coarse), (orientation: portrait) and (max-width: 960px)",
+      ).matches
+    ) {
+      layout.push([
+        saves.settings.stick ? "Use D-pad" : "Use joystick",
+        () => {
+          saves.configure({ stick: !saves.settings.stick });
+          applyPreferences();
+          pauseMenu();
+        },
+      ]);
+    }
     panel(
       modal,
       "Paused",
@@ -94,6 +114,7 @@ export function gameUI(
             settings(modal, pauseMenu);
           },
         ],
+        ...layout,
         [
           "Restart attempt",
           () => {

@@ -41,7 +41,7 @@ export function button(text: string, click: () => void, className = "") {
   b.className = className;
   return b;
 }
-type Choice = [string, () => void];
+export type Choice = [string, () => void];
 export function panel(
   root: HTMLElement,
   title: string,

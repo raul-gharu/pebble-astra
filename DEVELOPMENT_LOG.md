@@ -206,3 +206,11 @@ Moved the first grinder from x 15,800 to x 15,990. Its full width sits on level 
 Both modes restore the latest flag on death or confirmed restart. Standard spends a life and, after a flag, restores a stock of five when the last one is spent. Before the first flag, exhausting Standard lives still leads to Game Over. The saved reward peak prevents farming extra lives from a replayed stretch.
 
 The production check passed with 120 tests and the offline check passed. Verified 348 previous save locations across both modes through death and reload. Chromium covered the first two flags, the pre-flag Game Over screen, last-life restart and a last-life collision in a 393 × 852 viewport followed by Continue. Jump tests cover both modes at three takeoff distances with clearance above the fully extended grinder. Physical phone testing remains outstanding.
+
+## Mobile joystick and D-pad
+
+New players start with a virtual joystick. Saved touch layouts still apply. The previous four-button row is now an eight-way cross with a neutral centre, drag steering and highlighted directions. The other thumb has separate Jump and Slide buttons. Change layouts from Pause or Settings. The landscape course label now sits between the two hands.
+
+The production check passed with 120 unit tests. The offline opening, music, movement, pause and reload passed. Reviewing phone screenshots exposed overlapping arrows in an early grid. The browser test now checks all four positions at 320 × 568, 768 × 1024, 844 × 390 and 390 × 844. Chromium and WebKit passed all eight targeted checks, including rotation, saved layout and swapped sides. Chromium also exercised simultaneous touches and cancellation. Firefox passed the mobile and swapped joystick tests after an isolated rerun with a stable build. The initial Firefox attempts hit browser sandbox startup and a reload during a rebuild.
+
+Next, check thumb reach, diagonal swimming and safe areas on physical iOS and Android phones. The tests used browser emulation.

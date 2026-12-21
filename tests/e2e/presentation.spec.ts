@@ -164,6 +164,7 @@ test("rebind and reset both devices, change touch sides, steer and cancel", asyn
   await expect(button(page, "Jump · South")).toBeVisible();
   await tap(page, "Back");
   await tap(page, "Swap sides · Off");
+  await tap(page, "Touch · Joystick");
   await tap(page, "Touch · D-pad");
   await tap(page, "Touch size · 100%");
   await tap(page, "Opacity · 85%");

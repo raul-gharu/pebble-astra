@@ -194,40 +194,182 @@
   font-size: 4cqw;
   font-weight: 900;
 }
+/* The movement control and action buttons capture separate pointers. */
 .pad {
+  --steer: clamp(104px, calc(18cqw * var(--size, 1)), 162px);
+  --action: clamp(50px, calc(10cqw * var(--size, 1)), 90px);
   display: none;
   align-items: center;
-  gap: 1.2cqw;
+  gap: clamp(8px, 1.6cqw, 20px);
   position: absolute;
-  bottom: 4%;
+  bottom: max(4%, env(safe-area-inset-bottom));
   left: 3%;
   width: 94%;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  opacity: var(--opacity, 0.85);
   touch-action: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .pad button {
   position: static;
-  font-size: max(15px, 2cqw);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
   font-weight: 850;
   color: white;
-  background: #0c274bbd;
-  border: 0.25cqw solid #fafaffaa;
-  min-width: 0;
-  width: 9.5cqw;
-  min-height: 0;
-  aspect-ratio: 1;
-  border-radius: 30%;
+  background: linear-gradient(#235782, #113560);
+  border: 2px solid #99e4ff;
+  box-shadow:
+    inset 0 2px #ffffff35,
+    0 4px #051b3b;
   touch-action: none;
 }
-.pad button:active {
-  background: #2877a1;
+.pad > button {
+  width: var(--action);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: calc(var(--action) * 0.255);
+  letter-spacing: -0.035em;
 }
 .pad [data-action="slide"] {
   margin-left: auto;
+  transform: translateY(18%);
 }
 .pad [data-action="jump"] {
-  background: #ffda52df;
-  color: #081e43;
+  background: linear-gradient(#ffe777, #ffc52e);
+  color: #0a2446;
+  border-color: #fff3aa;
+  box-shadow:
+    inset 0 2px #ffffffe0,
+    0 3px #d8811f,
+    0 6px #051b3b;
+  transform: translateY(-18%);
+}
+.pad > button:active {
+  translate: 0 3px;
+  box-shadow:
+    inset 0 3px #0018395c,
+    0 1px #051b3b;
+}
+.stick,
+.dpad {
+  flex: none;
+  width: var(--steer);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  background: radial-gradient(
+    circle,
+    #081f40cc 47%,
+    #123b64e6 49%,
+    #1b5983ed 68%,
+    #8fddff 69% 70%,
+    transparent 71%
+  );
+  box-shadow: 0 4px #041737a8;
+}
+.stick {
+  display: none;
+  place-items: center;
+}
+.stick svg,
+.stick i {
+  grid-area: 1/1;
+  pointer-events: none;
+}
+.stick svg {
+  width: 100%;
+  fill: none;
+  stroke: #c5f5ff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stick i {
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 38%,
+    #9beaff,
+    #58c5ff 53%,
+    #35a3ec 55%,
+    #95ebff 73%
+  );
+  border: 2px solid #d1faff;
+  box-shadow:
+    inset 0 3px #ffffff55,
+    0 4px #0d5486,
+    0 6px 8px #00112bbb;
+}
+.dpad {
+  display: grid;
+  grid-template: ". up ." 1fr "left hub right" 1fr ". down ." 1fr / 1fr 1fr 1fr;
+  gap: 2%;
+  background: radial-gradient(
+    circle,
+    #0c294c 14%,
+    #4387ac 15% 16%,
+    #081f40ad 17% 65%,
+    #78c8e180 66% 67%,
+    transparent 68%
+  );
+  box-shadow: none;
+}
+.dpad button {
+  display: grid;
+  place-items: center;
+  border-radius: 26%;
+  translate: none;
+}
+.dpad button::before {
+  content: "";
+  width: 28%;
+  aspect-ratio: 1;
+  border: solid currentColor;
+  border-width: max(3px, calc(var(--steer) * 0.03))
+    max(3px, calc(var(--steer) * 0.03)) 0 0;
+  transform: rotate(var(--angle)) translate(-10%, 10%);
+}
+.dpad [data-action="left"] {
+  grid-area: left;
+  --angle: -135deg;
+}
+.dpad [data-action="right"] {
+  grid-area: right;
+  --angle: 45deg;
+}
+.dpad [data-action="up"] {
+  grid-area: up;
+  --angle: -45deg;
+}
+.dpad [data-action="down"] {
+  grid-area: down;
+  --angle: 135deg;
+}
+.pad .dpad button.pressed {
+  background: #88eaff;
+  border-color: white;
+  color: #07244b;
+  box-shadow: inset 0 3px #3eabd6;
+}
+.joystick .stick {
+  display: grid;
+}
+.joystick .dpad {
+  display: none;
+}
+.reverse .pad {
+  flex-direction: row-reverse;
+}
+.reverse .pad [data-action="slide"] {
+  margin-left: 0;
+  margin-right: auto;
+}
+.strong .pad {
+  opacity: 1;
 }
 .strong .vitals,
 .strong .clock,
@@ -308,15 +450,15 @@ body.touch .pad {
     top: 110%;
     bottom: auto;
     display: flex;
-    gap: 1.6cqw;
-  }
-  .pad button {
-    width: 14cqw;
-    font-size: 3.65cqw;
-    padding: 0;
-  }
-  .pad[hidden] {
-    display: none;
+    /* Leave space for the course label and the phone's home indicator. */
+    --room: calc(50dvh - 35cqw - env(safe-area-inset-bottom) - 8px);
+    --steer: min(calc(37cqw * var(--size, 1)), 176px, var(--room));
+    --action: clamp(
+      48px,
+      calc(18cqw * var(--size, 1)),
+      min(94px, var(--room) * 0.68)
+    );
+    gap: 2.6cqw;
   }
   .shade section {
     padding: 2.6cqw 4cqw;
@@ -418,12 +560,6 @@ body.touch .pad {
 .message {
   white-space: nowrap;
 }
-@media (pointer: coarse) and (orientation: landscape) {
-  .course {
-    bottom: 3%;
-    left: 60%;
-  }
-}
 @media (max-width: 640px) {
   .course {
     font-size: 2.3cqw;
@@ -451,16 +587,11 @@ body.touch .pad {
 }
 @media (orientation: landscape) {
   body.touch .message.combat {
-    left: 61%;
     font-size: 1.56cqw;
-  }
-  body.touch .course {
-    left: 61%;
   }
 }
 @media (pointer: coarse) and (orientation: landscape) {
   .message.combat {
-    left: 61%;
     font-size: 1.56cqw;
   }
 }
@@ -476,79 +607,6 @@ body.touch .pad {
 .title-nav button:active {
   filter: brightness(0.92);
 }
-/* One wide world, with a separate input deck on portrait phones. */
-.pad {
-  opacity: var(--opacity, 0.85);
-  padding-inline: max(0px, env(safe-area-inset-left))
-    max(0px, env(safe-area-inset-right));
-}
-.pad button {
-  width: clamp(44px, calc(9.5cqw * var(--size, 1)), 16cqw);
-}
-.strong .pad {
-  opacity: 1;
-}
-.stick {
-  display: none;
-  width: clamp(84px, calc(17cqw * var(--size, 1)), 145px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    #113355bb 50%,
-    #103461d9 53%,
-    #154477cc 65%,
-    #9be6ff 67% 69%,
-    #113355 70%
-  );
-  touch-action: none;
-  place-items: center;
-}
-.stick i {
-  width: 44%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: linear-gradient(#e2faff, #79dcff 52%, #40afef 53%);
-  box-shadow: 0 0.36em #0c2552;
-  pointer-events: none;
-}
-.joystick .stick {
-  display: grid;
-}
-.joystick
-  .pad
-  button:is(
-    [data-action="left"],
-    [data-action="right"],
-    [data-action="up"],
-    [data-action="down"]
-  ) {
-  display: none;
-}
-.reverse .pad {
-  flex-direction: row-reverse;
-}
-.reverse .pad [data-action="slide"] {
-  margin-left: 0;
-  margin-right: auto;
-}
-.reverse .pad [data-action="left"] {
-  order: 1;
-}
-.reverse .pad [data-action="right"] {
-  order: 0;
-}
-.reverse .pad [data-action="up"] {
-  order: 3;
-}
-.reverse .pad [data-action="down"] {
-  order: 2;
-}
-.reverse .pad [data-action="slide"] {
-  order: 4;
-}
-.reverse .pad [data-action="jump"] {
-  order: 5;
-}
 .shade section:has(button:nth-child(6)) {
   width: min(78cqw, 850px);
   padding: 1.6cqw 2.5cqw;
@@ -557,7 +615,7 @@ body.touch .pad {
   font-size: max(13px, 1.72cqw);
   padding: 0.52em 0.4em;
 }
-.options:has(button:nth-child(6)) button:last-child:nth-child(odd) {
+.options:has(button:nth-child(5)) button:last-child:nth-child(odd) {
   grid-column: 1/-1;
 }
 .shade section {
@@ -569,21 +627,6 @@ body.touch .pad {
   margin: 0.5em 0 0.7em;
 }
 @media (orientation: portrait) and (max-width: 960px) {
-  .pad button {
-    width: clamp(44px, calc(13.1cqw * var(--size, 1)), 14.25cqw);
-  }
-  .pad {
-    gap: 1cqw;
-  }
-  .stick {
-    width: calc(28cqw * var(--size, 1));
-    /* Allow room for the stage, course label and home indicator. */
-    max-width: clamp(
-      84px,
-      calc(50dvh - 44cqw - env(safe-area-inset-bottom)),
-      172px
-    );
-  }
   body:has(.shade) main {
     overflow: visible;
   }
@@ -631,9 +674,6 @@ body.touch .pad {
   }
   .stats {
     width: calc(94% - 44px);
-  }
-  .pad {
-    bottom: max(4%, env(safe-area-inset-bottom));
   }
 }
 .caption {
@@ -781,12 +821,7 @@ body::before {
   }
   .pad {
     top: 124%;
-  }
-  .pad button {
-    box-shadow: 0 1cqw #04112d;
-  }
-  .pad button:not([data-action="slide"], [data-action="jump"]) {
-    font-size: 5.4cqw;
+    --room: calc(50dvh - 42cqw - env(safe-area-inset-bottom) - 8px);
   }
 }
 @media (orientation: landscape) and (max-width: 700px) {
@@ -797,11 +832,5 @@ body::before {
   .title-nav:has(> .link) .link {
     font-size: 2.4cqw;
     padding-block: 0.35em;
-  }
-}
-@media (orientation: landscape) {
-  .reverse .message.combat,
-  .reverse .course {
-    left: 39%;
   }
 }

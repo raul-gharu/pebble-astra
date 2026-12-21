@@ -8,7 +8,7 @@ From the project root run `npm ci` then `npm run lab`. If you already have a dev
 
 | Action                           | Keyboard                              | Other inputs                     |
 | -------------------------------- | ------------------------------------- | -------------------------------- |
-| Move or swim                     | Arrows or WASD                        | D-pad, left stick, touch arrows  |
+| Move or swim                     | Arrows or WASD                        | D-pad, left stick, joystick      |
 | Jump                             | Space, release early for a lower jump | South face button or Jump        |
 | Belly slide                      | Hold Shift while moving               | West face button or Slide        |
 | Air dive                         | Press Shift again after takeoff       | Fresh press of the slide control |

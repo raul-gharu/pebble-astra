@@ -20,6 +20,8 @@ export class Controls {
   private neutralRequired = false;
   private prefs: Pick<Preferences, "keyboard" | "gamepad" | "toggle">;
   private stick: { id: number; x: number; y: number } | undefined;
+  private directions = new Set<number>();
+  private arrows: HTMLButtonElement[] = [];
   private knob: HTMLElement | null;
   pausePressed() {
     const pressed = !!readPad()?.buttons[this.prefs.gamepad.pause]?.pressed;
@@ -74,7 +76,10 @@ export class Controls {
       opts,
     );
     window.addEventListener("keyup", (e) => this.held.delete(e.code), opts);
+    const dpad = pad.querySelector<HTMLElement>(".dpad");
+    if (dpad) this.bindDirections(dpad, opts);
     for (const b of pad.querySelectorAll("button[data-action]")) {
+      if (dpad?.contains(b)) continue;
       b.addEventListener(
         "pointerdown",
         (ev) => {
@@ -157,6 +162,58 @@ export class Controls {
     );
     window.addEventListener("orientationchange", () => this.clear(), opts);
   }
+  private bindDirections(pad: HTMLElement, opts: AddEventListenerOptions) {
+    this.arrows = Array.from(pad.querySelectorAll("button"));
+    const move = (e: PointerEvent) => {
+      const id = e.pointerId;
+      if (!this.directions.has(id)) return;
+      const rect = pad.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      // Eight equal sectors, with a neutral spot under the centre of the thumb.
+      const threshold = Math.max(
+        0.09,
+        Math.sin(Math.PI / 8) * Math.hypot(x, y),
+      );
+      if (Math.abs(x) > threshold)
+        this.held.set("horizontal" + id, x > 0 ? "right" : "left");
+      else this.held.delete("horizontal" + id);
+      if (Math.abs(y) > threshold)
+        this.held.set("vertical" + id, y > 0 ? "down" : "up");
+      else this.held.delete("vertical" + id);
+      this.lightDirections();
+    };
+    pad.addEventListener(
+      "pointerdown",
+      (e) => {
+        e.preventDefault();
+        pad.setPointerCapture(e.pointerId);
+        this.directions.add(e.pointerId);
+        move(e);
+      },
+      opts,
+    );
+    pad.addEventListener("pointermove", move, opts);
+    const release = (e: PointerEvent) => {
+      if (!this.directions.delete(e.pointerId)) return;
+      this.held.delete("horizontal" + e.pointerId);
+      this.held.delete("vertical" + e.pointerId);
+      this.lightDirections();
+    };
+    for (const type of [
+      "pointerup",
+      "pointercancel",
+      "lostpointercapture",
+    ] as const)
+      pad.addEventListener(type, release, opts);
+  }
+  private lightDirections() {
+    for (const arrow of this.arrows)
+      arrow.classList.toggle(
+        "pressed",
+        this.down(arrow.dataset.action as Binding),
+      );
+  }
   private centre() {
     this.stick = undefined;
     if (this.knob) this.knob.style.transform = "";
@@ -209,6 +266,8 @@ export class Controls {
   }
   clear() {
     this.held.clear();
+    this.directions.clear();
+    this.lightDirections();
     this.centre();
     this.neutralRequired = true;
     this.jumpEdge = this.slideEdge = this.slideDown = this.latched = false;

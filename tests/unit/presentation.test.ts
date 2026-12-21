@@ -35,7 +35,7 @@ test("intro completion survives run deletion, rejects forged flags and stays in 
     toggle: true,
     swap: true,
     opacity: 55,
-    stick: true,
+    stick: false,
     size: 110,
     keyboard: bind(keyboard, "jump", "KeyW"),
   });
@@ -45,7 +45,7 @@ test("intro completion survives run deletion, rejects forged flags and stays in 
     toggle: true,
     swap: true,
     opacity: 55,
-    stick: true,
+    stick: false,
     size: 110,
     keyboard: { jump: "KeyW", up: "Space" },
   });
@@ -59,7 +59,7 @@ test("intro completion survives run deletion, rejects forged flags and stays in 
     opacity: 85,
     size: 100,
     toggle: false,
-    stick: false,
+    stick: true,
   });
   const locked = new Saves(() => {
     throw new Error("denied");
