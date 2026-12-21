@@ -27,6 +27,14 @@ import { frame, centre } from "../src/physics/surfaces.ts";
 import { points } from "../src/config/rules.ts";
 import { tuning } from "../src/config/physics.ts";
 const { safe, bots, gifts, start, finish, checks, world, threats } = section;
+// A grinder's 40 px base must sit flush with the ice across its full width.
+for (const x of data.machines) {
+  for (let dx = -20; dx <= 20; dx++)
+    assert.ok(
+      Math.abs(floor(x + dx) - floor(x)) < 0.001,
+      "grinder on a slope at " + x,
+    );
+}
 const entities = [
   ...safe,
   ...bots,

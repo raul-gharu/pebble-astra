@@ -168,30 +168,36 @@ test("Continue during a loop returns to the bank without losing stones or farmin
   throw Error("No inverted contact on the approach");
 });
 
-test("the Frozen Hills grinder has a flat approach and one clean jump over the spike pair", () => {
-  const gear = section.threats.find((t) => t.kind === "gear")!;
-  const spike = coast.spikes.find((x) => x > gear.x)!;
-  const ridge = track(gear.x).surface;
-  expect(gear.x - ridge.start.x).toBeGreaterThan(90);
-  expect(ridge.k).toBe(0);
-  expect(Math.cos(ridge.angle)).toBeCloseTo(1);
-  expect(spike - gear.x).toBeGreaterThan(60);
-  for (const mode of ["standard", "easy"] as const) {
-    for (const lead of [90, 105, 120]) {
-      const g = new Run(section, mode, "ridge");
-      const p = g.player,
-        hearts = p.hearts;
-      p.spawn(track(15510), 360);
-      let input = idle;
-      for (let i = 0; i < 250 && p.p.x < spike + 90; i++) {
-        input = actions(1, 0, p.p.x >= gear.x - lead, false, input);
-        g.step(input);
-        // Clear the full extension at every phase, even if the blade is down.
-        if (Math.abs(p.p.x - gear.x) < 17 + p.radius)
-          expect(p.p.y + p.radius).toBeLessThan(gear.y - 35);
+test.each([
+  { name: "Frozen Hills", start: 15510 },
+  { name: "pre-boss slope", start: 39120 },
+])(
+  "$name has a flat approach and one clean jump over the grinder and spikes",
+  ({ start }) => {
+    const gear = section.threats.find((t) => t.kind === "gear" && t.x > start)!;
+    const spike = coast.spikes.find((x) => x > gear.x)!;
+    const ridge = track(gear.x).surface;
+    expect(gear.x - ridge.start.x).toBeGreaterThan(90);
+    expect(ridge.k).toBe(0);
+    expect(Math.cos(ridge.angle)).toBeCloseTo(1);
+    expect(spike - gear.x).toBeGreaterThan(60);
+    for (const mode of ["standard", "easy"] as const) {
+      for (const lead of [90, 105, 120]) {
+        const g = new Run(section, mode, "ridge");
+        const p = g.player,
+          hearts = p.hearts;
+        p.spawn(track(start), 360);
+        let input = idle;
+        for (let i = 0; i < 250 && p.p.x < spike + 90; i++) {
+          input = actions(1, 0, p.p.x >= gear.x - lead, false, input);
+          g.step(input);
+          // Clear the full extension at every phase, even if the blade is down.
+          if (Math.abs(p.p.x - gear.x) < 17 + p.radius)
+            expect(p.p.y + p.radius).toBeLessThan(gear.y - 35);
+        }
+        expect(p.p.x).toBeGreaterThanOrEqual(spike + 90);
+        expect(p.hearts).toBe(hearts);
       }
-      expect(p.p.x).toBeGreaterThanOrEqual(spike + 90);
-      expect(p.hearts).toBe(hearts);
     }
-  }
-});
+  },
+);
