@@ -1,34 +1,162 @@
-.shade section.worlds:has(button:nth-child(n)) {width:84cqw;padding:1.65cqw 2.3cqw 2cqw; background:linear-gradient(#0c4168,#071832);border-radius:1.5cqw;box-shadow:0 .65cqw #061632,inset 0 0 0 .35cqw #145681}
-.worlds h2{color:#fff5be;letter-spacing:.025em;text-shadow:0 .27cqw #b95528,0 .5cqw #071b38;text-transform:uppercase;font-weight:1000;font-style:italic}
-.worlds .islands{display:grid;grid-template-columns:repeat(3,1fr);gap:1.15cqw;margin:1.8cqw 0 1.5cqw}
-.worlds .islands button{display:block;position:relative;aspect-ratio:2;overflow:hidden;background-image:url("./worlds.webp");background-size:200% 300%;border-radius:.9cqw;box-shadow:0 .35cqw #030e2b, inset 0 0 0 .18cqw var(--tone); color:white;font-size:1.82cqw;font-weight:900;padding:0;image-rendering:pixelated}
-.islands button:nth-child(even){background-position-x:100%}
-.islands button:nth-child(n+3){background-position-y:50%}
-.islands button:nth-child(n+5){background-position-y:100%}
-.islands button:hover,.islands button:focus-visible{outline:.28cqw solid #ffde61;outline-offset:.2cqw;filter:brightness(1.13)}
-.islands button span{position:absolute;inset:auto 0 0;text-align:left;padding:1.8em .62em .45em;background:linear-gradient(transparent,#03122cde 74%);text-shadow:0 .12em #061330}
-.islands b,.islands small{position:absolute;top:7%;left:4%;padding:.14em .5em;background:#071934e8;color:#ffde56;font:900 .88em monospace;border-radius:.27em}
-.islands small{left:auto;right:4%}.islands small:empty{display:none}
-.worlds .options{display:grid;grid-template-columns:2fr 1fr .85fr}
-.worlds .options button{white-space:nowrap}
-.tour .minnow{width:3.7cqw;aspect-ratio:1.6}
-.tour .gear{color:#ffe07c;background:#121940da;padding:.45em;border-radius:.4em;text-transform:uppercase;font-size:.82em}
-.tour .gear:empty{display:none}
-.tour .pad button.fire{font-size:max(12px,2cqw);color:white;background:#bf2a4be3;order:6}
-.tour .course{white-space:nowrap}
-.tour .message{pointer-events:none}
-@media(max-width:700px){.title-nav .more button.link{font-size:max(10px,2.3cqw);padding:.5em .64em}}
-@media(orientation:portrait) and (max-width:960px){
- .worlds .islands{grid-template-columns:repeat(2,1fr);gap:2cqw;margin:3.5cqw 0}
- .worlds .islands button{font-size:3.45cqw}
- .worlds .options{grid-template-columns:1fr 1fr}
- .worlds .options button:first-child{grid-column:span 2}
- .tour .pad button{width:12.55cqw;font-size:3.25cqw}
- .tour .pad button.fire{font-size:3.25cqw}
- .tour .stats{font-size:2.9cqw}
- .tour .gear{position:absolute;top:104%;left:0}
+.shade section.worlds:has(button:nth-child(n)) {
+  width: 84cqw;
+  padding: 1.65cqw 2.3cqw 2cqw;
+  background: linear-gradient(#0c4168, #071832);
+  border-radius: 1.5cqw;
+  box-shadow:
+    0 0.65cqw #061632,
+    inset 0 0 0 0.35cqw #145681;
 }
-@media(orientation:landscape) and (max-height:520px){
- .worlds .islands{margin:1.4cqw 0}
- .tour .pad button{font-size:max(11px,2cqw)}
+.worlds h2 {
+  color: #fff5be;
+  letter-spacing: 0.025em;
+  text-shadow:
+    0 0.27cqw #b95528,
+    0 0.5cqw #071b38;
+  text-transform: uppercase;
+  font-weight: 1000;
+  font-style: italic;
+}
+.worlds .islands {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.15cqw;
+  margin: 1.8cqw 0 1.5cqw;
+}
+.worlds .islands button {
+  display: block;
+  position: relative;
+  aspect-ratio: 2;
+  overflow: hidden;
+  background-image: url("./worlds.webp");
+  background-size: 200% 300%;
+  border-radius: 0.9cqw;
+  box-shadow:
+    0 0.35cqw #030e2b,
+    inset 0 0 0 0.18cqw var(--tone);
+  color: white;
+  font-size: 1.82cqw;
+  font-weight: 900;
+  padding: 0;
+  image-rendering: pixelated;
+}
+.islands button:nth-child(even) {
+  background-position-x: 100%;
+}
+.islands button:nth-child(n + 3) {
+  background-position-y: 50%;
+}
+.islands button:nth-child(n + 5) {
+  background-position-y: 100%;
+}
+.islands button:hover,
+.islands button:focus-visible {
+  outline: 0.28cqw solid #ffde61;
+  outline-offset: 0.2cqw;
+  filter: brightness(1.13);
+}
+.islands button span {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  padding: 1.8em 0.62em 0.45em;
+  background: linear-gradient(transparent, #03122cde 74%);
+  text-shadow: 0 0.12em #061330;
+}
+.islands b,
+.islands small {
+  position: absolute;
+  top: 7%;
+  left: 4%;
+  padding: 0.14em 0.5em;
+  background: #071934e8;
+  color: #ffde56;
+  font: 900 0.88em monospace;
+  border-radius: 0.27em;
+}
+.islands small {
+  left: auto;
+  right: 4%;
+}
+.islands small:empty {
+  display: none;
+}
+.worlds .options {
+  display: grid;
+  grid-template-columns: 2fr 1fr 0.85fr;
+}
+.worlds .options button {
+  white-space: nowrap;
+}
+.tour .minnow {
+  width: 3.7cqw;
+  aspect-ratio: 1.6;
+}
+.tour .gear {
+  color: #ffe07c;
+  background: #121940da;
+  padding: 0.45em;
+  border-radius: 0.4em;
+  text-transform: uppercase;
+  font-size: 0.82em;
+}
+.tour .gear:empty {
+  display: none;
+}
+.tour .pad button.fire {
+  font-size: max(12px, 2cqw);
+  color: white;
+  background: #bf2a4be3;
+  order: 6;
+}
+.tour .course {
+  white-space: nowrap;
+}
+.tour .message {
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .title-nav .more button.link {
+    font-size: max(10px, 2.3cqw);
+    padding: 0.5em 0.64em;
+  }
+}
+@media (orientation: portrait) and (max-width: 960px) {
+  .worlds .islands {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2cqw;
+    margin: 3.5cqw 0;
+  }
+  .worlds .islands button {
+    font-size: 3.45cqw;
+  }
+  .worlds .options {
+    grid-template-columns: 1fr 1fr;
+  }
+  .worlds .options button:first-child {
+    grid-column: span 2;
+  }
+  .tour .pad > button {
+    width: min(15cqw, var(--action));
+    font-size: 3.25cqw;
+  }
+  .tour .pad button.fire {
+    font-size: 3.25cqw;
+  }
+  .tour .stats {
+    font-size: 2.9cqw;
+  }
+  .tour .gear {
+    position: absolute;
+    top: 104%;
+    left: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .worlds .islands {
+    margin: 1.4cqw 0;
+  }
+  .tour .pad > button {
+    font-size: max(11px, 2cqw);
+  }
 }

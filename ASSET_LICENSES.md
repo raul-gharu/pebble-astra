@@ -9,7 +9,7 @@ Recorded 2026-12-17. Paths below are relative to the project. The project-specif
 | public/assets/ui/logo.png                           | Original glyphs and ribbon, scripts/lettering.mjs                       | Project artwork, no third-party attribution identified |
 | Menu text                                           | Device system font via CSS                                              | No font files distributed                              |
 | docs/evidence/*.png                                 | Playwright Chromium captures of this build                              | Same project content                                   |
-| phaser 4.3.0                                        | npm package, bundled by Vite                                            | MIT, Richard Davey and Phaser Studio Inc.              |
+| phaser 3.90.0                                        | npm package, bundled by Vite                                            | MIT, Richard Davey and Phaser Studio Inc.              |
 | eventemitter3 5.0.4                                 | npm transitive runtime dependency                                       | MIT, Arnout Kazemier                                   |
 | pngjs 7.0.0                                         | npm development tool for writing PNGs                                   | MIT, used at generation time only                      |
 
@@ -76,3 +76,12 @@ Six text-only Higgsfield Nano Banana 3 generations cost 3 credits in total. [The
 - Sheet 4 supplies the sky, alpine ridge and sea. Sheet 5 supplies the ice wall, colour variants and surface detail on the existing title ledge.
 
 The local packer keys out green, scales and assembles hard-edged animation cells and separates the parallax layers. Character artwork, game logo, previous opening panoramas and audio keep their earlier provenance. Generated material is subject to the applicable Higgsfield and model terms. No independent clearance of exclusivity or commercial rights is claimed.
+
+
+## World Tour
+
+The [six-landscape original](docs/evidence/tour/hf_20261222_122927_348050e984babf49fa7abdf09f06a19393040f4f163b5c6953f800da2163289a_37bcf3a2-aada-42c5-8097-8c4e0efec066.png) was commissioned through Higgsfield, model `nano_banana_3`, job `37bcf3a2-aada-42c5-8097-8c4e0efec066`, with the user's approval for 0.75 credit. Only the following text went to the generator. Use of this output is subject to the account's applicable Higgsfield terms. This record does not assert exclusive rights.
+
+> A production art sheet for a new original pixel art game, showing SIX rectangular wide landscape illustrations as a precise two column by three row grid, equal sized panels, full bleed no borders or frames, no labels or letters. Each vignette is a beautiful 16-bit arcade side-on vista with a bold central landmark, graphic pixel silhouettes, crisp hand-pixelled lighting, colorful highlights, layered backgrounds and readability even at small sizes. Top left a cobalt blue arctic sea with sparkling snowy cliff and candy-red lighthouse, top right turquoise lagoon with palm-covered islands and pink coral reefs. Middle left midnight indigo container port lit by magenta neon signs and giant cyan cranes, middle right snowy high mountain peaks with pine forests and one little red cablecar. Bottom left dark smelting factory with enormous molten orange lava cascades, bottom right imposing violet futuristic high fortress with luminous mint green energy core in deep starry outer space. Retro game stage select artwork. No characters, no interface, no logos, no text.
+
+The game loads a 1152 × 864 WebP copy in `src/tour/worlds.webp` (ImageMagick resize, quality 93). CSS displays its six regions. The rendering code uses five as distant backdrops beneath original procedural layers. Frostbite uses the existing Frostfall sky and coastal layers. All remaining new art, including the animated wardens, pickups, effects, pistol and landscape details, is drawn in `src/tour`. Pebble, the base robotic sprites and ice textures reuse this project's earlier original work. Six new loop arrangements and all additional effects use local synthesis in `src/tour/music.ts` and `src/audio/effects.ts`. The title, Classic cues, boss and results music are shared.

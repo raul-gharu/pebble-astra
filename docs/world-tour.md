@@ -1,0 +1,32 @@
+# World Tour field guide
+
+## Playing
+
+All twelve acts are selectable. Finish Act 1 to go directly to the second act or choose a world on the map. World Tour and Classic share settings. Each campaign keeps its own unfinished run. **Time Trial** starts at the beginning of an act and records a separate personal best, leaving the campaign flag intact.
+
+| World | Acts | Guardian | Watch for |
+| --- | --- | --- | --- |
+| Frostbite Coast | Ribbon Bay, The Cold Front | Tuskbreaker | Ice chutes, double loops and rams |
+| Coral Current | Pearl Shoals, Riptide Ruins | Medusa Ray | Ocean currents and diving strikes |
+| Neon Harbour | Signal Wharf, Freight Rush | Crane Claw | Cargo scanners and sweeping lasers |
+| Avalanche Heights | Powder Run, Summit Break | Drift Fang | Snow squalls, breakaway ledges and shockwaves |
+| Molten Foundry | Crucible Crossing, Boiler Row | Kiln King | Belts, spikes and falling sparks |
+| Midnight Citadel | Ion Spires, Blackout Crown | Astral Prime | Laser gates, drones and spiral volleys |
+
+Collect gold fish for 100 points each and seek purple pearls for 1,500. Blue caches break under fire. A bubble shield absorbs one hit. Rapid fire and triple shot last twelve seconds. A jump onto a robot or a sliding strike can destroy it. During an exposed core window each direct shot removes one hit point and a diving or sliding strike removes two. Each phase ends after five damage. Jump over ground waves or slide under the horizontal laser. The two arena platforms give extra space above ground-level attacks.
+
+Grades use a par time of course length in pixels divided by 330, plus 25 seconds in a boss act. S requires zero falls, a time under 110% of par, and in the campaign a golden fish count of at least 34% of all pickup positions. A requires zero falls under 150% of par. B allows up to two falls. C rewards a clear at any other pace.
+
+## Run and extend
+
+Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit the URL printed by Vite. For hosting, run `npm run build` and serve the contents of `dist/`. For a single offline HTML file use `npm run build:portable`. Site saves belong to their origin and do not transfer automatically between the file and a hosted game.
+
+- `src/tour/atlas.ts` holds world names, palettes and authored sequences. Even act IDs are open runs. Odd IDs end at the arena. The generator inserts flags at two phrase boundaries. H and D are hills and dives. L and C build circular loops and paired coils. F and B fork into water and cave systems. V is a wall vault. T is a cache tunnel. R is a launch ridge. S and G are regional hazards. Changing a sequence changes the pickup indices, so migrate or bump the save key if reordering released acts.
+- `course.ts` builds continuous paths and moving solids in logical pixels. Position is positive downwards. FixedClock advances at 60 Hz with four physical substeps. The controller uses pixels per second and swept contact. Projectile deltas are per tick. `combat.ts` defines the three-phase attack sequences. `run.ts` owns scoring, damage, shooting, checkpoint rollback and results.
+- `TourScene.ts` owns device events, audio, overlays and cleanup. `view.ts` composites the scene with nearest-neighbour sampling on a 512 × 290 surface, then presents it as one Phaser texture with speed-sensitive scale. WebGL is selected when available with a Canvas fallback. The game culls off-screen content and reuses terrain strips and projectile and particle slots.
+- `progress.ts` validates `pebble.tour.v1`. A flag captures the items, broken seals, robot defeats and score. Retries restore that snapshot and preserve the elapsed clock and falls. Temporary powers expire. The map shows the best rank and time per mode. Blocked storage limits progress to this page.
+- `music.ts` synthesizes the six 16-bar arrangements on first use. Bass roots and hooks are semitone offsets. `Score` caches the rendered buffers. For visual work edit `landmarks.ts`, `backdrop.ts`, `wardens.ts` and `pixel.ts`. The source and provenance of the landscape sheet are in the [asset manifest](../ASSET_LICENSES.md).
+
+## Verification
+
+Run `npm run check`, `npm run test:e2e`, `npm run build:portable` and `npm run test:portable`. The Tour unit suite steers through every act with normal inputs. It also checks the lower paths, dash, aerial fire, wall jumps, save validation, rollback and six PCM loops. The browser tests cover mode selection, aiming controls, saving, time trial isolation and changing orientation. A steady 60 FPS is a performance target. Software-emulated WebGL and synthetic inputs cannot establish real-device performance or physical controller feel.

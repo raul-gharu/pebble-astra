@@ -1,3 +1,4 @@
+import worlds from "../tour/worlds.webp";
 import { localAsset } from "../assets/url";
 import meta from "../render/clips.json";
 import poses from "../render/poses.png";
@@ -9,6 +10,7 @@ export class BootScene extends Scene {
     super(SCENE.boot);
   }
   preload() {
+    this.load.image("worlds", worlds);
     this.load.spritesheet("movement", poses, {
       frameWidth: meta.cell,
       frameHeight: meta.cell,
@@ -19,7 +21,7 @@ export class BootScene extends Scene {
   }
   create() {
     const status = document.querySelector<HTMLElement>("#status")!;
-    const failed = [...Object.keys(images), "movement"].filter(
+    const failed = [...Object.keys(images), "movement", "worlds"].filter(
       (id) => !this.textures.exists(id),
     );
     if (failed.length) {

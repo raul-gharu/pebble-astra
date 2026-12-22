@@ -1,3 +1,5 @@
+import { soundtrack } from "../tour/music";
+type Song = Cue | `tour${number}`;
 import { localAsset } from "../assets/url";
 import { tracks, type Cue } from "../assets/registry";
 import { firstLevel } from "../levels/registry";
@@ -12,8 +14,8 @@ class Score {
   private music?: GainNode;
   private fx?: GainNode;
   private effects?: Effects;
-  private cache = new Map<Cue, Promise<AudioBuffer | undefined>>();
-  private cue: Cue | null = null;
+  private cache = new Map<Song, Promise<AudioBuffer | undefined>>();
+  private cue: Song | null = null;
   private source: AudioBufferSourceNode | undefined;
   private paused = false;
   private away = false;
@@ -77,20 +79,22 @@ class Score {
     this.prefs = p;
     this.volume();
   }
-  private load(id: Cue) {
+  private load(id: Song) {
     const c = this.ctx!;
     let task = this.cache.get(id);
     if (!task) {
-      task = fetch(localAsset(tracks[id]))
-        .then(async (r) => {
-          if (!r.ok) throw Error("Missing cue " + id);
-          return c.decodeAudioData(await r.arrayBuffer());
-        })
-        .catch(() => {
-          this.cache.delete(id);
-          console.warn("Music unavailable", id);
-          return undefined;
-        });
+      task = id.startsWith("tour")
+        ? Promise.resolve(soundtrack(c, Number(id.slice(4))))
+        : fetch(localAsset(tracks[id as Cue]))
+            .then(async (r) => {
+              if (!r.ok) throw Error("Missing cue " + id);
+              return c.decodeAudioData(await r.arrayBuffer());
+            })
+            .catch(() => {
+              this.cache.delete(id);
+              console.warn("Music unavailable", id);
+              return undefined;
+            });
       this.cache.set(id, task);
     }
     return task;
@@ -107,7 +111,11 @@ class Score {
         return;
       const s = (this.source = ctx.createBufferSource());
       s.buffer = clip;
-      s.loop = id === "title" || id === "boss" || id === firstLevel.music;
+      s.loop =
+        id.startsWith("tour") ||
+        id === "title" ||
+        id === "boss" ||
+        id === firstLevel.music;
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.035);
@@ -119,7 +127,7 @@ class Score {
       s.start();
     });
   }
-  select(cue: Cue | null) {
+  select(cue: Song | null) {
     if (this.cue === cue) return;
     this.cue = cue;
     this.source?.stop();
@@ -166,7 +174,9 @@ class Score {
         !!this.prefs.master,
     );
   }
-  skid(play:boolean){this.effects?.slide(play&&!!this.prefs?.master&&!!this.prefs.sfx)}
+  skid(play: boolean) {
+    this.effects?.slide(play && !!this.prefs?.master && !!this.prefs.sfx);
+  }
   reset() {
     this.select(null);
     this.effects?.clear();

@@ -2,11 +2,25 @@
 
 **[Play Pebble the Penguin now](https://pebble-astra.wellmap28.chatgpt.site)**
 
-The game opens directly in your browser. No download or sign-in required. Choose **New Game** to explore Frostfall Coast. Your progress stays in this browser on this device.
+Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve acts on the illustrated map. **Time Trial** keeps separate personal bests on this device. The game runs in the browser without an account.
+
+[![Choose one of six worlds](docs/evidence/tour/world-map.png)](https://pebble-astra.wellmap28.chatgpt.site)
+
+## World Tour
+
+Move with **arrows** or **WASD**. Press **Space** to jump and release early for a shorter hop. Jump again against a wall to kick away. Hold **Shift** to slide, then release when the bar turns gold to dash. Press Shift in the air to dive.
+
+Hold **X** or **J** for unlimited fire. Aim with the movement keys. On a controller use **RT** to shoot and the right stick to aim independently. On a phone, drag **Fire** to aim. The controller's south and west buttons jump and slide by default. Use **Esc**, **P**, Start or the pause icon to pause, change settings or return to the title.
+
+Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Every second act ends at a mechanical guardian. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
+
+Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
+
+## Classic · Frostfall Coast
 
 Move with **WASD or the arrow keys**. Press **Space** to jump, hold **Shift** while running to slide or press it in the air to dive. **Esc** pauses. On a phone, drag the joystick to steer and use your other thumb for **Jump** and **Slide**. Tap **Pause → Use D-pad → Resume** for an eight-way pad. Slide between directions without lifting your thumb. Use **Easy** for five hearts, unlimited lives and checkpoint restarts. Standard starts with three hearts and five lives. Both modes return you to the last checkpoint with full hearts. After reaching a flag, spending your last Standard life gives you five fresh lives at that flag.
 
-Choose **New Game**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
+Choose **Classic**, then **Standard** or **Easy**. Follow any route across Frostfall Coast, chase Captain Blubber to the harbour and win back the island’s stones. The run is playable through results. The 18-second opening plays in full the first time. You can pause it, skip later viewings or use **Continue** to resume a saved run directly.
 
 Four flags refill your hearts. Look for the first before the lagoon and the second after the first loop. The next two guard the later stretches of the coast. The diamonds on the progress bar turn gold as you pass each flag. Before the first flag, losing all five Standard lives ends the run.
 

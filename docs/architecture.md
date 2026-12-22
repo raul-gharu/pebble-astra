@@ -1,12 +1,14 @@
 # Game architecture
 
-`src/main.ts` owns one Phaser 4.3 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. The browser Web Audio graph is independent of Phaser’s mixer.
+See [World Tour](world-tour.md) for the new campaign. The Frostfall details below apply to Classic.
+
+`src/main.ts` owns one Phaser 3.90 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. The browser Web Audio graph is independent of Phaser’s mixer.
 
 1. BootScene loads local textures using paths from the registry relative to Vite's base. A failed texture keeps the title closed and reports its key with recovery instructions.
 2. TitleScene composes the preview layers, ledge, title portrait and wordmark. CoastPreviewScene reuses the coast without the title foreground. The preview remains available separately from the playable map.
 3. The title and panorama mount native controls through `src/ui/menu.ts`. The scene shutdown handler releases the update listener, keyboard handler and DOM children. The same settings and save service is available across scenes. Vite disposes the game on module replacement.
 
-Rendering uses Phaser's [scene lifecycle](https://docs.phaser.io/api-documentation/class/scene) and the rounded pixel-art mode documented in the installed Phaser 4 Pixel Art Guide. Only cosmetic motion depends on render delta. The engine has its own Vite chunk for caching.
+Rendering uses Phaser's [scene lifecycle](https://docs.phaser.io/api-documentation/class/scene) and the rounded pixel-art mode documented in Phaser's render configuration. Only cosmetic motion depends on render delta. The engine has its own Vite chunk for caching.
 
 ## Phase 2 simulation
 
@@ -42,7 +44,7 @@ In Auto, `src/render/quality.ts` starts at high detail. It measures 60 active fr
 
 ## Phase 7 presentation
 
-On New Game, the menu passes the new Run to IntroScene. It remains stationary until the opening finishes. A monotonic clock drives four 4.5-second panels. Pause and visibility loss exclude background time. A completed first viewing writes a versioned boolean in its own storage entry. Continue restores directly in RunScene. Choosing to replace an existing run commits the new snapshot on entry to playable action. An interruption during the opening leaves the previous playable save in place.
+On Classic, the menu passes the new Run to IntroScene. It remains stationary until the opening finishes. A monotonic clock drives four 4.5-second panels. Pause and visibility loss exclude background time. A completed first viewing writes a versioned boolean in its own storage entry. Continue restores directly in RunScene. Choosing to replace an existing run commits the new snapshot on entry to playable action. An interruption during the opening leaves the previous playable save in place.
 
 The input adapter translates typed bindings into the existing action snapshot. The controller continues to own slide clearance, dive limits and movement. The joystick uses a single captured pointer while the action buttons track their own pointer IDs. The joystick listens for releases across the window and checks remaining touch targets on touch end or cancellation in case the browser dropped pointer events. The D-pad captures each pointer on the whole cross. Its eight sectors set horizontal and vertical bindings together so a single drag can move through diagonals. The centre releases both axes. Loss of capture clears the relevant input. Disconnect, pause and orientation changes clear held state. Gamepad gameplay resumes from neutral. Menus keep a fixed mapping so changing a gameplay button cannot strand a player on the settings screen.
 

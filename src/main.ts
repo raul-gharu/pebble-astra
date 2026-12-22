@@ -1,4 +1,4 @@
-import {TourScene} from "./tour/TourScene";
+import { TourScene } from "./tour/TourScene";
 import { IntroScene } from "./scenes/IntroScene";
 import { RunScene } from "./scenes/RunScene";
 import { AUTO, Game } from "phaser";
@@ -16,7 +16,14 @@ const game = new Game({
   backgroundColor: "#58c9ef",
   render: { pixelArt: true },
   audio: { noAudio: true },
-  scene: [BootScene, TitleScene, CoastPreviewScene, IntroScene, RunScene,TourScene],
+  scene: [
+    BootScene,
+    TitleScene,
+    CoastPreviewScene,
+    IntroScene,
+    RunScene,
+    TourScene,
+  ],
   callbacks: {
     postBoot: ({ canvas }) => {
       canvas.setAttribute("aria-hidden", "true");

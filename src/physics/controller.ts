@@ -397,9 +397,15 @@ export class Player {
         return;
       }
       this.p = plus(plus(this.p, delta, hit.u), hit.n, hit.push + P.skin);
-      if(this.wallJumps && hit.block && !hit.block.oneWay && Math.abs(hit.n.x)>.95 && !this.swimming){
-        this.wall=Math.sign(hit.n.x);
-        this.wallTime=.11;
+      if (
+        this.wallJumps &&
+        hit.block &&
+        !hit.block.oneWay &&
+        Math.abs(hit.n.x) > 0.95 &&
+        !this.swimming
+      ) {
+        this.wall = Math.sign(hit.n.x);
+        this.wallTime = 0.11;
       }
       const obstacle = moving(hit.block, now, remaining);
       remaining *= 1 - hit.u;
@@ -457,10 +463,10 @@ export class Player {
     this.queued = 0;
     return true;
   }
-  launch(vy:number, vx=this.v.x) {
+  launch(vy: number, vx = this.v.x) {
     this.rebound();
-    this.wallTime=this.queued=0;
-    this.v=cap({x:vx,y:vy},P.limit);
+    this.wallTime = this.queued = 0;
+    this.v = cap({ x: vx, y: vy }, P.limit);
   }
   rebound() {
     this.leave("bounce");
@@ -481,14 +487,19 @@ export class Player {
       this.water(a, h);
       if (this.ground)
         this.resize(a.slide && Math.abs(this.speed) >= P.slideMin);
-      this.wallTime=Math.max(0,this.wallTime-h);
-      if (this.wallTime>0 && !this.ground && !this.swimming && this.queued>0){
-        this.facing=this.wall;
-        this.v={x:this.wall*232,y:-415};
-        this.wallTime=this.grace=this.queued=0;
-        this.jumpActive=true;
-        this.dive=false;
-        this.lastEvent="wall";
+      this.wallTime = Math.max(0, this.wallTime - h);
+      if (
+        this.wallTime > 0 &&
+        !this.ground &&
+        !this.swimming &&
+        this.queued > 0
+      ) {
+        this.facing = this.wall;
+        this.v = { x: this.wall * 232, y: -415 };
+        this.wallTime = this.grace = this.queued = 0;
+        this.jumpActive = true;
+        this.dive = false;
+        this.lastEvent = "wall";
       }
       const canJump = this.ground || this.grace > 1e-8;
       if (!this.swimming && canJump && this.queued > 0) this.jump();

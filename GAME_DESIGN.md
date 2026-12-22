@@ -1,6 +1,10 @@
 # Pebble the Penguin — Game design and engineering specification
 
-**Version:** 1.0 · **Scope:** one polished browser-game vertical slice · **Status:** design baseline, not implemented
+## World Tour update
+
+The new user brief adds a second campaign with six selectable worlds, two acts each, original pixel art, charged dashes, wall jumps, an eight-direction arcade pistol, local grades and time trials. Phaser 3.90 hosts both modes. [World Tour](docs/world-tour.md) defines the new campaign. Its defaults are five hearts, unlimited checkpoint retries, independent best times and an Act 2 boss with three phases. The public site serves both campaigns.
+
+The original design below documents the Classic baseline. Later Frostfall amendments and the World Tour brief supersede earlier scope, engine, save and hosting limits where applicable.
 
 ## 1. Product vision and scope
 

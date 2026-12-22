@@ -1,6 +1,8 @@
 # Playing Frostfall Coast
 
-Pick **New Game** on the title screen. A second confirmation protects an unfinished run if one exists. **Continue** keeps its mode. Use **View coast** to visit the scenery without changing your run.
+See [World Tour](world-tour.md) for the new campaign. The Frostfall details below apply to Classic.
+
+Pick **Classic** on the title screen. A second confirmation protects an unfinished run if one exists. **Continue** keeps its mode. Use **View coast** to visit the scenery without changing your run.
 
 ![The first route choice](evidence/phase4/fork.png)
 
@@ -25,7 +27,7 @@ Both modes restore the last flag’s score, time, items and enemies with full he
 
 ## Opening and controls
 
-The first opening is four scenes of 4.5 seconds each. The active run clock starts after the story. Pause or resume using Escape, P, Start or the story button. Finishing the opening stores the separate `pebble.intro.v1` flag. Later New Games show **Skip**. Returning to an unfinished run, retrying and restarting enter play directly. Losing storage access can make the first viewing repeat on a later visit.
+The first opening is four scenes of 4.5 seconds each. The active run clock starts after the story. Pause or resume using Escape, P, Start or the story button. Finishing the opening stores the separate `pebble.intro.v1` flag. Later Classics show **Skip**. Returning to an unfinished run, retrying and restarting enter play directly. Losing storage access can make the first viewing repeat on a later visit.
 
 In **Settings → Controls**, choose **Keyboard** or **Gamepad**, select one of seven actions and press a new key or button. Assigning an occupied input swaps the two actions. Reset defaults restores the selected device. Escape cancels assignment. Arrows and Escape are always available in play. Menus retain Tab and Enter, or the D-pad, south to choose and east to go back. The left stick keeps a 22% deadzone. Disconnecting a controller pauses play. Release held controls before resuming.
 
