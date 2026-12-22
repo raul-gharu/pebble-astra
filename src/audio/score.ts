@@ -166,6 +166,7 @@ class Score {
         !!this.prefs.master,
     );
   }
+  skid(play:boolean){this.effects?.slide(play&&!!this.prefs?.master&&!!this.prefs.sfx)}
   reset() {
     this.select(null);
     this.effects?.clear();

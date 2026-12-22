@@ -30,7 +30,7 @@ try {
   await page.goto(
     pathToFileURL(argv[2] ?? "portable/Pebble-the-Penguin.html").href,
   );
-  await button("New Game").click();
+  await button("Classic").click();
   await page.getByRole("button", { name: /^Easy/ }).click();
   await button("Pause").waitFor({ timeout: 45000 });
   await page.keyboard.down("ArrowRight");

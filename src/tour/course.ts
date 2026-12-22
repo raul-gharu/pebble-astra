@@ -1,0 +1,158 @@
+import {Path,Terrain,frame,type Block,type Box} from "../physics/surfaces.ts";
+import {floor,track} from "../levels/frostfall-coast/geometry.ts";
+import {region} from "./atlas.ts";
+import type {Vec} from "../physics/math.ts";
+
+export type Loot="fish"|"triple"|"rapid"|"shield"|"heart"|"pearl";
+export type Kind="scout"|"wing"|"sentry"|"guard"|"sub"|"hunter";
+export type Fixture= "spring"|"boost"|"grate"|"fan"|"belt"|"jet"|"beam"|"spikes"|"wall"|"crate"|"arch";
+type Feature=Box & {kind:Fixture;block?:Block};
+type Loop=Vec & {r:number;coil:boolean};
+type Lake={start:number;end:number;water:number;bed:Path;wet:boolean};
+const end=(p:Path)=>{const e=p.edges.at(-1)!;return frame(e,e.length).point};
+function incline(path:Path,r:number,a:number,l:number){
+ path.arc(r,-a).line(l,"ice").arc(r,a);
+}
+export function course(id:number){
+ const w=id>>1, route=region(id).routes[id%2]!;
+ const main=new Path("tour",0,0),paths=[main],blocks:Block[]=[], lakes:Lake[]=[],loops:Loop[]=[], features:Feature[]=[],water:Box[]=[];
+ const loot:(Vec&{kind:Loot})[]=[],enemies:(Vec&{kind:Kind})[]=[],hints:(Vec&{label:string})[]=[],flags:number[]=[];
+ const item=(x:number,y:number,kind:Loot="fish")=>loot.push({x,y,kind});
+ const school=(x:number,y:number,n:number,h=0)=>{for(let i=0;i<n;i++)item(x+i*30,y-Math.sin(Math.PI*i/(n-1))*h)};
+ const bot=(x:number,y:number,kind:Kind)=>enemies.push({x,y,kind});
+ const feature=(kind:Fixture,x:number,y:number,width=32,h=12)=>features.push({x,y,w:width,h,kind});
+ const hint=(x:number,label:string,y=0)=>hints.push({x,y,label});
+ function block(x:number,y:number,width:number,h:number,options:Partial<Block>={}){
+  const b={id:"deck"+blocks.length,x,y,w:width,h,...options};
+  blocks.push(b);return b;
+ }
+ function crack(x:number,y:number,kind:"wall"|"crate"){
+  const b=block(x,y,kind==="wall"?26:28,kind==="wall"?78:28);
+  features.push({...b,kind,block:b});
+ }
+ const land=(n:number)=>main.line(n,w===0||w===3?"ice":"rock");
+ const species:Kind[]=["scout","sub","sentry","hunter","guard","wing"];
+ const local=species[w]!;
+ land(1210);
+ hint(55,"Fire with X or J  •  Hold to keep shooting");
+ school(170,-16,6,15);
+ bot(477,-15,"scout");
+ crack(662,-28,"crate"); item(695,-19,"triple");
+ hint(745,"Hold Slide to charge  •  Release to dash");
+ school(795,-18,6,40); feature("boost",1035,-7,58,7);
+ const startX=()=>Math.round(end(main).x);
+ let forks=0;
+ for(const [i,k] of [...route].entries()){
+   if(i===Math.floor(route.length/3)||i===Math.floor(2*route.length/3)){
+    flags.push(startX()+90);land(270);
+   }
+   const x=startX();
+   switch(k){
+    case "L":case "C":{
+     const coil=k==="C";
+     hint(x,coil?"Double helix  •  Hold right":"Keep running down the ice");
+     land(110); main.arc(290,-.57).line(330,"ice").arc(180,.57).line(160,"ice");
+     for(let n=0;n<(coil?2:1);n++){
+      const a=end(main),r=coil?62+10*n:76;
+      loops.push({...a,r,coil});
+      for(let j=1;j<=12;j++){const t=Math.PI*2*j/13;item(a.x+(r-14)*Math.sin(t),a.y-r+(r-14)*Math.cos(t))}
+      main.arc(r,Math.PI*2,"ice","loop").line(n===0&&coil?205:200,"ice");
+     }
+     main.arc(180,.57).line(330,"ice").arc(290,-.57);land(260);
+     break;
+    }
+    case "D":case "H":{
+      const a=k==="H"?-.32:.54;
+      incline(main,230,a,k==="H"?185:290);land(170);
+      incline(main,230,-a,k==="H"?185:290);land(410);
+      const tail=startX();bot(tail-183,-15,i%2?"guard":"scout");
+      break;
+    }
+    case "F":case "B":{
+      const wet=k==="F"||w===1; const length=wet?2940:2370;
+      const b=new Path("channel"+forks++,x,0);
+      incline(b,140,.39,448);
+      const width=end(b).x-x,depth=end(b).y;
+      b.line(length-2*width,"rock");incline(b,140,-.39,448);
+      paths.push(b);lakes.push({start:x,end:x+length,water:65,bed:b,wet});
+      if(wet)water.push({x,y:65,w:length,h:depth+10});
+      hint(x+110,wet?"Jump for the ridge  •  Down for the reef":"Jump for the ridge  •  Down for the cave");
+      feature("grate",x+339,0,228,20);
+      for(let j=0;j<6;j++){
+        const u=x+300+j*285,v=-54-(j===1||j===2?48:j===4?24:0);
+        block(u,v,202,16,{oneWay:true,...(!wet&&j%2?{cycle:305}:{})});
+        school(u+16,v-18,6,10);
+        if(j===2)item(u+74,v-51,"pearl");
+        if(j===4)bot(u+95,v-16,"scout");
+      }
+      school(x+665,depth-18,7,35);
+      for(let j=0;j<3;j++)bot(x+910+j*360,depth-(wet?58:15),wet?"sub":"guard");
+      item(x+1180,depth-22,"rapid");item(x+1540,depth-22,"heart");
+      for(let r=0;r<2;r++){
+        school(x+970+r*640,-19,7,44);bot(x+860+660*r,-15,r?"sentry":"scout");
+      }
+      if(w===1)feature("jet",x+600,100,length-1250,50);
+      if(!wet){feature("spring",x+1320,depth-12);block(x+1410,depth-75,200,16,{oneWay:true});}
+      land(length+180);break;
+    }
+    case "V":{
+      hint(x,"Spring up  •  Jump off walls for the vault");
+      feature("spring",x+230,-12);
+      block(x+422,-186,24,122);block(x+542,-270,24,202);
+      block(x+322,-184,100,15,{oneWay:true});
+      block(x+566,-227,212,16,{oneWay:true});
+      school(x+335,-203,3);item(x+586,-250,"pearl");item(x+644,-255,"shield");
+      block(x+785,-112,164,16,{oneWay:true,motion:{period:2.8,travel:{x:0,y:56}}});
+      bot(x+925,-15,"hunter");school(x+375,-19,6);
+      feature("spring",x+1130,-12);school(x+1175,-104,7,54);
+      block(x+1370,-88,325,16,{oneWay:true});item(x+1480,-111,"rapid");
+      bot(x+1570,-113,"wing");land(1890);break;
+    }
+    case "T":{
+      hint(x,"Break the blue seal to find the cache");
+      feature("spring",x+175,-12);
+      block(x+366,-87,792,20,{oneWay:true});
+      crack(x+496,-165,"wall");block(x+496,-182,455,17,{oneWay:true});
+      item(x+628,-108,"pearl");school(x+687,-108,7);item(x+919,-109,"triple");
+      feature("arch",x+523,-166,428,79);
+      bot(x+635,-15,"guard");school(x+820,-18,7);
+      hint(x+1140,"Slide under  •  Or jump over");
+      block(x+1420,-54,243,35);school(x+1455,-9,6);
+      land(1910);break;
+    }
+    case "R":{
+      hint(x,"Ride the launch pads");feature("boost",x+106,-7,55,7);
+      feature("spring",x+380,-12);school(x+490,-95,8,66);
+      for(let j=0;j<4;j++)block(x+651+j*224,-95+j*13,165,16,{oneWay:true,cycle:330});
+      bot(x+953,-15,"sentry");bot(x+1530,-15,"scout");item(x+1024,-114,"shield");
+      land(1830);break;
+    }
+    case "S":case "G":{
+      const mode:Fixture[]=["boost","jet","beam","fan","belt","beam"];
+      const sign=["Ride the blue ice","Catch the island updraft","Jump the cargo scanners","Ride the snow squall","Watch the furnace vents","Slip between the lasers"];
+      hint(x,sign[w]!);
+      for(let j=0;j<4;j++){
+        const px=x+320+485*j;
+        feature(mode[w]!,px,-8,w===4?298:80,8);
+        if(w===4||w===5||k==="G")feature("spikes",px+100,-13,32,13);
+        bot(px+246,local==="wing"?-70:-15,local);school(px+33,-22,6,60);
+        if(w===1||w===3){block(px+154,-98,240,18,{oneWay:true});item(px+274,-119,j===2?"pearl":"fish");}
+      }
+      land(2320);break;
+    }
+    default: throw Error("Unknown section "+k);
+   }
+ }
+ const finish=startX()+360;
+ land(940);
+ if(id%2){block(finish+102,-68,74,12,{oneWay:true});block(finish+311,-68,74,12,{oneWay:true})}
+ const landEdges=main.edges.filter(e=>e.branch!=="loop");
+ const height=(x:number)=>floor(x,landEdges);
+ for(let x=1300;x<finish-115;x+=60){
+   const y=height(x);
+   if(Math.abs(y)>2 && !loops.some(l=>Math.abs(x-l.x)<95))item(x,y-19);
+ }
+ const terrain=new Terrain(paths,blocks,water);
+ return {id,w,terrain,features,lakes,loot,enemies,loops,blocks,flags,hints,finish,height,contact:(x:number)=>track(x,landEdges)};
+}
+export type Course=ReturnType<typeof course>;

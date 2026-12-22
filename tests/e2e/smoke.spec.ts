@@ -47,7 +47,7 @@ test("boot, keyboard navigation, motion and repeated scene changes", async ({
   }
   await expect(title).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator("button")).toHaveCount(4);
+  await expect(page.locator("button")).toHaveCount(5);
   expect(faults).toEqual([]);
 });
 test.describe("touch viewport", () => {

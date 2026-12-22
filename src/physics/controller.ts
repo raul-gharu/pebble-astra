@@ -51,6 +51,9 @@ export class Player {
   hurt = 0;
   hearts = 3;
   lastEvent = "";
+  wallJumps = false;
+  private wall = 0;
+  private wallTime = 0;
   private grace = 0;
   private crestTime = 0;
   private queued = 0;
@@ -78,6 +81,7 @@ export class Player {
   }
   private attach(c: Contact, speed: number, time: number) {
     this.skimming = false;
+    this.wallTime = 0;
     this.ground = c;
     this.p = centre(c, this.radius, time);
     this.speed = clamp(speed, -P.limit, P.limit);
@@ -108,6 +112,7 @@ export class Player {
         if (
           "top" in item &&
           item.block !== this.ground?.surface.block &&
+          !item.block.broken &&
           !item.block.oneWay &&
           distance(target, at(item.block, this.time)) < next - P.skin
         )
@@ -392,6 +397,10 @@ export class Player {
         return;
       }
       this.p = plus(plus(this.p, delta, hit.u), hit.n, hit.push + P.skin);
+      if(this.wallJumps && hit.block && !hit.block.oneWay && Math.abs(hit.n.x)>.95 && !this.swimming){
+        this.wall=Math.sign(hit.n.x);
+        this.wallTime=.11;
+      }
       const obstacle = moving(hit.block, now, remaining);
       remaining *= 1 - hit.u;
       const relative = diff(this.v, obstacle);
@@ -448,6 +457,11 @@ export class Player {
     this.queued = 0;
     return true;
   }
+  launch(vy:number, vx=this.v.x) {
+    this.rebound();
+    this.wallTime=this.queued=0;
+    this.v=cap({x:vx,y:vy},P.limit);
+  }
   rebound() {
     this.leave("bounce");
     this.v.y = -285;
@@ -467,6 +481,15 @@ export class Player {
       this.water(a, h);
       if (this.ground)
         this.resize(a.slide && Math.abs(this.speed) >= P.slideMin);
+      this.wallTime=Math.max(0,this.wallTime-h);
+      if (this.wallTime>0 && !this.ground && !this.swimming && this.queued>0){
+        this.facing=this.wall;
+        this.v={x:this.wall*232,y:-415};
+        this.wallTime=this.grace=this.queued=0;
+        this.jumpActive=true;
+        this.dive=false;
+        this.lastEvent="wall";
+      }
       const canJump = this.ground || this.grace > 1e-8;
       if (!this.swimming && canJump && this.queued > 0) this.jump();
       else if (

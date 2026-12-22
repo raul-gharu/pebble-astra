@@ -2,6 +2,10 @@
 // start, duration, initial and final Hz, amplitude and amount of filtered noise.
 type Stroke = [number, number, number, number, number, number?];
 const sounds: Record<string, Stroke[]> = {
+  fire:[[0,.09,1360,166,.24,.23],[.012,.07,320,94,.16]],
+  spring:[[0,.16,190,876,.29],[.056,.2,425,1180,.14]],
+  charge:[[0,.24,287,1230,.17],[.11,.13,790,1540,.16]],
+  boost:[[0,.23,680,133,.36,.47],[.04,.3,214,65,.24]],
   gem: [
     [0, 0.18, 988, 991, 0.32],
     [0.034, 0.22, 1481, 1483, 0.18],
@@ -76,6 +80,7 @@ const sounds: Record<string, Stroke[]> = {
   scrape: [[0, 0.72, 120, 135, 0.25, 1]],
 };
 export type Effect =
+  | "fire" | "boost" | "spring" | "charge"
   | "gem"
   | "jump"
   | "dive"

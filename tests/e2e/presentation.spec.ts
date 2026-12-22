@@ -56,9 +56,9 @@ test("opening locks first skip, pauses on blur, then offers replay skip with one
   const cues = () =>
     page.evaluate(() => (window as unknown as Probe).probe.list);
   await page.goto("/");
-  await expect(button(page, "New Game")).toBeVisible();
+  await expect(button(page, "Classic")).toBeVisible();
   expect(await cues()).toEqual([]);
-  await tap(page, "New Game");
+  await tap(page, "Classic");
   await expect.poll(cues, { timeout: 10000 }).toEqual([32]);
   await expect
     .poll(async () => Number((await state())[1]), { timeout: 10000 })
@@ -114,7 +114,7 @@ test("opening locks first skip, pauses on blur, then offers replay skip with one
     await page.evaluate(() => (window as unknown as Probe).probe.effects),
   ).toBeGreaterThan(0);
   await page.reload();
-  await tap(page, "New Game");
+  await tap(page, "Classic");
   await page.getByRole("button", { name: /^Standard/ }).click();
   await tap(page, "Replace run");
   await tap(page, "Skip");
@@ -170,7 +170,7 @@ test("rebind and reset both devices, change touch sides, steer and cancel", asyn
   await tap(page, "Opacity · 85%");
   await page.screenshot({ path: info.outputPath("controls.png") });
   await page.reload();
-  await tap(page, "New Game");
+  await tap(page, "Classic");
   await page.getByRole("button", { name: /^Easy/ }).click();
   const stick = page.locator(".stick");
   await expect(stick).toBeVisible({ timeout: 30000 });

@@ -11,6 +11,7 @@ export interface Water extends Box {
 export interface Block extends Box {
   id: string;
   oneWay?: boolean;
+  broken?: boolean;
   cycle?: number;
   motion?: { travel: Vec; period: number };
 }

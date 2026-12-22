@@ -14,7 +14,7 @@ test("Standard pause, save, reload, cancel replacement and Continue", async ({
   const faults: string[] = [];
   page.on("pageerror", (err) => faults.push(err.message));
   await page.goto("/");
-  await button(page, "New Game").click();
+  await button(page, "Classic").click();
   await page.getByRole("button", { name: /^Standard/ }).click();
   await expect(page.locator(".lives")).toHaveText("×5", { timeout: 30000 });
   await page.keyboard.down("ArrowRight");
@@ -35,7 +35,7 @@ test("Standard pause, save, reload, cancel replacement and Continue", async ({
   await button(page, "Save & quit").click();
   await expect(button(page, "Continue")).toBeVisible();
   await page.reload();
-  await button(page, "New Game").click();
+  await button(page, "Classic").click();
   await page.getByRole("button", { name: /^Easy/ }).click();
   await button(page, "Keep saved run").click();
   await button(page, "Continue").click();
@@ -66,7 +66,7 @@ test("game over clears Continue and offers a fresh attempt", async ({
 }) => {
   test.setTimeout(100000);
   await page.goto("/");
-  await button(page, "New Game").click();
+  await button(page, "Classic").click();
   await page.getByRole("button", { name: /^Standard/ }).click();
   await expect(button(page, "Pause")).toBeVisible({ timeout: 30000 });
   for (let n = 0; n < 5; n++) {
@@ -81,7 +81,7 @@ test("game over clears Continue and offers a fresh attempt", async ({
   await button(page, "Pause").click();
   await button(page, "Save & quit").click();
   await button(page, "Save & quit").click();
-  await button(page, "New Game").click();
+  await button(page, "Classic").click();
   await page.getByRole("button", { name: /^Easy/ }).click();
   await button(page, "Replace run").click();
   await button(page, "Skip").click();
@@ -96,7 +96,7 @@ test.describe("touch gameplay", () => {
   }, info) => {
     test.setTimeout(100000);
     await page.goto("/");
-    await button(page, "New Game").tap();
+    await button(page, "Classic").tap();
     await page.getByRole("button", { name: /^Easy/ }).tap();
     await expect(page.locator(".hearts")).toHaveText("♥♥♥♥♥", {
       timeout: 30000,
@@ -138,7 +138,7 @@ for (const blocked of [false, true])
         blocked ? "unavailable" : "damaged",
       );
       await expect(button(page, "Continue")).toHaveCount(0);
-      await button(page, "New Game").click();
+      await button(page, "Classic").click();
       await page.getByRole("button", { name: /^Easy/ }).click();
       await expect(page.locator(".lives")).toHaveText("∞", { timeout: 30000 });
     },

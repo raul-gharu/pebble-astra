@@ -36,6 +36,7 @@ function showCoast(scene: Scene, title: boolean) {
     () => scene.scene.start(title ? SCENE.coast : SCENE.title),
     (game, intro) =>
       scene.scene.start(intro ? SCENE.intro : SCENE.run, { game }),
+ (options)=>scene.scene.start("tour",options),
   );
   let elapsed = 0;
   function animate(_time: number, delta: number) {

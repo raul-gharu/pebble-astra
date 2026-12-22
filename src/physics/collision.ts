@@ -168,6 +168,7 @@ export function sweep(
     if ("top" in item) {
       const b = item.block;
       if (
+        b.broken ||
         iceState(b, time) === "open" ||
         b === support?.block ||
         item.top === ignore

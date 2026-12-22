@@ -27,7 +27,7 @@
     "test:portable": "node scripts/verify-portable.mjs"
   },
   "dependencies": {
-    "phaser": "4.3.0"
+    "phaser": "3.90.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

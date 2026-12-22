@@ -1,3 +1,5 @@
+import {tourMenu} from "../tour/menu";
+import type {TourOptions} from "../tour/progress";
 import { firstLevel } from "../levels/registry";
 import { section } from "../levels/frostfall-coast/section";
 import type { Mode } from "../config/rules";
@@ -17,9 +19,10 @@ export function mountMenu(
   title: boolean,
   next: () => void,
   start: (game: Run, intro?: boolean) => void,
+  tour: (options:TourOptions)=>void,
 ) {
   const root = document.querySelector<HTMLElement>("#interface")!;
-  let page: "main" | "mode" | "confirm" | "settings" = "main";
+  let page: "main" | "mode" | "confirm" | "tour" | "settings" = "main";
   function choose() {
     page = "mode";
     const begin = (mode: Mode) => {
@@ -67,10 +70,10 @@ export function mountMenu(
             "primary",
           ),
         );
-      nav.append(button("New Game", choose, saves.saved ? "link" : "primary"));
+      nav.append(button("World Tour",()=>{ page="tour";tourMenu(root,show,tour) }, saves.saved?"link":"primary"));
       const more = document.createElement("div");
       more.className = "more";
-      more.append(
+      more.append(button("Classic",choose,"link"),
         button("View coast", next, "link"),
         button(
           "Settings",
