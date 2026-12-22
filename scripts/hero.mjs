@@ -4,7 +4,7 @@ import { PNG } from "pngjs";
 import { writeFileSync } from "node:fs";
 import meta from "../src/render/clips.json" with { type: "json" };
 const { columns, cell, clips } = meta;
-const page = sheet(columns * cell, 11 * cell),
+const page = sheet(columns * cell, 12 * cell),
   neck = [];
 const ink = "11213f",
   navy = "16345d",
@@ -34,8 +34,11 @@ for (const [name, [first, count]] of Object.entries(clips))
       b = cos(t),
       q = i / (count - 1);
     const run = ["walk", "jog", "sprint", "dash"].indexOf(name) + 1;
+    const up = name === "look",
+      down = name === "crouch",
+      coil = name === "coil";
     const swim = name === "swim" || name === "fast",
-      glide = name === "slide",
+      glide = name === "slide" || coil,
       tuck = name === "tuck",
       dive = name === "dive",
       low = glide || swim || dive || tuck;
@@ -129,15 +132,21 @@ for (const [name, [first, count]] of Object.entries(clips))
       o(u + (front ? 0 : 2), v + 1, rad - 2, rad - 3, shade);
       o(u + (front ? 0 : 3), v, rad - 3, rad - 4, white);
       if (front) o(u - 3, v, 4, 5, white);
+      // Twin sea-blue feathers, warm cheek and an ice-blue iris.
+      r(u - 5, v - rad + 3, 4, 1, "63c6eb");
+      r(u - 2, v - rad + 4, 2, 1, "89e9ff");
       const eyes = front ? [-4, 4] : [small ? 3 : 4];
       for (const k of eyes) {
         if (blink || (glide && i < 3)) {
           r(u + k - 2, v, 5, 1, ink);
           r(u + k - 1, v + (win ? -1 : 1), 3, 1, ink);
         } else {
-          o(u + k, v, 2, 3, ink);
-          r(u + k, v - 2, 1, 2, white);
-          r(u + k - 1, v + 1, 2, 1, blue);
+          const ey = v + (up ? -2 : down ? 1 : 0);
+          o(u + k, ey, 2, 3, ink);
+          r(u + k - 1, ey + 1, 3, 1, "28639a");
+          r(u + k, ey + 2, 2, 1, "65d9ef");
+          r(u + k - 1, ey - 2, 2, 2, white);
+          r(u + k + 1, ey, 1, 1, white);
           if (run >= 2 || dive || skid || edge)
             p(
               navy,
@@ -153,19 +162,29 @@ for (const [name, [first, count]] of Object.entries(clips))
         }
       }
       const z = u + (front ? 0 : rad - 1),
-        j = v + (front ? 4 : 2);
+        j = v + (front ? 4 : up ? -1 : 2);
       p(rust, z - 4, j, z, j - 2, z + 5, j, z + 1, j + 3, z - 3, j + 2);
       p(gold, z - 4, j, z, j - 2, z + 5, j, z, j + 1);
       r(z - 1, j - 1, 3, 1, "ffe990");
       if (wait || win || hurt || edge || name === "jump")
         o(z, j + 1, 2, 1, wine);
-      if (!front) r(u - 2, v + 3, 3, 1, "ffae91");
+      if (!front) {
+        r(u - 3, v + 2, 4, 2, "ffb799");
+        r(u - 4, v + 3, 2, 1, "ff8974");
+      } else
+        for (const side of [-1, 1]) r(u + side * 6 - 1, v + 3, 3, 1, "ff9885");
     }
     if (low) {
       const lift = tuck ? R(5 * (1 - q)) : 0,
-        stroke = swim ? R(3 * s) : glide || dive ? R(2 * b) : 0;
+        stroke = coil
+          ? R(2 * s)
+          : swim
+            ? R(3 * s)
+            : glide || dive
+              ? R(2 * b)
+              : 0;
       const hy = -3 - lift + R((dive ? 2 * q : 0) + s),
-        hx = 9 - lift;
+        hx = 9 - lift + (coil ? R(b) : 0);
       foot(-14, stroke - 1, true);
       o(-3, 0, 14, 7, ink);
       o(-3, -1, 13, 5, blue);
@@ -208,30 +227,36 @@ for (const [name, [first, count]] of Object.entries(clips))
         swim ? R(9 * s) + 5 : -3 - lift + R(2 * s),
       );
     } else {
-      const lean = run
-        ? R(run * 1.5)
-        : skid
-          ? -5
-          : edge
-            ? 5
-            : air
-              ? name === "jump"
-                ? 2
-                : 4
-              : hurt
-                ? -3
-                : 0;
-      const bob = run
-        ? -R(Math.abs(s) * 2)
-        : name === "land"
-          ? [1, 0, -1, -2][i]
-          : wait
-            ? R(b * 1.4)
-            : loss
-              ? R(q * 1.4)
-              : win
-                ? -R(2 * Math.abs(s))
-                : R(b);
+      const lean = up
+        ? -2 + R(s)
+        : down
+          ? 2 + R(s)
+          : run
+            ? R(run * 1.5)
+            : skid
+              ? -5
+              : edge
+                ? 5
+                : air
+                  ? name === "jump"
+                    ? 2
+                    : 4
+                  : hurt
+                    ? -3
+                    : 0;
+      const bob = down
+        ? 4 + R(b)
+        : run
+          ? -R(Math.abs(s) * 2)
+          : name === "land"
+            ? [1, 0, -1, -2][i]
+            : wait
+              ? R(b * 1.4)
+              : loss
+                ? R(q * 1.4)
+                : win
+                  ? -R(2 * Math.abs(s))
+                  : R(b);
       const hx = lean + (edge ? R(2 * s) : 0),
         hy = -8 + bob + (air ? R(q * 2) : 0);
       const reach = run
@@ -262,7 +287,7 @@ for (const [name, [first, count]] of Object.entries(clips))
       o(front ? 0 : 4, 2 + bob, 6, 7, white);
       if (run) p(navy, -1, 4, 4, 3, reach + 2, 10, reach - 2, 11);
       foot(reach, run ? 10 - R(5 * Math.max(0, -b)) : 10 - offset);
-      head(hx, hy);
+      head(hx, hy + (up ? -1 : 0));
       const u = R(lean / 2),
         v = -2 + bob;
       p(
@@ -298,6 +323,8 @@ for (const [name, [first, count]] of Object.entries(clips))
       r(u - 5, v - 1, 7, 1, pink);
       o(u - 8, v, 3, 2, red);
       r(u - 9, v - 1, 3, 1, pink);
+      r(u - 5, v + 1, 2, 2, "ffbd34");
+      r(u - 5, v + 1, 1, 1, "fff7a0");
       neck.push([u - 8, v]);
       if (front)
         for (const d of [-1, 1])

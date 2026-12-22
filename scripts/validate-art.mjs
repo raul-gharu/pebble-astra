@@ -40,9 +40,9 @@ const frames = atlas(
   meta.cell,
   meta.cell,
   meta.columns,
-  11,
+  12,
 );
-assert.equal(frames.length, 132);
+assert.equal(frames.length, 144);
 assert.equal(collars.length, frames.length);
 let count = 0;
 for (const [clip, [offset, length, ticks]] of Object.entries(meta.clips)) {
@@ -97,5 +97,5 @@ for (const [path, w, h, x, y] of [
   atlas("public/assets/" + path + ".png", w, h, x, y);
 }
 console.log(
-  "Verified 132 poses, 19 clips, scarf and foot anchors, robot, title, boss, shore, tile and HUD cells.",
+  "Verified 144 poses, 22 clips, scarf and foot anchors, robot, title, boss, shore, tile and HUD cells.",
 );

@@ -1,6 +1,6 @@
 import { Player } from "../physics/controller.ts";
 import { clamp, type Vec } from "../physics/math.ts";
-import { sweepBox } from "../physics/collision.ts";
+import { sweepBox, sweepEdge } from "../physics/collision.ts";
 import type { Actions } from "../input/actions.ts";
 import type { Effect } from "../audio/effects.ts";
 import { course, type Course } from "./course.ts";
@@ -71,6 +71,56 @@ export class TourRun {
   bestChain = 0;
   chain = 0;
   lastKill = -300;
+  kicks = 2;
+  stop = 0;
+
+  gait = 0;
+  gaze = 0;
+  idle = 0;
+  respawnGlow = 0;
+  private buffered: Actions | undefined;
+  private queuedShot: number | undefined;
+  readonly echoes: (Vec & {
+    age: number;
+    kind:
+      | "shell"
+      | "blast"
+      | "wake"
+      | "land"
+      | "points"
+      | "kick"
+      | "hit"
+      | "debris";
+    value: number;
+    vx: number;
+    vy: number;
+  })[] = [];
+  private effect(
+    pos: Vec,
+    kind: TourRun["echoes"][number]["kind"],
+    value = 0,
+    vx = 0,
+    vy = 0,
+  ) {
+    let q = this.echoes.find((o) => !o.age);
+    if (!q) {
+      if (this.echoes.length >= 72) return;
+      q = { x: 0, y: 0, age: 0, kind, value, vx, vy };
+      this.echoes.push(q);
+    }
+    Object.assign(q, { x: pos.x, y: pos.y, kind, value, vx, vy, age: 1 });
+  }
+  private scatter(pos: Vec) {
+    this.effect(pos, "blast");
+    for (let j = 0; j < 6; j++)
+      this.effect(
+        pos,
+        "debris",
+        j,
+        Math.sin(j * 2.39 + this.time) * 2.8,
+        -1.4 - j * 0.55,
+      );
+  }
   constructor(act: number, trial = false, resume?: Checkpoint) {
     this.map = course(act);
     this.trial = trial;
@@ -120,6 +170,13 @@ export class TourRun {
             b.move;
     }
     if (this.time < this.until) return this.notice;
+    if (
+      this.map.galleries.some(
+        (r) =>
+          !r.lit && this.player.p.x > r.x - 425 && this.player.p.x < r.x - 70,
+      )
+    )
+      return "Jump and shoot the bullseye";
     const x = this.player.p.x;
     if (
       this.map.features.some(
@@ -162,7 +219,17 @@ export class TourRun {
     });
     this.time = Math.max(this.time, c.ticks);
     this.boss = null;
-    this.dust.length = this.bullets.length = 0;
+    this.dust.length = this.bullets.length = this.echoes.length = 0;
+    this.kicks = 2;
+    this.stop = this.gaze = this.gait = this.idle = 0;
+    this.respawnGlow = c.falls ? 36 : 0;
+    this.buffered = undefined;
+    this.queuedShot = undefined;
+    this.lastKill = -300;
+    for (const g of this.map.galleries) {
+      g.lit = false;
+      for (const d of g.decks) d.broken = true;
+    }
     this.shield = false;
     this.gun = "standard";
     this.charge =
@@ -177,6 +244,7 @@ export class TourRun {
         0;
     const p = new Player(this.map.terrain, { x: 0, y: 0 });
     p.wallJumps = true;
+    p.tour = true;
     p.hearts = 5;
     p.spawn(this.map.contact(c.flag ? this.map.flags[c.flag - 1]! : 86));
     return p;
@@ -249,7 +317,28 @@ export class TourRun {
         this.time - this.lastKill < 100 ? Math.min(this.chain + 1, 5) : 1;
       this.lastKill = this.time;
       this.bestChain = Math.max(this.chain, this.bestChain);
-      this.points += this.chain * (Math.abs(this.player.v.x) > 325 ? 300 : 200);
+      const reward = this.chain * (Math.abs(this.player.v.x) > 325 ? 300 : 200);
+      this.points += reward;
+      this.scatter(b);
+      this.effect(b, "points", reward);
+      if (this.chain >= 2) {
+        this.stop = 2;
+        this.shake = Math.max(this.shake, 3);
+        this.events.push("chain");
+      }
+      // A rush at speed discharges into nearby machines once.
+      if (this.chain >= 2 && Math.abs(this.player.v.x) > 325) {
+        for (const other of this.bots)
+          if (other.life && close(other, b, 96)) {
+            other.life--;
+            other.flash = 7;
+            if (!other.life) {
+              this.points += 200;
+              this.effect(other, "points", 200);
+              this.scatter(other);
+            }
+          }
+      }
       if (this.chain >= 2) this.say("Rush combo ×" + this.chain);
     }
   }
@@ -297,10 +386,32 @@ export class TourRun {
         Math.sin(angle) * 14,
       );
     }
-    if (!p.ground && !p.swimming) {
-      p.v.x -= Math.cos(this.aim) * 13;
-      p.v.y -= Math.sin(this.aim) * 18;
-    }
+    const dx = Math.cos(this.aim),
+      dy = Math.sin(this.aim);
+    if (!p.swimming)
+      this.effect(
+        { x: p.p.x + dx * 10, y: p.p.y + dy * 10 - 3 },
+        "shell",
+        0,
+        -Math.sign(dx) * 1.15 + p.v.x / 115,
+        -2.6,
+      );
+    if (p.swimming) return;
+    // Firing against established motion pumps speed without turning.
+    const speed = p.ground ? p.speed : p.v.x;
+    if (speed * dx < -80 && !this.boss) {
+      const kick =
+        Math.sign(speed) * Math.min(42, Math.max(0, 710 - Math.abs(speed)));
+      if (p.ground) p.speed += kick;
+      else p.v.x += kick;
+      this.effect(p.p, "kick", p.facing);
+    } else if (!p.ground) p.v.x -= dx * 10;
+    if (!p.ground && dy > 0.65 && this.kicks && !p.dive) {
+      this.kicks--;
+      p.v.y = Math.max(-475, p.v.y - 148 * dy);
+      this.effect({ x: p.p.x, y: p.p.y + 16 }, "kick", 0);
+      this.events.push("kick");
+    } else if (!p.ground && dy < 0) p.v.y -= dy * 18;
   }
   private shots() {
     const p = this.player;
@@ -323,6 +434,16 @@ export class TourRun {
       if (s.hostile) {
         test(square(p.p, p.radius * 0.75), () => this.hurt());
       } else {
+        for (const relay of this.map.galleries) {
+          if (relay.lit || Math.abs(s.x - relay.x) > 52) continue;
+          test(relay, () => {
+            relay.lit = true;
+            for (const d of relay.decks) d.broken = false;
+            this.sparks(relay, "#8afff1", 18);
+            this.events.push("relay");
+            this.say("Sky route open  •  Ride the green pad");
+          });
+        }
         for (const bot of this.bots)
           if (bot.life && Math.abs(s.x - bot.x) < 48)
             test(square(bot, 14), () => this.hit(bot, 1, Math.sign(s.dx)));
@@ -331,6 +452,7 @@ export class TourRun {
           test(square(b, 29), () => {
             if (!b.open || b.flash) return;
             b.strike(1);
+            this.stop = 2;
             this.shake = 5;
             this.events.push("impact");
             if (!b.hp) this.win();
@@ -346,18 +468,31 @@ export class TourRun {
               this.sparks(s, "#68e7ff", 14);
             }
           });
-      for (const block of this.map.blocks)
-        if (
-          !block.oneWay &&
-          !block.broken &&
-          !this.map.features.some((f) => f.block === block)
-        )
-          test(block, () => {});
+      for (const block of this.map.obstacles(s.x))
+        if (!block.broken) test(block, () => {});
+      // Stop shots at the exact track surface before a target behind a crest.
+      // One-way decks and the painted inside of a loop remain permeable.
+      if (!s.hostile) {
+        const end = { x: s.x + s.dx, y: s.y + s.dy };
+        for (const edge of this.map.terrain.nearby(s, end, 3)) {
+          if ("top" in edge || edge.branch === "loop") continue;
+          const hit = sweepEdge(edge, s, v, 2);
+          if (hit && hit.u < t) {
+            t = hit.u;
+            touch = () => {};
+          }
+        }
+      }
       s.x += s.dx * t;
       s.y += s.dy * t;
       s.dy += s.gravity;
       if (touch) {
         s.age = 0;
+        if (!s.hostile) {
+          this.effect(s, "hit", Math.sign(s.dx));
+          if (!this.boss && Math.abs(s.x - p.p.x) < 200)
+            this.events.push("ping");
+        }
         touch();
         this.sparks(s, "#ffd04a", 4);
       }
@@ -366,8 +501,14 @@ export class TourRun {
   }
   private collect() {
     const p = this.player;
-    this.map.loot.forEach((o) => {
+    this.map.prizes(p.p.x).forEach((o) => {
       const i = o.slot;
+      if (
+        this.map.galleries.some(
+          (r) => !r.lit && i >= r.prize && i < r.prize + 6,
+        )
+      )
+        return;
       if (o.kind === "heart" && p.hearts === 5) return;
       if (!close(o, p.p, 20) || this.taken.has(i)) return;
       this.taken.add(i);
@@ -385,6 +526,7 @@ export class TourRun {
         this.say("Heart restored");
       } else if (o.kind === "pearl") {
         this.points += 1250;
+        this.effect(o, "points", 1500);
         this.say("Secret pearl  +1500");
       } else if (o.kind === "shield") {
         this.shield = true;
@@ -488,12 +630,60 @@ export class TourRun {
       )
         this.hurt();
     }
+    for (const r of this.map.galleries) {
+      if (!r.lit || this.springLock) continue;
+      if (p.p.x >= r.x - 18 && p.p.x < r.x + 52 && Math.abs(p.p.y + 70) < 26) {
+        p.launch(-608, 378);
+        this.springLock = 28;
+        this.events.push("relay");
+        this.sparks(p.p, "#62ffdd", 14);
+      } else if (
+        p.ground?.surface.block === r.decks[3] &&
+        p.p.x > r.decks[3]!.x + 115
+      ) {
+        p.speed = Math.max(696, p.speed);
+        this.dash = 24;
+        this.springLock = 45;
+        this.events.push("boost");
+      }
+    }
+    const fall = p.ground ? 0 : p.v.y;
     p.lastEvent = "";
     p.step(this.dash ? { ...a, slide: true } : a);
+    if (p.ground) {
+      this.kicks = 2;
+      if (fall > 205) {
+        this.effect({ x: p.p.x, y: p.p.y + p.radius }, "land");
+        this.sparks(
+          { x: p.p.x, y: p.p.y + p.radius },
+          this.map.w === 1 ? "#ffdf8f" : "#bbebff",
+          fall > 350 ? 11 : 5,
+        );
+        this.events.push("land");
+        if (fall > 490) this.shake = Math.max(this.shake, 3);
+      }
+      if (!p.sliding && Math.abs(p.speed) > 65) {
+        this.gait += Math.abs(p.speed) / 60;
+        if (this.gait > 56) {
+          this.gait %= 56;
+          this.events.push(
+            p.ground.surface.block || this.map.w === 2 || this.map.w >= 4
+              ? "metal"
+              : this.map.w === 1
+                ? "sand"
+                : "snow",
+          );
+        }
+      }
+    }
+    this.gaze = p.ground && Math.abs(p.speed) < 2 ? Math.sign(a.y) : 0;
+    this.idle =
+      p.ground && Math.abs(p.speed) < 2 && !this.gaze ? this.idle + 1 : 0;
     const ev = String(p.lastEvent);
     if (ev === "jump" || ev === "wall" || ev === "breach")
       this.events.push("jump");
     if (ev === "splash" || ev === "breach") {
+      this.effect(p.p, "wake");
       this.events.push("splash");
       this.sparks(p.p, "#5be8ff", 15);
     }
@@ -516,12 +706,43 @@ export class TourRun {
     this.wait = 90;
     this.shake = 10;
     this.state = "won";
+    if (this.boss) this.scatter(this.boss);
     this.events.push("cheer");
     this.sparks(this.boss ?? this.player.p, "#ffcc38", 36);
     this.bullets.length = 0;
   }
+  private remember(input: Actions): Actions {
+    const b = this.buffered;
+    if (!b) return input;
+    return {
+      ...input,
+      pressJump: b.pressJump || input.pressJump,
+      releaseJump: b.releaseJump || input.releaseJump,
+      pressSlide: b.pressSlide || input.pressSlide,
+      releaseSlide: b.releaseSlide || input.releaseSlide,
+    };
+  }
   step(cmd: Command) {
     this.events.length = 0;
+    if (this.respawnGlow) this.respawnGlow--;
+    for (const q of this.echoes)
+      if (q.age) {
+        q.x += q.vx;
+        q.y += q.vy;
+        if (q.kind === "debris" || q.kind === "shell") q.vy += 0.21;
+        q.age++;
+        if (
+          q.age >
+          (q.kind === "points"
+            ? 42
+            : q.kind === "wake" || q.kind === "debris"
+              ? 26
+              : q.kind === "shell"
+                ? 16
+                : 12)
+        )
+          q.age = 0;
+      }
     for (const q of this.dust)
       if (q.life) {
         q.x += q.dx;
@@ -541,6 +762,23 @@ export class TourRun {
       return;
     }
     this.time++;
+    if (this.stop) {
+      this.stop--;
+      this.buffered = this.remember(cmd.move);
+      if (cmd.fire)
+        this.queuedShot =
+          cmd.aim ?? octant(cmd.move.x, cmd.move.y, this.player.facing);
+      return;
+    }
+    if (this.buffered) {
+      cmd = { ...cmd, move: this.remember(cmd.move) };
+      this.buffered = undefined;
+      if (this.queuedShot !== undefined) {
+        if (!cmd.fire) cmd = { ...cmd, fire: true, aim: this.queuedShot };
+        this.queuedShot = undefined;
+      }
+    }
+    if (cmd.fire || this.boss) this.idle = 0;
     if (this.player.swimming && this.time % 81 === 0)
       this.events.push("bubbles");
     else if (!this.boss && this.time % 232 === 16)

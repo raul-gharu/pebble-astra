@@ -30,15 +30,23 @@ function palm(c: Ctx, x: number, y: number, t: number) {
 function pine(c: Ctx, x: number, y: number, h: number) {
   const f = brush(c);
   f("#273259", x - 2, y - h, 5, h);
-  for (let j = 0; j < 5; j++)
-    for (let i = 0; i < 16; i++) {
-      const a = Math.floor((j + 2) * i * 0.21),
-        v = y - h + j * h * 0.135 + i;
-      f("#19416a", x - a, v, 2 * a + 1, 4);
-      f("#77a7c7", x - a, v, 2 * a + 1);
-      f("#d5f5ff", x - a, v - 1, 1 + a, 2);
-      if (i % 3 === 1) f("#6293b9", x + a * 0.48, v, a * 0.48 + 1, 2);
+  for (let tier = 0; tier < 6; tier++) {
+    const base = y - h + Math.floor(tier * h * 0.125),
+      len = 11 + tier * 2;
+    for (let i = 0; i < len; i++) {
+      const a = Math.round((i / len) ** 1.43 * (5 + tier * 2));
+      const v = base + i;
+      f("#183b5a", x - a, v, 2 * a + 1, 5);
+      f("#31658b", x - a, v, 2 * a + 1, 3);
+      f("#81b8de", x - a, v, 1 + Math.round(a * 1.6), 2);
+      f("#d4f2fa", x - a, v - 1, 1 + Math.floor(a * 0.84), 2);
+      if (i % 4 === 0)
+        f("#4485ac", x + Math.floor(a * 0.55), v, 1 + Math.ceil(a / 2), 3);
+      if (i === len - 1)
+        for (let k = -a; k <= a; k += 3)
+          f("#24516f", x + k, v + 3, 2, ((k * k) % 5) + 1);
     }
+  }
 }
 export function middle(w: number, d: number) {
   const plane = canvas(640, 340),
@@ -79,8 +87,8 @@ export function middle(w: number, d: number) {
           f("#92ffdf", x + ((k * 29) % 64), 216 + ((k * 7) % 18), 5 + k, 1);
         if (j % 4 === 1) palm(plane, x, y + 40, 0);
       } else if (w === 3) {
-        for (let k = 0; k < 4; k++)
-          pine(plane, x + 7 + k * 15, y + 51, 52 + ((j * 23 + k * 11) % 60));
+        for (let k = 0; k < 2; k++)
+          pine(plane, x + 12 + k * 30, y + 51, 55 + ((j * 23 + k * 11) % 51));
         disk(plane, "#9ec4e5", x + 39, y + 72, 45, 1.6);
         f(near, x, 235, 64, 110);
       } else if (w === 2) {
@@ -253,6 +261,74 @@ export function pavement(w: number, ice: HTMLImageElement) {
       f(lite, x + 5, 23, 54, 2);
       for (let k = 0; k < 30; k++) f(dark + "55", x, 130 + k, 64, 1);
     }
+  if (w === 4) {
+    // The foundry has open refractory channels and double copper pipes.
+    f("#271b37", 0, 6, 256, 154);
+    for (let x = 0; x < 256; x += 64) {
+      box(sheet, x, 6, 64, 15, "#713144", "#ea7b47");
+      for (let i = 0; i < 5; i++) f("#ffb947", x + 12 + i * 9, 12, 6, 3);
+      f("#9b2738", x + 6, 22, 52, 111);
+      for (let k = 0; k < 42; k++) {
+        const u = x + 6 + k;
+        f("#f85525", u, 25, 1, 24 + Math.floor(Math.sin(k * 0.41) * 6));
+        f("#ffb936", u, 25, 1, 9 + ((k * 23) % 8));
+        if (k % 7 === 0) f("#ffed81", u, 27, 2, 6);
+      }
+      for (let j = 0; j < 2; j++) {
+        const u = x + 2 + j * 46;
+        f(ink, u, 19, 13, 102);
+        f("#ac4a38", u + 2, 20, 8, 101);
+        f("#ff9654", u + 4, 20, 3, 100);
+        for (const v of [29, 57, 102])
+          box(sheet, u - 2, v, 17, 8, "#602542", "#ff975e");
+      }
+      for (let i = 0; i < 5; i++)
+        box(sheet, x + 13, 43 + i * 14, 35, 10, "#56213c", "#b63e37");
+    }
+  }
+  if (w === 5) {
+    // Faceted basalt and a branching, two-colour power bus.
+    f("#131332", 0, 6, 256, 154);
+    for (let x = 0; x < 256; x += 64) {
+      for (let i = 0; i < 64; i++) {
+        const d = Math.abs(i - 32);
+        f("#332965", x + i, 7, 1, 94 - d);
+        f("#48398c", x + i, 8, 1, 52 - d);
+        f(i < 32 ? "#704fbd" : "#5031a0", x + i, 6, 1, 36 - d);
+        f("#9772ff", x + i, 7, 1, 10 - Math.floor(d / 5));
+        f("#48cfcf", x + i, 44 - d, 1, 2);
+        f("#7953dd", x + i, 68 - d, 1, 3);
+      }
+      for (let j = 0; j < 3; j++) {
+        disk(sheet, ink, x + 32, 25 + j * 21, 6);
+        disk(sheet, "#6e5ddf", x + 32, 25 + j * 21, 4);
+        disk(sheet, "#a8ffed", x + 32, 25 + j * 21, 2);
+      }
+    }
+  }
+  if (w === 2) {
+    for (let x = 0; x < 256; x += 64) {
+      for (let i = 0; i < 3; i++) {
+        f("#161e4b", x + 5, 36 + 13 * i, 50, 8);
+        f("#47668f", x + 6, 37 + 13 * i, 49, 2);
+        f("#7afffe", x + 12, 37 + 13 * i, 4 + i * 5, 2);
+      }
+      f("#ba39ad", x + 57, 26, 3, 63);
+      f("#ff8aca", x + 57, 27, 1, 43);
+    }
+  }
+  if (w === 3 || w === 1) {
+    for (let i = 0; i < 256; i++) {
+      const h = Math.round(
+        5 + Math.sin(i * 0.093) * 3 + Math.cos(i * 0.21) * 2,
+      );
+      f(w === 3 ? "#80b1d9" : "#804339", i, 12, 1, h + 2);
+      f(w === 3 ? "#bfe6ff" : "#b76933", i, 9, 1, h);
+      f(w === 3 ? "#f5fcff" : "#ffcf74", i, 8, 1, Math.ceil(h * 0.6));
+    }
+  }
+  for (let j = 0; j < 90; j++)
+    f("#070f3226", 0, 59 + j, 256, Math.ceil(j / 21));
   f(lite, 0, 0, 256, 3);
   if (w !== 1) f(mid, 0, 3, 256, 3);
   return sheet.canvas;

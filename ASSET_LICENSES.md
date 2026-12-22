@@ -93,3 +93,13 @@ The [art manifest](scripts/tour-art/jobs.json) records the original text prompts
 Run `node scripts/tour-art/pack.mjs` from the repository root with ImageMagick and the locked Node dependencies. It converts the sea and waterfall to a single 736 × 414 WebP and samples the keyed side view into a transparent 22 × 15 pistol. The renderer adds moving foam, the flipper, recoil and muzzle flash. The game loads these files locally.
 
 The gunshot is an original synthesized effect in `src/audio/effects.ts`. It uses seeded noise, a low pressure pulse, a slide click and two short echoes. No recording or third-party sound library is required.
+
+## World Tour polish · 22 December 2026
+
+Original project work by Codex for Pebble the Penguin. No new third-party art, recordings, font outlines or generation jobs were used in this pass. The previously documented Higgsfield sources for the world cards, distant views and pistol remain in use under their original terms. No additional attribution was identified for the new drawings, compositions or effects. This log records provenance and does not establish legal clearance.
+
+- `scripts/hero.mjs` draws the updated 144-cell pose sheet and collar anchors. `src/render/trail.ts` and the Tour rendering code animate recoil, the scarf, spray and wake. `scripts/gallery.mjs` builds the 22-clip viewer.
+- `src/tour/living.ts`, `backdrop.ts`, `landmarks.ts`, `finish.ts`, `view.ts` and `wardens.ts` draw the new landscapes, weather layers, wildlife, regional machinery, lighting, guardian effects, launch targets and high routes. Their sources contain the palettes, geometry and animation rules.
+- `scripts/floe.py` defines the original Floe Display pixel alphabet used in `src/ui/floe.ttf`. fontTools compiles the project outlines. The game ships the font, with system type for longer instructions.
+- `src/tour/music.ts` contains the six scores, playing patterns and instrument synthesis. `scripts/ports.mjs` writes the 24 kHz PCM loops under `public/assets/music/tour0.wav` through `tour5.wav`. `src/audio/effects.ts` builds the surface sounds, boosts and impacts locally from oscillators and noise.
+- New files under `docs/evidence/tour` are Chromium captures of the project, including computer-driven movement. They have the same provenance as the game itself.

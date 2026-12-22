@@ -52,6 +52,7 @@ export class Player {
   hearts = 3;
   lastEvent = "";
   wallJumps = false;
+  tour = false;
   private wall = 0;
   private wallTime = 0;
   private grace = 0;
@@ -227,13 +228,18 @@ export class Player {
       return;
     }
     const traction = P.drag[e.material];
+    // A decisive first step, gentler acceleration as the runner opens out.
+    const drive =
+      P.drive +
+      (this.tour ? 150 * Math.max(0, 1 - Math.abs(this.speed) / 260) : 0);
+    const brake = P.brake + (this.tour ? 135 : 0);
     const input = clamp(a.x, -1, 1);
     const dir = Math.sign(input);
     const opposing = this.speed * input < 0;
     this.skidding = opposing && Math.abs(this.speed) > 175 && !this.sliding;
     if (input && this.sliding && !a.slide && Math.abs(this.speed) < 80) {
       // A forced crouch under a lintel must never trap a stopped player.
-      this.speed = approach(this.speed, dir * 80, P.drive * h);
+      this.speed = approach(this.speed, dir * 80, drive * h);
     } else if (
       input &&
       this.sliding &&
@@ -246,34 +252,41 @@ export class Player {
       this.speed = approach(
         this.speed,
         dir * P.paddleSlide,
-        P.drive * Math.abs(input) * h,
+        drive * Math.abs(input) * h,
       );
     } else if (input && !this.sliding) {
       if (opposing) {
         // Spend only the time needed to brake. Otherwise a small gravity
         // impulse can consume every subsequent tick on an uphill restart.
-        const braking = Math.min(h, Math.abs(this.speed) / P.brake);
+        const braking = Math.min(h, Math.abs(this.speed) / brake);
         this.speed =
-          approach(this.speed, 0, P.brake * braking) +
-          P.drive * input * (h - braking);
+          approach(this.speed, 0, brake * braking) +
+          drive * input * (h - braking);
       } else if (Math.abs(this.speed) < P.run)
         this.speed = approach(
           this.speed,
           dir * P.run,
-          P.drive * Math.abs(input) * h,
+          drive * Math.abs(input) * h,
         );
       else if (Math.abs(this.speed) > P.run)
-        this.speed = approach(this.speed, dir * P.run, traction.run * h);
+        this.speed = approach(
+          this.speed,
+          dir * P.run,
+          traction.run * h * (this.tour ? 0.72 : 1),
+        );
     } else {
-      const friction = this.sliding ? traction.slide : traction.run;
+      const friction = this.sliding
+        ? traction.slide * (this.tour ? 0.63 : 1)
+        : traction.run;
       this.speed = approach(
         this.speed,
         0,
-        (friction + (opposing ? P.brake : 0)) * h,
+        (friction + (opposing ? brake : 0)) * h,
       );
     }
     const carving = this.sliding && this.speed * f.t.y > 0 && this.inLagoon();
-    const downhill = P.gravity * f.t.y * (carving ? 1.24 : 1);
+    const pumping = this.tour && this.sliding && this.speed * f.t.y > 0;
+    const downhill = P.gravity * f.t.y * (carving ? 1.24 : pumping ? 1.14 : 1);
     // Static friction holds on gentle slopes instead of accumulating tiny steps.
     if (input || this.speed !== 0 || Math.abs(downhill) > traction.run)
       this.speed += downhill * h;
@@ -372,11 +385,25 @@ export class Player {
           this.v.x = approach(
             this.v.x,
             Math.sign(a.x) * P.run,
-            P.airDrive * Math.abs(a.x) * h,
+            (P.airDrive + (this.tour ? (this.v.x * a.x < 0 ? 135 : 42) : 0)) *
+              Math.abs(a.x) *
+              h,
           );
         this.facing = Math.sign(a.x);
       }
-      this.v = cap({ x: this.v.x, y: this.v.y + P.gravity * h }, P.limit);
+      this.v = cap(
+        {
+          x: this.v.x,
+          y:
+            this.v.y +
+            P.gravity *
+              (this.tour && this.jumpActive && a.jump && Math.abs(this.v.y) < 85
+                ? 0.85
+                : 1) *
+              h,
+        },
+        P.limit,
+      );
     }
     let remaining = h;
     for (let pass = 0; pass < 5 && remaining > 1e-8; pass++) {

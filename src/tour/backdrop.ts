@@ -1,3 +1,4 @@
+import { climate } from "./living";
 import { atmosphere, middle, pavement } from "./landmarks";
 import { brush, canvas, flare, type Asset, type Ctx } from "./pixel.ts";
 import { region } from "./atlas.ts";
@@ -22,6 +23,7 @@ export function backcloth(map: Course, asset: Asset) {
       640,
       320,
     );
+  const weather = climate(map);
   const fjord = asset("tour-fjord");
   return (c: Ctx, cx: number, cy: number, t: number) => {
     const f = brush(c);
@@ -103,11 +105,52 @@ export function backcloth(map: Course, asset: Asset) {
           w === 3 ? 4 : 1 + (i % 2),
           1,
         );
+    weather(c, cx, cy, t);
     for (const pool of map.lakes) {
       const a = pool.start - cx,
         y = pool.water - cy;
       if (a > 512 || pool.end < cx) continue;
-      f(dark + "ea", a, 8 - cy, pool.end - pool.start, 360);
+      // Seal the cave behind the route before drawing any underwater layers.
+      c.save();
+      c.beginPath();
+      c.rect(a, 8 - cy, pool.end - pool.start, 360);
+      c.clip();
+      f(dark, a, 8 - cy, pool.end - pool.start, 360);
+      if (pool.wet) {
+        const depth = c.createLinearGradient(0, y, 0, y + 156);
+        depth.addColorStop(0, w === 1 ? "#208fa1" : "#326699");
+        depth.addColorStop(0.45, w === 1 ? "#185583" : "#20467e");
+        depth.addColorStop(1, "#101d4e");
+        c.fillStyle = depth;
+        c.fillRect(0, y, 512, 260);
+        // Two submerged ridges move independently behind the coral.
+        for (let k = 0; k < 2; k++) {
+          const offset = Math.round(cx * (0.16 + 0.22 * k));
+          for (let j = Math.floor(offset / 8); j * 8 < offset + 512; j++) {
+            const h = Math.round(
+              13 * Math.sin(j * 0.41) +
+                19 * Math.cos(j * 0.15 + k) +
+                5 * Math.sin(j * 1.7) +
+                10 * Math.cos(j * 0.19),
+            );
+            const x = j * 8 - offset,
+              v = y + 70 + 41 * k + h;
+            f(k ? "#1e3764" : "#234c75", x, v, 8, 162);
+            f(k ? "#285077" : "#37608a", x, v, 8, 3);
+            f("#10235040", x + 6, v + 3, 2, 76);
+          }
+        }
+      }
+      for (let j = Math.floor(cx / 17); j * 17 < cx + 515; j++) {
+        const x = j * 17 - cx,
+          h = 8 + Math.abs((j * 19) % 27);
+        for (let i = 0; i < h; i += 4) {
+          const width = Math.ceil((h - i) * 0.27);
+          f(mid + "80", x - width, 19 - cy + i, width * 2, 4);
+          f(mid + "bd", x - width, 19 - cy + i, 2, 4);
+        }
+      }
+      c.restore();
       for (let j = Math.ceil((cx - 192) / 222); j * 222 < cx + 512; j++) {
         const x = j * 222 - cx;
         if (j * 222 < pool.start + 560 || j * 222 + 192 > pool.end - 560)
@@ -125,7 +168,7 @@ export function backcloth(map: Course, asset: Asset) {
         );
       }
       if (!pool.wet) continue;
-      f(mid + "52", a, y, pool.end - pool.start, 260);
+      f(mid + "24", a, y, pool.end - pool.start, 260);
       for (let k = 0; k < 13; k++) {
         const u = ((k * 47 + Math.floor(t * 0.2)) % 580) - 32;
         if (u < a || u + cx > pool.end) continue;
@@ -165,6 +208,17 @@ export function groundArt(map: Course, asset: Asset) {
       if (lake) c.drawImage(texture, i, 0, 1, 25, i, h, 1, 25);
       f(dark, i, bed, 1, 455);
       c.drawImage(texture, i, 0, 1, 160, i, bed, 1, 160);
+      if (map.w === 0) {
+        const depth = Math.floor(
+          6 + Math.sin(x * 0.15) * 2 + Math.sin(x * 0.046) * 2,
+        );
+        f("#27679d", i, bed + 3, 1, depth);
+        f("#83c7e5", i, bed + 2, 1, depth - 1);
+        f("#ddf8ff", i, bed + 1, 1, Math.floor(depth * 0.6));
+        if (x % 23 < 3) f("#c7ffff", i, bed + 7, 1, depth + 2);
+        if ((x * 7) % 71 < 2)
+          f("#ffffff98", i, bed + 18 + ((x * 7) % 33), 1, 4);
+      }
     }
     for (const l of map.loops) {
       const x = Math.round(l.x) - n * 256,

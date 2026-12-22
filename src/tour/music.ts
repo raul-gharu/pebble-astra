@@ -39,12 +39,26 @@ const tunes = [
   },
 ];
 export function soundtrack(ctx: AudioContext, w: number) {
+  const samples = arrange(w);
+  const buffer = ctx.createBuffer(1, samples.length, 24000);
+  buffer.getChannelData(0).set(samples);
+  return buffer;
+}
+// Four-bar answers in the upper voice. Each port has its own turnaround.
+const answers = [
+  [15, 14, 12, 7, 10, 12, 17, 15, 14, 10, 7, 5, 3, 7, 12, 10],
+  [11, 12, 14, 16, 12, 7, 9, 4, 7, 9, 11, 14, 12, 9, 7, 4],
+  [7, 10, 14, 12, 10, 7, 3, 0, 3, 5, 6, 7, 10, 12, 15, 14],
+  [19, 17, 15, 12, 14, 10, 7, 10, 14, 15, 19, 17, 15, 10, 7, 12],
+  [7, 8, 7, 3, 0, 3, 7, 12, 13, 12, 10, 8, 7, 6, 5, 1],
+  [19, 15, 14, 12, 7, 10, 14, 15, 17, 15, 19, 22, 19, 17, 14, 7],
+];
+export function arrange(w: number) {
   const song = tunes[w]!,
-    rate = 22050,
+    rate = 24000,
     beat = Math.round((rate * 60) / song.bpm),
     size = beat * 64;
-  const buffer = ctx.createBuffer(1, size, rate),
-    out = buffer.getChannelData(0),
+  const out = new Float32Array(size),
     tau = Math.PI * 2;
   let seed = 234 + w;
   function put(i: number, v: number) {
@@ -80,6 +94,16 @@ export function soundtrack(ctx: AudioContext, w: number) {
           ) +
           0.21 * Math.sin(1.008 * theta) +
           0.13 * Math.sign(sample);
+      // A bell on the coast, mallets in the reef, reed and brass inland.
+      if (voice === 3) {
+        const partial = [3.01, 4.02, 2.002, 1.997, 1.5, 2.51][w]!;
+        sample =
+          Math.sin(theta + 0.24 * Math.sin(theta * partial) * (1 - time)) +
+          0.3 * Math.sin(partial * theta) * (1 - time) +
+          0.16 * Math.sin(theta * 1.006);
+      }
+      if (voice === 0)
+        sample += 0.31 * Math.sin(4 * theta) * Math.exp(-time * 13);
       const v = sample * gain * env;
       put(start + i, v);
       if (voice === 2) put(start + i + Math.round(beat * 0.75), v * 0.28);
@@ -98,7 +122,7 @@ export function soundtrack(ctx: AudioContext, w: number) {
           : type === 1
             ? 0.19 * noise + 0.13 * Math.sin(tau * 178 * t)
             : 0.068 * noise;
-      put(start + i, v * (1 - i / n) ** 3);
+      put(start + i, v * Math.min(1, i / 18) * (1 - i / n) ** 3);
     }
   }
   for (let bar = 0; bar < 16; bar++) {
@@ -115,32 +139,65 @@ export function soundtrack(ctx: AudioContext, w: number) {
       hit(b + j / 2 + (j % 2 && w === 1 ? 0.063 : 0), 2);
     if (bar % 4 === 3)
       for (let j = 0; j < 3; j++) hit(b + 3.25 + 0.25 * j, j === 1 ? 2 : 1);
-    for (const [at, offset] of [
-      [0, 0],
-      [0.75, 12],
-      [1.5, 7],
-      [2, 0],
-      [2.75, 7],
-      [3.5, 12],
-    ] as const)
-      note(b + at, root + offset, 0.53, 0.24, 0);
-    for (const a of [0, 7, w === 1 ? 16 : 15])
-      for (const step of [0.5, 1.75, 3.25])
-        note(b + step, root + 12 + a, 0.74, 0.071, 1);
-    for (let j = 0; j < 8; j++) {
-      const k = song.hook[(8 * (bar % 2) + j + (bar > 7 ? 4 : 0)) % 16]!;
-      if (k < 0) continue;
-      const lift = bar % 4 === 2 ? 5 : bar % 4 === 3 ? 7 : 0;
+    const chorus = bar >= 8 && bar < 14;
+    const turnaround = bar % 4 === 3;
+    const swing = w === 1 ? 0.052 : w === 4 ? 0.029 : 0.019;
+    const bass = chorus
+      ? [0, 3, 5, 7, 8, 11, 14]
+      : w === 1
+        ? [0, 3, 6, 9, 11, 14]
+        : [0, 3, 6, 8, 11, 14];
+    for (const [j, sub] of bass.entries()) {
+      const offset =
+        turnaround && sub === 14
+          ? song.bass[(bar + 1) % 8]! - song.bass[bar % 8]! - 1
+          : (chorus ? [0, 12, 10, 7, 0, 7, 12] : [0, 12, 7, 0, 7, 12])[j]!;
       note(
-        b + j * 0.5,
-        song.key + 24 + k + lift,
-        j % 3 === 0 ? 0.72 : 0.44,
-        0.147,
-        2,
+        b + sub / 4 + (sub % 2 ? swing : 0),
+        root + offset,
+        sub === 3 ? 0.27 : 0.51,
+        0.228,
+        0,
       );
-      if (bar > 7 && j % 2)
-        note(b + j * 0.5 + 0.25, song.key + 12 + k + lift, 0.25, 0.093, 2);
+    }
+    // Electric piano shells and clipped offbeat sevenths.
+    const major = w === 1 || [3, 8, 10].includes(song.bass[bar % 8]!);
+    for (const a of [major ? 4 : 3, 7, major ? 11 : 10, 14])
+      for (const step of bar % 2 ? [0.5, 2.25, 3.5] : [0.5, 1.75, 3.25])
+        note(b + step, root + 12 + a, step === 0.5 ? 0.89 : 0.49, 0.052, 1);
+    for (let j = 0; j < 8; j++) {
+      const slot = 8 * (bar % 2) + j;
+      const answer = bar % 4 >= 2;
+      const k = (answer ? answers[w]! : song.hook)[slot]!;
+      if (k < 0 || (turnaround && j === 6) || (bar === 7 && j > 3)) continue;
+      const at = b + j * 0.5 + (j % 2 ? swing : 0);
+      const lift = chorus && j % 3 === 1 ? 12 : 0;
+      note(
+        at,
+        song.key + 24 + k + lift,
+        j % 3 === 0 ? 0.78 : 0.43,
+        answer ? 0.176 : 0.134,
+        answer ? 3 : 2,
+      );
+      if (chorus && j % 2 === 1)
+        note(at + 0.234, song.key + 12 + k, 0.24, 0.103, 2);
+      if (bar % 4 === 1 && j % 2 === 0)
+        note(at + 0.25, root + 19 + (j === 4 ? 5 : 0), 0.38, 0.075, 3);
+    }
+    if (turnaround) {
+      for (const j of [0, 1, 3])
+        note(b + 3 + j * 0.25, root + 19 + j * 2, 0.23, 0.096, 3);
     }
   }
-  return buffer;
+  // Circular room taps preserve the loop around the first downbeat.
+  const dry = out.slice(),
+    tap = Math.round(beat * 0.375);
+  for (let i = 0; i < size; i++) {
+    const v =
+      dry[i]! +
+      0.086 * dry[(i + size - tap) % size]! +
+      0.055 * dry[(i + size - 2 * tap) % size]!;
+    out[i] = 0.84 * Math.tanh(v * 1.22);
+  }
+  return out;
 }

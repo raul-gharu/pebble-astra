@@ -89,7 +89,7 @@ output{font-variant-numeric:tabular-nums;margin-left:auto;font-weight:700}
 #strip button:focus-visible{outline-offset:-4px}
 @media(max-width:820px){main,#colors{grid-template-columns:1fr;gap:20px}body{padding:18px}button{font-size:14px;padding:7px 10px}header img{width:44px}.swatches{font-size:10px}}
 </style>
-<header><img src="../public/assets/ui/icon.png" alt=""><div><h1>Pebble in motion</h1><p>Frostfall Coast · 19 clips · 132 frames</p></div></header>
+<header><img src="../public/assets/ui/icon.png" alt=""><div><h1>Pebble in motion</h1><p>Frostfall Coast · 22 clips · 144 frames</p></div></header>
 <main><div><div class="stage"><canvas width="80" height="58" id="pose" aria-label="Enlarged animation frame"></canvas></div>
 <aside><button id="play">Pause</button><button id="flip" aria-pressed="false">Mirror</button><button id="pin" aria-pressed="false">Anchors</button><output></output></aside></div><div class="controls" aria-label="Pose sets"></div></main>
 <div id="strip" aria-label="Select a frame"></div>

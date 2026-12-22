@@ -17,10 +17,12 @@ function showCoast(scene: Scene, title: boolean) {
   const hero = title
     ? scene.add.image(250, 44, "pebble", "wind0").setOrigin(0)
     : null;
+  const logo = title
+    ? scene.add.image(18, 28, "logo").setOrigin(0).setDepth(3)
+    : null;
   if (title) {
     scene.add.image(0, 0, "ledge").setOrigin(0).setDepth(1);
     hero?.setDepth(2);
-    scene.add.image(18, 28, "logo").setOrigin(0).setDepth(3);
   }
   const stars = Array.from({ length: 18 }, (_, i) =>
     scene.add
@@ -45,6 +47,18 @@ function showCoast(scene: Scene, title: boolean) {
       elapsed += Math.min(delta, 50);
     for (const [i, s] of stars.entries()) {
       s.setAlpha(Math.max(0, Math.cos(elapsed / 580 + i * 2.8)) ** 4);
+    }
+    if (logo && !saves.settings.reduced) {
+      const lift = 2 * Math.sin(elapsed * 0.0028);
+      const entrance =
+        -34 * Math.exp(-elapsed * 0.006) * Math.cos(elapsed * 0.015);
+      logo.y = Math.round(28 + lift + entrance);
+      layers
+        .slice(1)
+        .forEach(
+          (image, i) =>
+            (image.x = -6 + Math.round(5 * Math.sin(elapsed * 0.00029 + i))),
+        );
     }
     if (hero) {
       const frame = Math.floor(elapsed / 125);

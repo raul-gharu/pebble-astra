@@ -14,7 +14,7 @@ import {
 import { TourRun } from "./run";
 import { tourView } from "./view";
 import { octant } from "./combat";
-import { travel, label, precise } from "./menu";
+import { travel, label, precise, decorate } from "./menu";
 import { regions } from "./atlas";
 import { hud } from "./hud";
 import type { TourOptions } from "./progress";
@@ -35,9 +35,11 @@ export class TourScene extends Scene {
     const listeners = new AbortController(),
       opts = { signal: listeners.signal };
     const held = new Set<string>();
+
     let paused = false,
       sub = false,
       edge = false,
+      reverseTap = false,
       pointer = -1,
       aim: number | undefined;
     const title = () => this.scene.start(SCENE.title);
@@ -49,6 +51,8 @@ export class TourScene extends Scene {
       controls.clear();
       clock.reset();
       held.clear();
+      reverseTap = false;
+
       edge = false;
       pointer = -1;
       aim = undefined;
@@ -74,7 +78,7 @@ export class TourScene extends Scene {
               panel(
                 modal,
                 "Controls",
-                "Move with arrows or WASD. Hold X or J to fire in the direction you press. Jump with " +
+                "Move with arrows or WASD. Fire with X or J. K fires behind you. Shoot down in the air for two boosts per jump. Jump with " +
                   keyName(keys.jump) +
                   ", including off walls. Hold " +
                   keyName(keys.slide) +
@@ -102,6 +106,7 @@ export class TourScene extends Scene {
           [trial ? "Quit trial" : "Save & quit", title],
         ],
       );
+      decorate(modal, act >> 1);
     }
     function command(key: string) {
       if (
@@ -135,16 +140,7 @@ export class TourScene extends Scene {
         (pb ? "Personal best" : next || trial ? "Act clear" : "Tour finale") +
           "  ·  Rank " +
           game.rank,
-        label(act) +
-          "  ·  " +
-          precise(game.time) +
-          "  ·  " +
-          game.fish +
-          " fish  ·  " +
-          game.points +
-          " pts  ·  " +
-          game.falls +
-          " falls",
+        label(act) + "  ·  " + precise(game.time),
         [
           ...(!trial && next
             ? [
@@ -158,6 +154,27 @@ export class TourScene extends Scene {
           ["Title", title],
         ],
       );
+      decorate(modal, act >> 1);
+      const totals = document.createElement("div");
+      totals.className = "totals";
+      for (const [key, value] of [
+        ["Points", game.points],
+        ["Fish", game.fish],
+        ["Best chain", "×" + game.bestChain],
+        ["Falls", game.falls],
+      ] as const) {
+        const item = document.createElement("div"),
+          digit = document.createElement("b");
+        digit.textContent = String(value);
+        item.append(digit, key);
+        totals.append(item);
+      }
+      modal.querySelector(".options")?.before(totals);
+      const medal = document.createElement("b");
+      medal.className = "medal";
+      medal.setAttribute("aria-hidden", "true");
+      medal.textContent = game.rank;
+      modal.querySelector("section")?.prepend(medal);
     }
     const blur = () => command("blur");
     window.addEventListener("blur", blur, opts);
@@ -180,15 +197,23 @@ export class TourScene extends Scene {
           !e.metaKey &&
           !e.ctrlKey &&
           !e.altKey &&
-          ["KeyX", "KeyJ"].includes(e.code)
+          ["KeyX", "KeyJ", "KeyK"].includes(e.code) &&
+          !Object.values(prefs.keyboard).includes(e.code)
         ) {
           held.add(e.code);
+          if (e.code === "KeyK") reverseTap = true;
           edge = true;
         }
       },
       opts,
     );
-    window.addEventListener("keyup", (e) => held.delete(e.code), opts);
+    window.addEventListener(
+      "keyup",
+      (e) => {
+        held.delete(e.code);
+      },
+      opts,
+    );
     fire.addEventListener(
       "pointerdown",
       (e) => {
@@ -246,13 +271,21 @@ export class TourScene extends Scene {
       const p = readPad(),
         x = p?.axes[2] ?? 0,
         y = p?.axes[3] ?? 0;
-      const pointed = Math.hypot(x, y) > 0.42 ? octant(x, y, 1) : aim;
+      const pointed =
+        Math.hypot(x, y) > 0.42
+          ? octant(x, y, 1)
+          : reverseTap || held.has("KeyK")
+            ? game.player.facing > 0
+              ? Math.PI
+              : 0
+            : aim;
       const before = game.flag,
         falls = game.falls;
       const input = {
         move: controls.sample(),
         fire: !!(held.size || pointer >= 0 || edge || p?.buttons[7]?.pressed),
       };
+      reverseTap = false;
       edge = false;
       game.step(pointed === undefined ? input : { ...input, aim: pointed });
       for (const event of game.events) score.play(event);

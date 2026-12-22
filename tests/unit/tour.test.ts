@@ -55,28 +55,54 @@ it.each(Array.from({ length: 12 }, (_, i) => i))(
   },
   30000,
 );
-it.each([0, 2, 4])(
-  "returns from the lower channel in act %i",
+it.each(Array.from({ length: 12 }, (_, i) => i))(
+  "returns from each lower channel in act %i",
   (id) => {
     const r = new TourRun(id),
-      lake = r.map.lakes[0]!,
-      gate = r.map.features.find((e) => e.kind === "grate")!;
-    let wet = 0,
-      low = 0;
-    for (let t = 0; t < 3200 && r.player.p.x < lake.end + 100; t++) {
+      lakes = r.map.lakes,
+      gates = r.map.features.filter((e) => e.kind === "grate"),
+      last = lakes.at(-1)!,
+      visits = lakes.map(() => ({ wet: 0, low: 0 }));
+    let move = idle;
+    for (let t = 0; t < 5600 && r.player.p.x < last.end + 100; t++) {
       const x = r.player.p.x;
-      const down = x >= gate.x - 10 && x < gate.x + 180;
-      r.step({ move: actions(1, down ? 1 : 0), fire: true, aim: 0 });
-      if (r.player.swimming) wet++;
-      low = Math.max(low, r.player.p.y);
+      const down = gates.some((gate) => x >= gate.x - 10 && x < gate.x + 180);
+      const wall = r.map.blocks.some(
+        (b) => !b.oneWay && b.h === 35 && x > b.x - 55 && x < b.x + b.w + 12,
+      );
+      const jump = r.map.features.some(
+        (f) =>
+          (f.kind === "spikes" || f.kind === "beam") &&
+          x >= f.x - 92 &&
+          x < f.x + 50,
+      );
+      move = actions(1, down ? 1 : 0, jump, wall, move);
+      r.step({ move, fire: true, aim: 0 });
+      lakes.forEach((lake, i) => {
+        if (x < lake.start || x > lake.end) return;
+        const visit = visits[i]!;
+        if (r.player.swimming) visit.wet++;
+        visit.low = Math.max(visit.low, r.player.p.y);
+      });
     }
-    expect(low).toBeGreaterThan(90);
-    expect(wet > 60).toBe(lake.wet);
+    visits.forEach(({ low, wet }, i) => {
+      expect(low).toBeGreaterThan(90);
+      expect(wet > 60).toBe(lakes[i]!.wet);
+    });
+    expect(r.falls).toBe(0);
     expect(r.player.swimming).toBe(false);
-    expect(r.player.p.x).toBeGreaterThan(lake.end);
+    expect(r.player.p.x).toBeGreaterThan(last.end);
   },
   20000,
 );
+it("stops a downward shot at the track with a visible, audible impact", () => {
+  const r = new TourRun(0);
+  r.step({ move: idle, fire: true, aim: Math.PI / 2 });
+  expect(r.bullets).toHaveLength(1);
+  expect(r.bullets[0]!.age).toBe(0);
+  expect(r.echoes.some((e) => e.kind === "hit")).toBe(true);
+  expect(r.events).toContain("ping");
+});
 it("launches from a vertical surface", () => {
   const g = new TourRun(0).map,
     b = g.blocks.find((b) => b.h === 122)!;
@@ -181,4 +207,88 @@ it("keeps collected IDs for retired v1 pickups without consuming a new upgrade",
   expect(
     current.taken.has(current.map.loot.find((o) => o.kind === "rapid")!.slot),
   ).toBe(false);
+});
+
+it.each(
+  regions.flatMap((_, w) =>
+    [w * 2, w * 2 + 1].flatMap((id) =>
+      new TourRun(id).map.galleries.map((_, channel) => ({ id, channel })),
+    ),
+  ),
+)(
+  "uses the bullseye and lands on pearl gallery $channel in act $id",
+  ({ id, channel }) => {
+    const r = new TourRun(id),
+      lake = r.map.lakes[channel]!,
+      relay = r.map.galleries[channel]!;
+    expect(relay.decks.every((d) => d.broken)).toBe(true);
+    let a = idle,
+      jump = -100,
+      landed = false;
+    for (let tick = 0; tick < 5200 && !r.taken.has(relay.prize); tick++) {
+      const x = r.player.p.x;
+      if (jump < 0 && x > lake.start + 218) jump = tick;
+      const slide = r.map.blocks.some(
+        (b) => !b.oneWay && b.h === 35 && x > b.x - 55 && x < b.x + b.w + 12,
+      );
+      const obstacle = r.map.features.some(
+        (f) =>
+          (f.kind === "spikes" || f.kind === "beam") &&
+          x >= f.x - 92 &&
+          x < f.x + 50,
+      );
+      a = actions(1, 0, tick - jump < 32 || obstacle, slide, a);
+      r.step({ move: a, fire: true, aim: 0 });
+      if (r.player.ground?.surface.block === relay.decks[0]) landed = true;
+    }
+    expect(relay.lit).toBe(true);
+    expect(landed).toBe(true);
+    expect(r.taken.has(relay.prize)).toBe(true);
+    expect(r.falls).toBe(0);
+  },
+  15000,
+);
+
+it("rear fire preserves direction and down fire cannot sustain flight", () => {
+  const r = new TourRun(0);
+  for (let i = 0; i < 20; i++) r.step({ move: actions(1), fire: false });
+  const before = r.player.speed;
+  r.step({ move: actions(1), fire: true, aim: Math.PI });
+  expect(r.player.speed).toBeGreaterThan(before + 30);
+  expect(r.player.facing).toBe(1);
+  expect(r.bullets.some((s) => s.dx < 0)).toBe(true);
+  const jump = new TourRun(0);
+  jump.gun = "rapid";
+  jump.power = 300;
+  let prev = idle,
+    volleys = 0,
+    impulses = 0,
+    land = false;
+  for (let tick = 0; tick < 115; tick++) {
+    prev = actions(0, 1, true, false, prev);
+    jump.step({ move: prev, fire: true, aim: Math.PI / 2 });
+    if (jump.events.includes("fire")) volleys++;
+    if (jump.events.includes("kick")) impulses++;
+    if (jump.player.ground) {
+      land = true;
+      break;
+    }
+  }
+  expect(land).toBe(true);
+  expect(impulses).toBe(2);
+  expect(volleys).toBeGreaterThan(3);
+  expect(jump.kicks).toBe(2);
+});
+
+it("buffers jump and fire during impact freeze without stopping the trial clock", () => {
+  const r = new TourRun(0, true);
+  r.stop = 2;
+  const a = actions(0, 0, true);
+  r.step({ move: a, fire: true, aim: Math.PI });
+  r.step({ move: actions(0, 0, true, false, a), fire: false });
+  expect(r.player.ground).toBeTruthy();
+  r.step({ move: actions(0, 0, true, false, a), fire: false });
+  expect(r.player.ground).toBeFalsy();
+  expect(r.time).toBe(3);
+  expect(r.bullets.some((s) => s.dx < 0)).toBe(true);
 });

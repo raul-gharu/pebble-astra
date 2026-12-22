@@ -143,6 +143,14 @@ test("standard pad deadzone, digital cancellation, toggle edges and neutral afte
 });
 test("all effect buffers have finite, bounded signals and quiet endpoints", () => {
   const ids: Effect[] = [
+    "kick",
+    "relay",
+    "snow",
+    "sand",
+    "metal",
+    "ping",
+    "chain",
+    "land",
     "fire",
     "boost",
     "surf",

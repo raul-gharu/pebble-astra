@@ -1,3 +1,4 @@
+import { reef, roadside } from "./living";
 import { warden } from "./wardens";
 import type { Scene } from "phaser";
 import type { TourRun } from "./run.ts";
@@ -16,7 +17,8 @@ import {
   pistol,
 } from "./pixel.ts";
 import { backcloth, groundArt } from "./backdrop.ts";
-import { at, iceState } from "../physics/surfaces.ts";
+import { coastTrail } from "../render/trail";
+import { decks, feedback } from "./finish";
 import { clamp } from "../physics/math.ts";
 import { region } from "./atlas.ts";
 import { AutoDetail } from "../render/quality.ts";
@@ -34,7 +36,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     sky = backcloth(map, asset),
     land = groundArt(map, asset),
     detail = new AutoDetail();
-  const [, , , near, lite, mid, dark] = region(map.id).colors;
+  const [, , , , lite, mid, dark] = region(map.id).colors;
   const f = brush(c);
   let last = g.player,
     cam = Math.max(212, last.p.x),
@@ -54,20 +56,27 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       48,
     );
   }
+  const ghosts: { x: number; y: number; frame: number; dir: number }[] = [];
   function tick() {
     const p = g.player,
       reset = last !== p;
     last = p;
-    hero.sample(p, prefs.reduced);
+    hero.sample(p, prefs.reduced, g.gaze, g.charge);
+    if (reset) ghosts.length = 0;
+    if (!prefs.reduced && p.tick % 3 === 0 && !g.stop) {
+      if (ghosts.length === 3) ghosts.shift();
+      ghosts.push({ ...p.p, frame: hero.frame, dir: p.facing });
+    }
     const ring = map.loops.find((l) => Math.abs(l.x - p.p.x) < 260);
     const turn = ring ? clamp((260 - Math.abs(p.p.x - ring.x)) / 135, 0, 1) : 0;
-    const vx = clamp(p.v.x * 0.22, -104, 104);
+    const vx = clamp(p.v.x * 0.235, -112, 112);
     const aim = g.boss
       ? map.finish + 212
       : (p.p.x + vx) * (1 - turn) + (ring?.x ?? 0) * turn;
     const vertical = g.boss
       ? -62
-      : (p.p.y - 31 + clamp(p.v.y * 0.075, -20, 34)) * (1 - turn) +
+      : (p.p.y - 31 + g.gaze * 30 + clamp(p.v.y * 0.075, -20, 34)) *
+          (1 - turn) +
         (ring ? ring.y - ring.r - 8 : 0) * turn;
     cam = reset
       ? aim
@@ -103,31 +112,10 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       cy = Math.round(y - 145);
     layer.setScale(zoom);
     sky(c, cx, cy, t);
+    reef(c, map, cx, cy, t);
+    roadside(c, map, p, cx, cy, t);
     land(c, cx, cy, t);
-    for (const deck of map.blocks) {
-      if (
-        deck.x > cx + 512 ||
-        deck.x + deck.w < cx ||
-        deck.broken ||
-        map.features.some((o) => o.block === deck)
-      )
-        continue;
-      const state = iceState(deck, p.time);
-      if (state === "open") continue;
-      const m = at(deck, p.time),
-        x = m.x - cx,
-        v = m.y - cy;
-      box(c, x, v, m.w, m.h, near, state === "cracking" ? red : lite);
-      for (let i = 9; i < m.w - 8; i += 12) {
-        f(mid, x + i, v + 5, 6, 2);
-        f(dark, x + i + 4, v + 8, 5, 3);
-        if (state === "cracking")
-          for (let j = 1; j <= 6; j++) f(ink, x + i + (j % 3), v + 2 * j, 2, 2);
-      }
-      if (deck.motion)
-        for (const dx of [15, m.w - 25])
-          f("#48f4ff", x + dx, v + m.h, 10, 3 + (t % 4));
-    }
+    decks(c, g, cx, cy, t);
     for (const o of map.features) {
       const x = o.x - cx,
         v = o.y - cy;
@@ -221,6 +209,8 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     if (!g.boss) stamp(7, map.finish - cx, -cy - 24);
     map.loot.forEach((o) => {
       const i = o.slot;
+      if (map.galleries.some((r) => !r.lit && i >= r.prize && i < r.prize + 6))
+        return;
       if (o.kind === "heart" && p.hearts === 5) return;
       if (o.x < cx - 20 || o.x > cx + 532 || g.taken.has(i)) return;
       const x = o.x - cx,
@@ -251,9 +241,14 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
         48,
         48,
       );
+      // A pulsating sensor signals an armed machine before its shot.
+      const primed = b.wind < 24 && ["sentry", "wing", "sub"].includes(b.type);
+      if (primed) flare(c, -9, -5, 18, "#ff7040b8");
       if (b.type === "guard") {
         box(c, -19, -14, 10, 27, "#3051a1", "#adffff");
         f("#54e7ff", -17, -9, 3, 17);
+        for (let k = 0; k < 3; k++)
+          f(k < b.life ? white : ink, -17, -8 + k * 6, 4, 3);
       }
       if (b.type === "sentry") {
         box(c, -16, -18, 24, 12, "#8a3551", "#ffaa4d");
@@ -333,12 +328,47 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           c.save();
           c.translate(Math.round(x), Math.round(v));
           c.rotate(Math.atan2(b.dy, b.dx));
+          f("#ffae403c", -31, 0, 28);
           f("#f97e4388", -21, -1, 23, 3);
           f("#fb690f", -10, -2, 13, 5);
           f("#fffbc4", -7, -1, 11, 3);
           c.restore();
         }
       }
+    if (t && Math.abs(p.v.x) > 515 && !p.ground?.surface.k) {
+      ghosts.forEach((q, i) => {
+        c.save();
+        c.translate(Math.round(q.x - cx), Math.round(q.y - cy));
+        c.scale(q.dir, 1);
+        c.globalAlpha = 0.09 + i * 0.095;
+        c.drawImage(
+          asset("movement"),
+          (q.frame % 12) * 48,
+          Math.floor(q.frame / 12) * 48,
+          48,
+          48,
+          -24,
+          -24,
+          48,
+          48,
+        );
+        c.restore();
+      });
+    }
+    coastTrail(c, map.w, p, g.charge, cx, cy, t);
+    if (g.respawnGlow && t) {
+      for (let i = 0; i < 14; i++) {
+        const a = g.respawnGlow * 0.12 + (Math.PI * i) / 7;
+        f(
+          white,
+          px + Math.cos(a) * g.respawnGlow,
+          py + Math.sin(a) * g.respawnGlow,
+          2,
+          2,
+        );
+      }
+      flare(c, px, py, g.respawnGlow + 8, "#8dfffab5");
+    }
     hero.draw(
       c,
       asset("movement"),
@@ -348,17 +378,24 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       prefs.reduced,
       g.state === "won" ? 90 - g.wait : undefined,
     );
-    if (g.state === "active")
+    if (g.state === "active") {
+      const spin =
+        t && g.idle % 420 >= 157 && g.idle % 420 < 203
+          ? ((g.idle % 420) - 157) / 46
+          : 0;
+      const twirl = Math.sin(spin * Math.PI);
       pistol(
         c,
         asset("tour-pistol"),
-        px,
-        py,
-        g.aim,
+        px + p.facing * twirl * 10,
+        py - twirl * 23 + (g.gaze < 0 ? -3 : g.gaze ? 2 : 0),
+        g.aim + p.facing * (spin * 2 * Math.PI),
         g.flash,
         g.gun !== "standard",
         p.sliding,
       );
+    }
+    feedback(c, g, cx, cy, !!t);
     if (g.charge > 0) {
       f(ink, px - 18, py - 29, 36, 6);
       f(g.charge >= 18 ? gold : mid, px - 17, py - 28, (g.charge * 34) / 48, 4);

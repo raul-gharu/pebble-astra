@@ -261,7 +261,15 @@ for (const timing of [harbour.standard, harbour.easy]) {
   assert.ok(Object.values(timing).every((n) => Number.isInteger(n) && n > 20));
   assert.ok(timing.attack > timing.flight + 32);
 }
+const portLength = (bpm: number) =>
+  (64 * Math.round((24000 * 60) / bpm)) / 24000;
 const lengths = {
+  tour0: portLength(145),
+  tour1: portLength(116),
+  tour2: portLength(129),
+  tour3: portLength(158),
+  tour4: portLength(136),
+  tour5: portLength(154),
   title: 32,
   intro: 18,
   frostfall: 76.8,

@@ -270,6 +270,7 @@ export function settings(root: HTMLElement, back: () => void) {
 export function applyPreferences() {
   const p = saves.settings;
   score.configure(p);
+  document.body.classList.toggle("still", p.reduced);
   document.body.classList.toggle("joystick", p.stick);
   document.body.classList.toggle("reverse", p.swap);
   document.body.style.setProperty("--size", String(p.size / 100));

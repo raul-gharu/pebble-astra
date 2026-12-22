@@ -20,6 +20,12 @@ export const images = {
 export type ImageId = keyof typeof images;
 
 export const tracks = {
+  tour0: "assets/music/tour0.wav",
+  tour1: "assets/music/tour1.wav",
+  tour2: "assets/music/tour2.wav",
+  tour3: "assets/music/tour3.wav",
+  tour4: "assets/music/tour4.wav",
+  tour5: "assets/music/tour5.wav",
   title: "assets/music/title.wav",
   intro: "assets/music/intro.wav",
   frostfall: "assets/music/frostfall.wav",

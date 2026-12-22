@@ -112,6 +112,7 @@ export function mountMenu(
         : "Pause animation";
       motion.setAttribute("aria-label", name);
       motion.title = name;
+      document.body.classList.toggle("still", saves.settings.reduced);
       motion.dataset.paused = String(saves.settings.reduced);
     }
     update();

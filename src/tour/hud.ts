@@ -15,6 +15,14 @@ export function hud(g: TourRun, toggle: () => void) {
  <div class="course"><span></span><i></i></div><div class="message" role="status"></div>
  <div class="pad"><div class="stick" role="group" aria-label="Virtual joystick"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M44 15L50 9L56 15 M85 44L91 50L85 56 M56 85L50 91L44 85 M15 56L9 50L15 44"/></svg><i></i></div><div class="dpad" role="group" aria-label="Directional pad"></div></div><div class="modal"></div>`;
   const find = (s: string) => root.querySelector<HTMLElement>(s)!;
+  const zone = region(g.map.id);
+  const slate = document.createElement("div");
+  slate.className = "slate";
+  const slug = document.createElement("small"),
+    name = document.createElement("strong");
+  slate.setAttribute("aria-hidden", "true");
+  slate.append(slug, name);
+  root.append(slate);
   const icon = canvas(16, 10);
   fish(icon, 8, 5, 80);
   find(".minnow").append(icon.canvas);
@@ -50,6 +58,18 @@ export function hud(g: TourRun, toggle: () => void) {
     course = find(".course span"),
     bar = find(".course i"),
     gear = find(".gear");
+  const marks = g.map.flags.map((x) => {
+    const mark = document.createElement("b");
+    mark.className = "flag-mark";
+    mark.style.left = (100 * x) / g.map.finish + "%";
+    bar.parentElement!.append(mark);
+    return mark;
+  });
+  const jets = document.createElement("span");
+  jets.className = "jets";
+  jets.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < 2; i++) jets.append(document.createElement("i"));
+  root.append(jets);
   const icons = Array.from({ length: 5 }, () =>
     hearts.appendChild(document.createElement("i")),
   );
@@ -68,6 +88,31 @@ export function hud(g: TourRun, toggle: () => void) {
         (g.power ? g.gun + " " + Math.ceil(g.power / 60) + "s" : ""),
     );
     const b = g.boss;
+    const debut = b && b.cycle === 0 && b.age < 50;
+    const incoming = !b && !g.flag && g.time < 106 && g.player.p.x < 365;
+    slate.hidden = !(incoming || debut);
+    if (!slate.hidden) {
+      slate.classList.toggle("alert", !!b);
+      text(
+        slug,
+        b
+          ? "Guardian  /  " + b.move
+          : "0" +
+              (g.map.w + 1) +
+              "  /  " +
+              zone.name +
+              "  /  Act " +
+              ((g.map.id % 2) + 1),
+      );
+      text(name, b ? zone.boss : label(g.map.id));
+    }
+    marks.forEach((m, i) => {
+      m.hidden = !!b;
+      m.classList.toggle("active", i < g.flag);
+    });
+    jets.hidden =
+      !!g.player.ground || g.player.swimming || g.state !== "active";
+    if (!jets.hidden) jets.dataset.charges = String(g.kicks);
     text(
       course,
       b
@@ -88,7 +133,9 @@ export function hud(g: TourRun, toggle: () => void) {
         ? "Act clear!"
         : g.state === "respawn"
           ? "Back to checkpoint"
-          : hint,
+          : !slate.hidden
+            ? ""
+            : hint,
     );
   }
   return {

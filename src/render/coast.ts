@@ -1,3 +1,4 @@
+import { coastTrail } from "./trail";
 import type { Scene } from "phaser";
 import { drawHarbour, harbourFloor } from "./harbour";
 import { AutoDetail } from "./quality";
@@ -304,17 +305,19 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       py = Math.round(pos.y) - cy;
     if (lossAge) animator.frame = frameAt("defeat", lossAge - 1);
     if (p.skimming && !reduced) foam(c, px, py, p.facing, time);
-    if (detail && p.ground && !reduced && p.sliding) {
-      for (let i = 0; i < 5; i++) {
-        const n = (time + i * 4) % 20;
-        c.fillStyle = i % 2 ? "#d1ffff" : "#ffffff";
-        c.fillRect(
-          px - p.facing * (11 + n),
-          py + 4 - Math.round(((i % 3) + 1) * 3 * Math.sin(n / 6)),
-          2,
-          2,
-        );
-      }
+    if (detail && !reduced) {
+      coastTrail(c, 0, p, 0, p.p.x - px, p.p.y - py, time);
+      if (Math.abs(p.v.x) > 485)
+        for (let k = 0; k < 4; k++) {
+          const len = 10 + ((time + 9 * k) % 20);
+          c.fillStyle = k % 2 ? "#faffffad" : "#83edffcc";
+          c.fillRect(
+            px - p.facing * 29 - (p.facing > 0 ? len : 0),
+            py - 8 + k * 4,
+            len,
+            1,
+          );
+        }
     }
     animator.draw(c, hero, px, py, p, reduced);
     canvas.refresh();

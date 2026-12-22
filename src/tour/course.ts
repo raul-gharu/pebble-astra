@@ -386,6 +386,58 @@ export function course(id: number) {
   if (perch) item(perch.x, perch.y, "shield");
   else item(flags[1]! + 45, -65, "shield");
   item(lastApproach, -19, rapidFirst ? "triple" : "rapid");
+  // A diagonal shot lights the first ridge launcher. Its arc meets a
+  // suspended gallery above each channel. Missing it drops onto the old line.
+  const galleries = lakes.map((lake, index) => {
+    const x = lake.start;
+    const [height, span, radius, period] = [
+      [192, 248, 32, 3.4],
+      [205, 263, 42, 3.1],
+      [188, 211, 30, 2.8],
+      [212, 270, 38, 3.6],
+      [194, 224, 41, 2.9],
+      [206, 235, 48, 2.7],
+    ][w] as [number, number, number, number];
+    const y = -height;
+    const start = x + 638 + index * 12;
+    const step = span + 86;
+    const decks = [
+      block(start, y, span, 16, { oneWay: true }),
+      block(start + step, y + 8, 170, 16, {
+        oneWay: true,
+        motion: { period, travel: { x: radius, y: radius }, orbit: true },
+      }),
+      block(start + step + 255, y + 16, 210, 16, { oneWay: true, cycle: 360 }),
+      block(start + step + 528, y + 34, 264, 16, { oneWay: true }),
+    ];
+    const prize = saveKinds.length;
+    item(start + span - 50, y - 22, "pearl");
+    for (let i = 0; i < 5; i++)
+      item(
+        start + step + 546 + i * 45,
+        y + 13 - Math.sin((i * Math.PI) / 4) * 19,
+      );
+    for (const deck of decks) deck.broken = true;
+    return { x: x + 442, y: -85, w: 28, h: 28, decks, prize, lit: false };
+  });
+  // Fixed-width buckets keep pickups and bullet tests local at top speed.
+  function partition<T extends { x: number }>(items: T[], margin: number) {
+    const cells: T[][] = [];
+    for (const entry of items) {
+      for (
+        let k = Math.floor((entry.x - margin) / 256);
+        k <= Math.floor((entry.x + margin) / 256);
+        k++
+      )
+        (cells[k] ??= []).push(entry);
+    }
+    return (x: number) => cells[Math.floor(x / 256)] ?? [];
+  }
+  const prizes = partition(loot, 21);
+  const obstacles = partition(
+    blocks.filter((b) => !b.oneWay && !features.some((f) => f.block === b)),
+    Math.max(32, ...blocks.filter((b) => !b.oneWay).map((b) => b.w)) + 32,
+  );
   const terrain = new Terrain(paths, blocks, water);
   return {
     id,
@@ -395,6 +447,9 @@ export function course(id: number) {
     lakes,
     loot,
     saveKinds,
+    galleries,
+    prizes,
+    obstacles,
     enemies,
     loops,
     blocks,

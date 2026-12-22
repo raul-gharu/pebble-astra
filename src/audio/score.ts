@@ -83,18 +83,17 @@ class Score {
     const c = this.ctx!;
     let task = this.cache.get(id);
     if (!task) {
-      task = id.startsWith("tour")
-        ? Promise.resolve(soundtrack(c, Number(id.slice(4))))
-        : fetch(localAsset(tracks[id as Cue]))
-            .then(async (r) => {
-              if (!r.ok) throw Error("Missing cue " + id);
-              return c.decodeAudioData(await r.arrayBuffer());
-            })
-            .catch(() => {
-              this.cache.delete(id);
-              console.warn("Music unavailable", id);
-              return undefined;
-            });
+      task = fetch(localAsset(tracks[id as Cue]))
+        .then(async (r) => {
+          if (!r.ok) throw Error("Missing cue " + id);
+          return c.decodeAudioData(await r.arrayBuffer());
+        })
+        .catch(() => {
+          if (id.startsWith("tour")) return soundtrack(c, Number(id.slice(4)));
+          this.cache.delete(id);
+          console.warn("Music unavailable", id);
+          return undefined;
+        });
       this.cache.set(id, task);
     }
     return task;

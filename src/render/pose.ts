@@ -15,6 +15,9 @@ const cycle = new Set<Clip>([
   "skid",
   "slide",
   "victory",
+  "look",
+  "crouch",
+  "coil",
 ]);
 export function frameAt(name: Clip, tick: number) {
   const [base, length, hold] = meta.clips[name] as [number, number, number];
@@ -68,8 +71,16 @@ export class HeroAnimation {
     return this.mode;
   }
   // Advance once per simulation step. No render-time input is written to Player.
-  sample(p: Player, reduced: boolean) {
-    const base = motion(p),
+  sample(p: Player, reduced: boolean, gaze = 0, charge = 0) {
+    const action = motion(p);
+    const base: Clip =
+        action === "idle" && gaze
+          ? gaze < 0
+            ? "look"
+            : "crouch"
+          : action === "slide" && charge >= 18
+            ? "coil"
+            : action,
       changed = this.last !== p;
     if (changed) {
       this.phase = 0;

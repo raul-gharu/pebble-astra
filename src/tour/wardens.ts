@@ -136,6 +136,31 @@ export function warden(c: Ctx, b: Warden, x: number, y: number, t: number) {
     }
     c.restore();
   }
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 4; j++) {
+      const u = side * (18 + j),
+        v = -13 + 5 * j;
+      f(ink, u - 2, v, 5, 3);
+      f(coat, u - 2, v, 4, 1);
+      f(j < b.phase ? gold : trim, u - 1, v + 1, 3);
+    }
+    for (let k = 0; k < 4; k++) {
+      const a = (0.2 + k * 0.28) * side;
+      disk(c, ink, Math.sin(a) * 25, -4 - Math.cos(a) * 24, 2);
+      disk(c, trim, Math.sin(a) * 25, -5 - Math.cos(a) * 24, 1);
+    }
+    if (b.hp <= 5)
+      for (let j = 0; j < 4; j++) {
+        const h = (t + j * 6) % 24;
+        disk(
+          c,
+          "#27223d80",
+          side * (18 + Math.sin(h * 0.29) * 3),
+          -27 - h,
+          1 + Math.floor(h / 5),
+        );
+      }
+  }
   f(white, -11, -26, 9, 2);
   for (let i = 0; i < 4 - b.phase; i++) f(gold, -5 + i * 5, -30, 3, 4);
   disk(c, ink, 0, 6, 16);

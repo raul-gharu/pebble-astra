@@ -6,6 +6,8 @@ The new user brief adds a second campaign with six selectable worlds, two acts e
 
 World Tour opens each act with the standard pistol and sparse fish trails. The first weapon pickup follows the first checkpoint. A raised shield and the other weapon upgrade follow later, with at least 3,000 logical pixels between powers. Each weapon upgrade lasts seven seconds. The pistol uses a steel slide, a wooden grip, visible recoil and a synthesized gunshot. The coast keeps the cliffs, falls and waterline together as the camera moves.
 
+The World Tour polish brief adds a shootable launch target above every channel, a pearl chamber and a moving high route. The original middle and lower lines remain accessible. Backward fire can add speed during travel. Downward fire offers two aerial boosts before landing. Classic keeps its own tuning, rules and checkpoint behaviour. Both modes share the extended hero atlas and the slide trail renderer. The [field guide](docs/world-tour.md) records the movement limits and art pipeline.
+
 The original design below documents the Classic baseline. Later Frostfall amendments and the World Tour brief supersede earlier scope, engine, save and hosting limits where applicable.
 
 ## 1. Product vision and scope

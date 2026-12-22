@@ -51,6 +51,7 @@ export function tourMenu(
       trial ? "Time trial  •  Set a personal best" : "Act 2 boss  •  " + r.boss,
       [act(i * 2), act(i * 2 + 1), ["Worlds", show]],
     );
+    decorate(root, i);
   }
   function show() {
     const c = trial ? undefined : travel.resume;
@@ -93,4 +94,13 @@ export function tourMenu(
     body.querySelector("p")!.replaceWith(grid);
   }
   show();
+}
+
+export function decorate(root: HTMLElement, i: number) {
+  const panel = root.querySelector("section");
+  if (!panel) return;
+  panel.classList.add("postcard");
+  panel.style.setProperty("--xx", i % 2 ? "100%" : "0%");
+  panel.style.setProperty("--yy", 10 + Math.floor(i / 2) * 40 + "%");
+  panel.style.setProperty("--line", regions[i]!.colors[4]);
 }

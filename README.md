@@ -8,13 +8,15 @@ Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve
 
 ## World Tour
 
+[Loop](docs/evidence/tour/loop.png) · [Pearl vault](docs/evidence/tour/vault.png) · [Underwater](docs/evidence/tour/reef.png) · [Guardian](docs/evidence/tour/guardian.png) · [Results](docs/evidence/tour/results.png)
+
 Move with **arrows** or **WASD**. Press **Space** to jump and release early for a shorter hop. Jump again against a wall to kick away. Hold **Shift** to slide, then release when the bar turns gold to dash. Press Shift in the air to dive.
 
-Hold **X** or **J** for unlimited fire. Aim with the movement keys. On a controller use **RT** to shoot and the right stick to aim independently. On a phone, drag **Fire** to aim. The controller's south and west buttons jump and slide by default. Use **Esc**, **P**, Start or the pause icon to pause, change settings or return to the title.
+Hold **X** or **J** for unlimited fire. Aim with the movement keys. Press **K** while running to fire backwards and build speed. In midair, aim down and shoot for up to two boosts before landing. On a controller use **RT** to shoot and the right stick to aim independently. On a phone, drag **Fire** to aim. The controller's south and west buttons jump and slide by default. Use **Esc**, **P**, Start or the pause icon to pause, change settings or return to the title.
 
 In World Tour, the first weapon upgrade appears after the first flag. Look up for a shield between the two seven-second weapon upgrades.
 
-Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Every second act ends at a mechanical guardian. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
+Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Every second act ends at a mechanical guardian. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
 
 Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
 
@@ -42,7 +44,7 @@ Open [the soundtrack player](docs/soundtrack.html) directly from the extracted f
 
 ## Explore the artwork
 
-After extracting the whole project, open [Pebble in motion](docs/animation.html) in a browser. Select any of 19 clips, pause on a drawing, mirror it or show the body and scarf anchors. The viewer works offline. Play the game to see the scarf trail, slope rotation and speed-sensitive stride.
+After extracting the whole project, open [Pebble in motion](docs/animation.html) in a browser. Select any of 22 clips, pause on a drawing, mirror it or show the body and scarf anchors. The viewer works offline. Play the game to see the scarf trail, slope rotation and speed-sensitive stride.
 
 See the [ice cavern](docs/evidence/phase6/cavern.png), [underwater passage](docs/evidence/phase6/swim.png), [harbour sunset](docs/evidence/phase6/sunset.png) and [open core](docs/evidence/phase6/core.png). **Settings → Detail** cycles through Auto, High, Medium and Low. Choose **Reduce motion** separately to limit decorative movement.
 

@@ -8,6 +8,7 @@ import { TitleScene, CoastPreviewScene } from "./scenes/PreviewScenes";
 import "./ui/style.css";
 import "./ui/game.css";
 import "./tour/tour.css";
+import "./ui/floe.css";
 
 const game = new Game({
   type: AUTO,

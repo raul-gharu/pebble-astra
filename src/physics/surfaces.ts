@@ -1,5 +1,5 @@
 import { tuning as P, type Material } from "../config/physics.ts";
-import { plus, scale, type Vec } from "./math.ts";
+import { plus, type Vec } from "./math.ts";
 
 export interface Box extends Vec {
   w: number;
@@ -13,7 +13,7 @@ export interface Block extends Box {
   oneWay?: boolean;
   broken?: boolean;
   cycle?: number;
-  motion?: { travel: Vec; period: number };
+  motion?: { travel: Vec; period: number; orbit?: boolean };
 }
 export interface Surface {
   id: string;
@@ -43,9 +43,13 @@ export function iceState(b: Block, time: number) {
   return t < b.cycle - 131 ? "solid" : t < b.cycle - 70 ? "cracking" : "open";
 }
 export function offset(b: Block, time: number) {
-  return b.motion
-    ? scale(b.motion.travel, Math.sin((time * 2 * Math.PI) / b.motion.period))
-    : { x: 0, y: 0 };
+  if (!b.motion) return { x: 0, y: 0 };
+  const { period, travel, orbit } = b.motion;
+  const angle = (time * 2 * Math.PI) / period;
+  return {
+    x: travel.x * Math.sin(angle),
+    y: travel.y * (orbit ? Math.cos(angle) : Math.sin(angle)),
+  };
 }
 export function at(b: Block, time: number): Box {
   return { ...plus(b, offset(b, time)), w: b.w, h: b.h };
