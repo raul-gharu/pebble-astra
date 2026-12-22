@@ -219,7 +219,9 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     }
     map.flags.forEach((x, j) => stamp(j < g.flag ? 6 : 5, x - cx, -cy - 24));
     if (!g.boss) stamp(7, map.finish - cx, -cy - 24);
-    map.loot.forEach((o, i) => {
+    map.loot.forEach((o) => {
+      const i = o.slot;
+      if (o.kind === "heart" && p.hearts === 5) return;
       if (o.x < cx - 20 || o.x > cx + 532 || g.taken.has(i)) return;
       const x = o.x - cx,
         v = Math.round(o.y - cy + Math.sin(t / 12 + o.x / 60) * 1.7);
@@ -317,23 +319,8 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           1,
         );
       }
-    hero.draw(
-      c,
-      asset("movement"),
-      px,
-      py,
-      p,
-      prefs.reduced,
-      g.state === "won" ? 90 - g.wait : undefined,
-    );
-    if (g.state === "active")
-      pistol(c, px, py, g.aim, g.flash, g.gun !== "standard");
-    if (g.charge > 0) {
-      f(ink, px - 18, py - 29, 36, 6);
-      f(g.charge >= 18 ? gold : mid, px - 17, py - 28, (g.charge * 34) / 48, 4);
-    }
     for (const b of g.bullets)
-      if (b.age) {
+      if (b.age && (b.hostile || b.age <= 46)) {
         const x = b.x - cx,
           v = b.y - cy;
         if (b.hostile) {
@@ -352,6 +339,30 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           c.restore();
         }
       }
+    hero.draw(
+      c,
+      asset("movement"),
+      px,
+      py,
+      p,
+      prefs.reduced,
+      g.state === "won" ? 90 - g.wait : undefined,
+    );
+    if (g.state === "active")
+      pistol(
+        c,
+        asset("tour-pistol"),
+        px,
+        py,
+        g.aim,
+        g.flash,
+        g.gun !== "standard",
+        p.sliding,
+      );
+    if (g.charge > 0) {
+      f(ink, px - 18, py - 29, 36, 6);
+      f(g.charge >= 18 ? gold : mid, px - 17, py - 28, (g.charge * 34) / 48, 4);
+    }
     if (high && !prefs.reduced)
       for (const q of g.dust)
         if (q.life) f(q.color, q.x - cx, q.y - cy, q.size, q.size);

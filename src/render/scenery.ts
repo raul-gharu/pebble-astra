@@ -67,7 +67,7 @@ export function scenery(
 
   const frames: Record<string, number> = {
     colony: 0,
-    falls: 1,
+    falls: 3,
     geode: 2,
     spires: 3,
     wharf: 4,
@@ -79,11 +79,7 @@ export function scenery(
         (t) => (i * 302) / (reduced ? 1 : coast.parallax[3]!) >= t.x,
       ) ?? coast.triggers[0]!;
     const distant =
-      landmark.theme === "colony" && i % 5 !== 0
-        ? i % 3 === 0
-          ? 1
-          : 3
-        : frames[landmark.theme]!;
+      landmark.theme === "colony" && i % 5 !== 0 ? 3 : frames[landmark.theme]!;
     const slot =
       depth > 0.5
         ? 5
@@ -97,7 +93,7 @@ export function scenery(
         ? fork.depth - cy - 160
         : slot === 0
           ? 5 + (i % 3) * 4
-          : 35 + (i % 3) * 9 - Math.round(clamp((cy + 140) * 0.13, -28, 29));
+          : 31 + (i % 3) * 4 - Math.round(clamp((cy + 140) * 0.05, -6, 6));
     if (slot !== 5 && panorama === 1) continue;
     c.globalAlpha =
       (slot === 5 ? 1 : 1 - panorama) *
@@ -109,16 +105,6 @@ export function scenery(
       l.addColorStop(1, "#6df9e000");
       c.fillStyle = l;
       c.fillRect(u, v, 192, 160);
-    }
-    if (slot === 1) {
-      c.fillStyle = "#f0ffff";
-      for (let j = 0; j < 15; j++)
-        c.fillRect(
-          u + 56 + ((j * 11) % 72),
-          v + 72 + ((j * 35 + Math.floor(tick * 1.5)) % 66),
-          2,
-          9,
-        );
     }
     c.globalAlpha = 1;
   }

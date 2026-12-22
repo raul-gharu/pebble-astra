@@ -4,6 +4,8 @@
 
 The new user brief adds a second campaign with six selectable worlds, two acts each, original pixel art, charged dashes, wall jumps, an eight-direction arcade pistol, local grades and time trials. Phaser 3.90 hosts both modes. [World Tour](docs/world-tour.md) defines the new campaign. Its defaults are five hearts, unlimited checkpoint retries, independent best times and an Act 2 boss with three phases. The public site serves both campaigns.
 
+World Tour opens each act with the standard pistol and sparse fish trails. The first weapon pickup follows the first checkpoint. A raised shield and the other weapon upgrade follow later, with at least 3,000 logical pixels between powers. Each weapon upgrade lasts seven seconds. The pistol uses a steel slide, a wooden grip, visible recoil and a synthesized gunshot. The coast keeps the cliffs, falls and waterline together as the camera moves.
+
 The original design below documents the Classic baseline. Later Frostfall amendments and the World Tour brief supersede earlier scope, engine, save and hosting limits where applicable.
 
 ## 1. Product vision and scope

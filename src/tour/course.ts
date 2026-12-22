@@ -49,16 +49,36 @@ export function course(id: number) {
     loops: Loop[] = [],
     features: Feature[] = [],
     water: Box[] = [];
-  const loot: (Vec & { kind: Loot })[] = [],
+  const loot: (Vec & { kind: Loot; slot: number })[] = [],
+    saveKinds: Loot[] = [],
     enemies: (Vec & { kind: Kind })[] = [],
     hints: (Vec & { label: string })[] = [],
     flags: number[] = [];
-  const item = (x: number, y: number, kind: Loot = "fish") =>
-    loot.push({ x, y, kind });
-  const school = (x: number, y: number, n: number, h = 0) => {
-    for (let i = 0; i < n; i++)
-      item(x + i * 30, y - Math.sin((Math.PI * i) / (n - 1)) * h);
-  };
+  // Version 1 checkpoints store positions in the original pickup sequence.
+  // Keep retired slots in the save index only. Never recycle one for a new prize.
+  function retire(kind: Loot) {
+    saveKinds.push(kind);
+  }
+  function item(x: number, y: number, kind: Loot = "fish", placed = true) {
+    const slot = saveKinds.length;
+    saveKinds.push(kind);
+    if (placed) loot.push({ x, y, kind, slot });
+  }
+  function school(x: number, y: number, n: number, h = 0) {
+    for (let i = 0; i < n; i++) {
+      const u = x + i * 30;
+      // Give the first stretch breathing room, especially on parallel paths.
+      const spacing =
+        u < 1250 && y < -50 ? 3 : u < (flags[0] ?? Infinity) ? 2 : 1;
+      item(
+        u,
+        y - Math.sin((Math.PI * i) / (n - 1)) * h,
+        "fish",
+        i % spacing === 0,
+      );
+    }
+  }
+  let lastApproach = 0;
   const bot = (x: number, y: number, kind: Kind) =>
     enemies.push({ x, y, kind });
   const feature = (kind: Fixture, x: number, y: number, width = 32, h = 12) =>
@@ -93,7 +113,7 @@ export function course(id: number) {
     });
     school(349, upper - 17, 4, 8);
     school(563, upper - 53, 5, 16);
-    item(732, upper - 52, w % 2 ? "shield" : "rapid");
+    retire(w % 2 ? "shield" : "rapid");
     if (w === 2 || w === 5) bot(834, -96, "wing");
     if (w === 3 || w === 1) feature(w === 1 ? "jet" : "fan", 232, -7, 45, 7);
   }
@@ -106,7 +126,7 @@ export function course(id: number) {
   school(170, -16, 6, id % 2 ? 36 : 15);
   bot(477, -15, id % 2 ? "guard" : "scout");
   crack(662, -28, "crate");
-  item(695, -19, id % 3 === 2 ? "rapid" : "triple");
+  retire(id % 3 === 2 ? "rapid" : "triple");
   hint(745, "Hold Slide to charge  •  Release to dash");
   school(795, -18, 6, 40);
   feature(w === 4 ? "belt" : "boost", 1035, -7, w === 4 ? 152 : 58, 7);
@@ -121,6 +141,7 @@ export function course(id: number) {
       land(270);
     }
     const x = startX();
+    if (i === route.length - 1) lastApproach = x - 70;
     switch (k) {
       case "L":
       case "C": {
@@ -195,7 +216,7 @@ export function course(id: number) {
                       ? 33
                       : 0);
           if (j === 5) feature("boost", u + 89, v - 7, 62, 7);
-          if (j === 7) item(u + 128, v - 22, "shield");
+          if (j === 7) retire("shield");
           block(u, v, 202, 16, {
             oneWay: true,
             ...(!wet && j % 2
@@ -215,8 +236,8 @@ export function course(id: number) {
             depth - (wet ? 58 : 15),
             wet ? "sub" : "guard",
           );
-        item(x + 1180, depth - 22, "rapid");
-        item(x + 1540, depth - 22, "heart");
+        retire("rapid");
+        item(x + 1540, depth - 22, "heart", flags.length > 0);
         for (let r = 0; r < 2; r++) {
           school(x + 970 + r * 640, -19, 7, 44);
           bot(x + 860 + 660 * r, -15, r ? "sentry" : "scout");
@@ -238,7 +259,7 @@ export function course(id: number) {
         block(x + 566, -227, 212, 16, { oneWay: true });
         school(x + 335, -203, 3);
         item(x + 586, -250, "pearl");
-        item(x + 644, -255, "shield");
+        retire("shield");
         block(x + 785, -112, 164, 16, {
           oneWay: true,
           motion: { period: 2.8, travel: { x: 0, y: 56 } },
@@ -248,7 +269,7 @@ export function course(id: number) {
         feature("spring", x + 1130, -12);
         school(x + 1175, -104, 7, 54);
         block(x + 1370, -88, 325, 16, { oneWay: true });
-        item(x + 1480, -111, "rapid");
+        retire("rapid");
         bot(x + 1570, -113, "wing");
         land(1890);
         break;
@@ -261,7 +282,7 @@ export function course(id: number) {
         block(x + 496, -182, 455, 17, { oneWay: true });
         item(x + 628, -108, "pearl");
         school(x + 687, -108, 7);
-        item(x + 919, -109, "triple");
+        retire("triple");
         feature("arch", x + 523, -166, 428, 79);
         bot(x + 635, -15, "guard");
         school(x + 820, -18, 7);
@@ -285,7 +306,7 @@ export function course(id: number) {
         }
         bot(x + 953, -15, "sentry");
         bot(x + 1530, -15, "scout");
-        item(x + 1024, -114, "shield");
+        retire("shield");
         land(1830);
         break;
       }
@@ -335,8 +356,36 @@ export function course(id: number) {
   for (let x = 1300; x < finish - 115; x += 60) {
     const y = height(x);
     if (Math.abs(y) > 2 && !loops.some((l) => Math.abs(x - l.x) < 95))
-      item(x, y - 19);
+      item(x, y - 19, "fish", x >= flags[0]! || x % 120 === 100);
   }
+  // First weapon on the flat after flag one, then one optional shield on
+  // a high line, then the other weapon just before the last terrain section.
+  const first = flags[0]! + 140;
+  const rapidFirst = (id + w) % 2 === 0;
+  item(first, -19, rapidFirst ? "rapid" : "triple");
+  const middle = (first + lastApproach) / 2;
+  const platforms = blocks.filter(
+    (b) =>
+      b.oneWay &&
+      !b.cycle &&
+      !b.motion &&
+      b.y <= -50 &&
+      b.y >= -140 &&
+      b.w >= 150,
+  );
+  const perch = platforms
+    .map((b) => ({ x: b.x + b.w - 24, y: b.y - 31 }))
+    .filter(
+      (q) =>
+        q.x - first >= 3300 &&
+        lastApproach - q.x >= 3300 &&
+        !loot.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 24) &&
+        !enemies.some((o) => Math.hypot(o.x - q.x, o.y - q.y) < 60),
+    )
+    .sort((a, b) => Math.abs(a.x - middle) - Math.abs(b.x - middle))[0];
+  if (perch) item(perch.x, perch.y, "shield");
+  else item(flags[1]! + 45, -65, "shield");
+  item(lastApproach, -19, rapidFirst ? "triple" : "rapid");
   const terrain = new Terrain(paths, blocks, water);
   return {
     id,
@@ -345,6 +394,7 @@ export function course(id: number) {
     features,
     lakes,
     loot,
+    saveKinds,
     enemies,
     loops,
     blocks,

@@ -139,13 +139,9 @@ export function atmosphere(
   for (let i = Math.floor(u / 210) - 1; i <= Math.floor(u / 210) + 3; i++) {
     const x = i * 210 - u + 25,
       y = 125 + v + ((i * 73) % 29);
-    if (w === 1) {
-      if (i % 2 === 0) palm(c, x, y + 88, t);
-      continue;
-    }
     if (w === 2) {
       const neon = i % 2 ? "#ff54c8" : "#37eefe";
-      f(ink, x + 22, y, 4, 105);
+      f(ink, x + 22, y, 4, 290 - y);
       box(c, x - 6, y - 20, 63, 24, "#302259", neon);
       for (let j = 0; j < 3; j++)
         for (let k = -6; k <= 6; k++)
@@ -167,8 +163,11 @@ export function atmosphere(
       f("#bdecff", a - 7, b + 12, 4, 5);
       f(ink, a, b + 12, 2, 6);
     } else if (w === 4) {
-      f("#f8592588", x, y - 31, 29, 152);
-      f("#fda935b2", x + 5, y - 26, 16, 139);
+      f(ink, x + 1, 0, 27, y - 35);
+      f("#783847", x + 4, 0, 20, y - 35);
+      f("#ba5553", x + 7, 0, 4, y - 35);
+      f("#f8592588", x, y - 31, 29, 321 - y);
+      f("#fda935b2", x + 5, y - 26, 16, 316 - y);
       for (let j = 0; j < 19; j++)
         f(
           "#ffe775",
@@ -180,7 +179,7 @@ export function atmosphere(
       box(c, x - 7, y - 43, 43, 18, "#823c42", "#ec703c");
       flare(c, x, y + 40, 60, "#ff7d248a");
     } else if (w === 5) {
-      const a = x + Math.round(12 * Math.sin(t * 0.023)),
+      const a = x,
         b = y - 42 + Math.round(6 * Math.cos(t * 0.04));
       for (let j = -14; j <= 14; j++) {
         f("#72fcff99", a - 14 + Math.abs(j), b + j, 1, 1);
@@ -188,7 +187,10 @@ export function atmosphere(
       }
       disk(c, "#4478fc", a, b, 5);
       flare(c, a, b, 26, "#55fdffa6");
-      f("#7afaff55", a, b + 16, 1, 128);
+      f("#7afaffaa", a - 1, b + 14, 3, y - b - 14);
+      f("#283c78", a - 6, y, 13, 290 - y);
+      f("#65b9ef", a - 4, y, 2, 290 - y);
+      box(c, a - 11, y - 4, 23, 8, "#325092", "#90ffff");
     }
   }
   if (w === 4 || w === 5)

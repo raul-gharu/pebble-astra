@@ -14,10 +14,6 @@ const sounds: Record<string, Stroke[]> = {
     [0, 1.2, 65, 58, 0.052, 0.22],
     [0.7, 0.25, 151, 92, 0.039, 0.68],
   ],
-  fire: [
-    [0, 0.09, 1360, 166, 0.24, 0.23],
-    [0.012, 0.07, 320, 94, 0.16],
-  ],
   spring: [
     [0, 0.16, 190, 876, 0.29],
     [0.056, 0.2, 425, 1180, 0.14],
@@ -127,7 +123,38 @@ export type Effect =
   | "yes"
   | "no"
   | "scrape";
+// A short pressure pulse, a noisy crack, the slide and two softer
+// reflections. Synthesize once locally, like the other effects.
+function pistolReport() {
+  const rate = 24000;
+  const data = new Float32Array(rate * 0.24);
+  let seed = 7781,
+    low = 0,
+    body = 0;
+  for (let i = 0; i < data.length; i++) {
+    const t = i / rate;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const noise = seed / 2147483648 - 1;
+    low += 0.53 * (noise - low);
+    body += 0.106 * (low - body);
+    const crack = (noise - 0.45 * low) * Math.exp(-t * 145);
+    const blast =
+      body * 3.6 * Math.exp(-t * 24) + 1.2 * (low - body) * Math.exp(-t * 57);
+    const thump =
+      (Math.sin(t * 810) + 0.4 * Math.sin(t * 1348)) * Math.exp(-t * 61);
+    const slide =
+      t > 0.043 ? (noise - low) * 0.46 * Math.exp(-(t - 0.043) * 260) : 0;
+    const echo = 0.17 * (data[i - 769] ?? 0) + 0.085 * (data[i - 1583] ?? 0);
+    const gate = Math.min(1, i / 7, (data.length - 1 - i) / 320);
+    data[i] =
+      gate *
+      0.78 *
+      Math.tanh(1.15 * crack + blast + 0.68 * thump + slide + echo);
+  }
+  return data;
+}
 export function renderSound(id: Effect) {
+  if (id === "fire") return pistolReport();
   const rate = 24000,
     strokes = sounds[id]!,
     data = new Float32Array(
@@ -175,11 +202,16 @@ export class Effects {
   play(id: Effect) {
     const c = this.ctx,
       t = c.currentTime;
-    if (
-      this.active.size >= 8 ||
-      t - (this.last.get(id) ?? -1) < (id === "gem" ? 0.055 : 0.09)
-    )
-      return;
+    const cooldown = id === "fire" ? 0.045 : id === "gem" ? 0.055 : 0.09;
+    if (t - (this.last.get(id) ?? -1) < cooldown) return;
+    if (this.active.size >= 8) {
+      // Keep rapid fire audible even when several pickups coincide.
+      if (id !== "fire") return;
+      const oldest = [...this.active].find((s) => !s.loop);
+      if (!oldest) return;
+      oldest.stop();
+      this.active.delete(oldest);
+    }
     this.last.set(id, t);
     let clip = this.buffers.get(id);
     if (!clip) {
@@ -190,6 +222,8 @@ export class Effects {
     }
     const s = c.createBufferSource();
     s.buffer = clip;
+    if (id === "fire" && s.playbackRate)
+      s.playbackRate.value = 0.965 + 0.07 * Math.random();
     s.loop = id === "scrape";
     if (s.loop) this.ice = s;
     s.connect(this.output);

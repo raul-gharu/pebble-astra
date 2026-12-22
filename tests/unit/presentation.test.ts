@@ -141,8 +141,15 @@ test("standard pad deadzone, digital cancellation, toggle edges and neutral afte
     vi.unstubAllGlobals();
   }
 });
-test("all sixteen effect buffers have finite, bounded signals and quiet endpoints", () => {
+test("all effect buffers have finite, bounded signals and quiet endpoints", () => {
   const ids: Effect[] = [
+    "fire",
+    "boost",
+    "surf",
+    "wind",
+    "power",
+    "spring",
+    "charge",
     "gem",
     "jump",
     "splash",
@@ -175,7 +182,7 @@ test("effects respect cooldown, one scrape and an eight-source ceiling", () => {
     ended = 0;
   const ctx = {
     currentTime: 0,
-    createBuffer: () => ({ getChannelData: () => new Float32Array(30000) }),
+    createBuffer: () => ({ getChannelData: () => new Float32Array(72000) }),
     createBufferSource: () => ({
       connect() {},
       disconnect() {},
@@ -198,10 +205,16 @@ test("effects respect cooldown, one scrape and an eight-source ceiling", () => {
     fx.play("gem");
   }
   expect(started).toBe(8);
+  fx.play("fire");
+  fx.play("fire");
+  ctx.currentTime += 5 / 60;
+  fx.play("fire");
+  expect(started).toBe(10);
+  expect(ended).toBe(2);
   fx.clear();
-  expect(ended).toBe(8);
+  expect(ended).toBe(10);
   fx.play("gem");
-  expect(started).toBe(9);
+  expect(started).toBe(11);
 });
 test("boss confirms advance only the introduction", () => {
   const e = new Harbour("arena", "easy");
@@ -217,4 +230,14 @@ test("boss confirms advance only the introduction", () => {
   const chase = new Harbour("chase", "standard");
   chase.advanceLine();
   expect(chase.age).toBe(0);
+});
+
+test("pistol has a sharp transient and a fading tail", () => {
+  const samples = renderSound("fire");
+  const rms = (from: number, to: number) =>
+    Math.sqrt(
+      samples.slice(from, to).reduce((sum, x) => sum + x * x, 0) / (to - from),
+    );
+  expect(rms(0, 240)).toBeGreaterThan(0.2);
+  expect(rms(240, 720)).toBeGreaterThan(rms(3600, 4800) * 8);
 });

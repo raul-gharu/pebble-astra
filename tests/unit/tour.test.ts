@@ -150,3 +150,35 @@ it("produces six distinct finite music loops with headroom", () => {
   }
   expect(signatures.size).toBe(6);
 }, 15000);
+
+it.each(Array.from({ length: 12 }, (_, i) => i))(
+  "paces temporary powers across act %i",
+  (id) => {
+    const { loot, flags } = new TourRun(id).map;
+    const powers = loot
+      .filter((o) => ["triple", "rapid", "shield"].includes(o.kind))
+      .sort((a, b) => a.x - b.x);
+    expect(powers.map((o) => o.kind).sort()).toEqual([
+      "rapid",
+      "shield",
+      "triple",
+    ]);
+    expect(powers[0]!.x).toBeGreaterThan(flags[0]!);
+    expect(powers[1]!.kind).toBe("shield");
+    expect(powers[2]!.x).toBeGreaterThan(flags[1]!);
+    for (let i = 1; i < powers.length; i++)
+      expect(powers[i]!.x - powers[i - 1]!.x).toBeGreaterThanOrEqual(3000);
+    expect(loot.filter((o) => o.x < 1200)).toHaveLength(id ? 10 : 6);
+  },
+);
+it("keeps collected IDs for retired v1 pickups without consuming a new upgrade", () => {
+  const r = new TourRun(0);
+  const resume = { ...r.checkpoint, flag: 1, fish: 1, collected: [0, 6] };
+  const restored = new Progress(() => JSON.stringify({ resume }));
+  expect(restored.resume).toEqual(resume);
+  const current = new TourRun(0, false, restored.resume);
+  expect(current.map.loot.some((o) => o.slot === 6)).toBe(false);
+  expect(
+    current.taken.has(current.map.loot.find((o) => o.kind === "rapid")!.slot),
+  ).toBe(false);
+});

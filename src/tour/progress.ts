@@ -29,11 +29,11 @@ function valid(c: Checkpoint) {
     new Set(a).size === a.length &&
     a.every((i) => int(i, limit - 1));
   return (
-    list(c.collected, m.loot.length) &&
+    list(c.collected, m.saveKinds.length) &&
     list(c.defeated, m.enemies.length) &&
     list(c.broken, m.features.length) &&
     c.broken.every((i) => m.features[i]?.block) &&
-    c.collected.filter((i) => m.loot[i]?.kind === "fish").length === c.fish
+    c.collected.filter((i) => m.saveKinds[i] === "fish").length === c.fish
   );
 }
 export class Progress {

@@ -7,87 +7,84 @@ import { clamp } from "../physics/math.ts";
 
 export function backcloth(map: Course, asset: Asset) {
   const { w, id } = map;
-  const [sky, horizon, , near, lite, mid, dark] = region(id).colors;
-  const skybox = canvas(512, 290);
-  const skyFill = brush(skybox),
-    g = skybox.createLinearGradient(0, 0, 0, 255);
-  g.addColorStop(0, sky);
-  g.addColorStop(0.62, horizon);
-  g.addColorStop(1, near);
-  skybox.fillStyle = g;
-  skybox.fillRect(0, 0, 512, 290);
-  if (w === 0) {
-    skybox.drawImage(asset("sky"), 0, 0, 512, 290);
-  } else
-    for (let i = 0; i < 130; i++)
-      skyFill(lite + "84", (i * 113) % 512, (i * i * 7) % 154, 1 + (i % 2));
+  const [, , , , , mid, dark] = region(id).colors;
   const tiles = w ? [middle(w, 0), middle(w, 1)] : [];
   const backdrop = canvas(640, 320);
-  backdrop.drawImage(
-    asset("worlds"),
-    (w % 2) * 576 + 3,
-    (w >> 1) * 288 + 3,
-    570,
-    282,
-    0,
-    0,
-    640,
-    320,
-  );
+  if (w)
+    backdrop.drawImage(
+      asset("worlds"),
+      (w % 2) * 576 + 3,
+      (w >> 1) * 288 + 3,
+      570,
+      282,
+      0,
+      0,
+      640,
+      320,
+    );
+  const fjord = asset("tour-fjord");
   return (c: Ctx, cx: number, cy: number, t: number) => {
     const f = brush(c);
-    c.drawImage(skybox.canvas, 0, 0);
-    for (let d = w ? -1 : 0; d < 2; d++) {
-      const offset =
-        Math.round(cx * (d < 0 ? 0.057 : d ? 0.29 : 0.14)) +
-        (d === 0 ? Math.floor(t / 19) : 0);
-      const y = -Math.round(clamp((cy + 140) * 0.09, -19, 26));
-      const width = w === 0 ? 448 : 640;
-      const layer =
-        w === 0
-          ? asset(d ? "coast" : "peaks")
-          : d < 0
-            ? backdrop.canvas
-            : tiles[d]!;
-      for (
-        let i = Math.floor(offset / width);
-        i <= Math.ceil((offset + 512) / width);
-        i++
-      ) {
-        const dx = i * width - offset;
+    const rise = Math.round(clamp((cy + 160) * 0.09, -19, 26));
+    // Each reflected copy shares its edge pixels, waterline and camera
+    // transform with the next. The falls and their foam move with the cliffs.
+    if (!w) {
+      const offset = 247 + Math.round(cx * 0.11);
+      const y = -111 - Math.min(rise, 13);
+      const width = fjord.width;
+      for (let i = Math.floor(offset / width); i * width < offset + 512; i++) {
         c.save();
-        c.translate(dx + (i % 2 ? width : 0), y);
-        if (i % 2) c.scale(-1, 1);
-        c.drawImage(layer, 0, w === 0 ? 23 : d < 0 ? -15 : 0);
+        const mirror = i % 2 === 0;
+        c.translate(i * width - offset + (mirror ? width : 0), y);
+        if (mirror) c.scale(-1, 1);
+        c.drawImage(fjord, 0, 0);
+        if (t) {
+          for (let j = 0; j < 22; j++) {
+            const fall = (j * 37 + Math.floor(t * 1.6)) % 88;
+            const x = 84 + ((j * 29) % 68) + Math.round(fall * 0.17);
+            f("#edfaff69", x, 181 + fall, 1, 3 + (j % 6));
+            f(
+              "#ffffffa8",
+              82 + ((j * 19) % 126),
+              280 + ((j * 5 + Math.floor(t / 8)) % 11),
+              2 + (j % 5),
+            );
+          }
+          for (let j = 0; j < 55; j++) {
+            const n = (Math.floor(t / 3) + j * 17) % 30;
+            if (n < 16)
+              f(
+                "#eeffff85",
+                (j * 83 + Math.floor(n / 3)) % width,
+                293 + ((j * 17) % 84),
+                1 + Math.min(n, 16 - n),
+              );
+          }
+        }
         c.restore();
       }
-    }
-    if (w === 0) {
-      const shift = Math.round(cx * 0.38);
-      for (
-        let n = Math.floor(shift / 300) - 1;
-        n <= Math.floor(shift / 300) + 2;
-        n++
-      ) {
-        const u = n * 300 - shift + 65,
-          v = 40 - Math.round(clamp((cy + 155) * 0.14, -32, 28));
-        const slot = [0, 1, 3, 6, 1][Math.abs(n) % 5]!;
-        c.globalAlpha = 0.8;
-        c.drawImage(asset("vistas"), 192 * slot, 0, 192, 160, u, v, 192, 160);
-        c.globalAlpha = 1;
-        if (slot === 1)
-          for (let k = 0; k < 15; k++)
-            f(
-              "#eeffff",
-              u + 56 + ((k * 11) % 72),
-              v + 72 + ((k * 35 + Math.floor(t * 1.5)) % 66),
-              2,
-              10,
-            );
+    } else {
+      for (let d = -1; d < 2; d++) {
+        const offset =
+          Math.round(cx * (d < 0 ? 0.057 : d ? 0.29 : 0.14)) +
+          (d === 0 ? Math.floor(t / 19) : 0);
+        const layer = d < 0 ? backdrop.canvas : tiles[d]!;
+        const y = d < 0 ? clamp(-15 - rise, -30, 0) : -rise;
+        const width = layer.width;
+        for (
+          let i = Math.floor(offset / width);
+          i * width < offset + 512;
+          i++
+        ) {
+          c.save();
+          c.translate(i * width - offset + (i % 2 ? width : 0), y);
+          if (i % 2) c.scale(-1, 1);
+          c.drawImage(layer, 0, 0);
+          c.restore();
+        }
       }
-      f("#164886", 0, 243, 512, 47);
+      atmosphere(c, w, cx, cy, t);
     }
-    if (w) atmosphere(c, w, cx, cy, t);
     if (id % 2) {
       const a = c.createLinearGradient(0, 0, 0, 230);
       a.addColorStop(0, "#37188883");
@@ -111,9 +108,10 @@ export function backcloth(map: Course, asset: Asset) {
         y = pool.water - cy;
       if (a > 512 || pool.end < cx) continue;
       f(dark + "ea", a, 8 - cy, pool.end - pool.start, 360);
-      for (let j = Math.floor(cx / 177); j <= Math.floor(cx / 177) + 3; j++) {
-        const x = j * 177 - cx;
-        if (x < a || j * 177 + 192 > pool.end) continue;
+      for (let j = Math.ceil((cx - 192) / 222); j * 222 < cx + 512; j++) {
+        const x = j * 222 - cx;
+        if (j * 222 < pool.start + 560 || j * 222 + 192 > pool.end - 560)
+          continue;
         c.drawImage(
           asset("vistas"),
           5 * 192,
@@ -121,7 +119,7 @@ export function backcloth(map: Course, asset: Asset) {
           192,
           160,
           x,
-          52 - cy,
+          Math.round(floor(j * 222 + 96, pool.bed.edges)) - cy - 151,
           192,
           160,
         );
@@ -208,6 +206,8 @@ export function groundArt(map: Course, asset: Asset) {
         const x = i * 160 + 38 + ((i * 13) % 37);
         if (
           x < 0 ||
+          Math.abs(map.height(x - 20) - map.height(x)) > 4 ||
+          Math.abs(map.height(x + 20) - map.height(x)) > 4 ||
           map.features.some((f) => x > f.x - 20 && x < f.x + f.w + 20)
         )
           continue;
@@ -218,7 +218,7 @@ export function groundArt(map: Course, asset: Asset) {
           64,
           64,
           x - cx - 32,
-          Math.round(map.height(x)) - cy - 62,
+          Math.round(map.height(x)) - cy - 59,
           64,
           64,
         );

@@ -1,3 +1,5 @@
+import fjord from "../tour/fjord.webp";
+import pistol from "../tour/pistol.png";
 import worlds from "../tour/worlds.webp";
 import { localAsset } from "../assets/url";
 import meta from "../render/clips.json";
@@ -11,6 +13,8 @@ export class BootScene extends Scene {
   }
   preload() {
     this.load.image("worlds", worlds);
+    this.load.image("tour-fjord", fjord);
+    this.load.image("tour-pistol", pistol);
     this.load.spritesheet("movement", poses, {
       frameWidth: meta.cell,
       frameHeight: meta.cell,
@@ -21,9 +25,13 @@ export class BootScene extends Scene {
   }
   create() {
     const status = document.querySelector<HTMLElement>("#status")!;
-    const failed = [...Object.keys(images), "movement", "worlds"].filter(
-      (id) => !this.textures.exists(id),
-    );
+    const failed = [
+      ...Object.keys(images),
+      "movement",
+      "worlds",
+      "tour-fjord",
+      "tour-pistol",
+    ].filter((id) => !this.textures.exists(id));
     if (failed.length) {
       status.textContent =
         "Could not load " + failed.join(", ") + ". Reload to try again.";

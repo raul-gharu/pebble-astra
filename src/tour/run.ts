@@ -366,7 +366,9 @@ export class TourRun {
   }
   private collect() {
     const p = this.player;
-    this.map.loot.forEach((o, i) => {
+    this.map.loot.forEach((o) => {
+      const i = o.slot;
+      if (o.kind === "heart" && p.hearts === 5) return;
       if (!close(o, p.p, 20) || this.taken.has(i)) return;
       this.taken.add(i);
       this.sparks(o, "#ffcd46", 4);
@@ -388,12 +390,12 @@ export class TourRun {
         this.shield = true;
         this.say("Bubble shield");
       } else {
-        this.power = 720;
+        this.power = 420;
         this.gun = o.kind;
         this.say(
           o.kind === "triple"
-            ? "Triple shot  •  12 seconds"
-            : "Rapid fire  •  12 seconds",
+            ? "Triple shot  •  7 seconds"
+            : "Rapid fire  •  7 seconds",
         );
       }
     });

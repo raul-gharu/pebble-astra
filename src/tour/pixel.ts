@@ -85,18 +85,6 @@ export function fish(c: Ctx, x: number, y: number, t: number) {
     f("#fff", x + 1, y - 5, 7);
   }
 }
-const blaster = motif([
-  "       kk        ",
-  "  kkkkkkkkkkkkkk ",
-  " kswiiiiiiskwwwk ",
-  " kbtttttttbkaoak ",
-  " kbbsssbssbkaoak ",
-  "  kkkkkbkkkkoook ",
-  "   ksbkk    kkkk ",
-  "  ksbbk          ",
-  "  kbbbk          ",
-  "   kkk           ",
-]);
 const glove = motif([
   "  kkk   ",
   " kssbkk ",
@@ -106,26 +94,37 @@ const glove = motif([
 ]);
 export function pistol(
   c: Ctx,
+  sprite: HTMLImageElement,
   x: number,
   y: number,
   angle: number,
   flash: number,
   power: boolean,
+  sliding: boolean,
 ) {
   c.save();
-  c.translate(Math.round(x), Math.round(y + 2));
+  c.translate(Math.round(x), Math.round(y + (sliding ? -3 : 0)));
   c.rotate(angle);
   if (Math.cos(angle) < 0) c.scale(1, -1);
-  blaster(c, 12 - flash * 0.6, 0);
-  glove(c, 8 - flash * 0.6, 4);
+  c.translate(-Math.round(flash * 0.7), 0);
+  if (flash) c.rotate(-0.024 * flash);
   const f = brush(c);
-  if (power) f("#ff75df", 11 - flash * 0.6, -3, 4, 2);
+  c.drawImage(sprite, 5, -3);
+  glove(c, 8, 5);
+  if (power) f("#ffb240", 16, 1, 7, 1);
   if (flash) {
-    flare(c, 20, -1, 19, "#ffd958d3");
+    const tip = 5 + sprite.width;
+    flare(c, tip + 3, 0, 19, "#ffd958c0");
     for (let j = -4; j <= 4; j++)
-      f("#ff9534", 18, -1 + j, 4 + flash * 2 - 2 * Math.abs(j));
-    f(white, 18, -2, flash * 3, 3);
-    f("#ffe330", 22, -6, 1, 11);
+      f(
+        "#ff9534",
+        tip + Math.abs(j),
+        j,
+        Math.max(1, 5 + flash * 2 - 3 * Math.abs(j)),
+      );
+    f(white, tip, -1, 2 + flash * 2, 3);
+    f("#ffe330", tip + 4, -5, 1, 11);
+    f(white, tip + 3, -2, 2, 5);
   }
   c.restore();
 }

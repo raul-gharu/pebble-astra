@@ -12,6 +12,8 @@ Move with **arrows** or **WASD**. Press **Space** to jump and release early for 
 
 Hold **X** or **J** for unlimited fire. Aim with the movement keys. On a controller use **RT** to shoot and the right stick to aim independently. On a phone, drag **Fire** to aim. The controller's south and west buttons jump and slide by default. Use **Esc**, **P**, Start or the pause icon to pause, change settings or return to the title.
 
+In World Tour, the first weapon upgrade appears after the first flag. Look up for a shield between the two seven-second weapon upgrades.
+
 Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Every second act ends at a mechanical guardian. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
 
 Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.

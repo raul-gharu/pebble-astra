@@ -1,0 +1,20 @@
+[
+  {
+    "id": "11dc6f56-a886-4ca8-b56d-c6b57c11001e",
+    "file": "hf_20261222_130703_3245d3d0033f6b159a67536153144fe8633d7c97e01cbb2927f0fb08e0e677d6_11dc6f56-a886-4ca8-b56d-c6b57c11001e.png",
+    "model": "nano_banana_3",
+    "prompt": "Single edge-to-edge seamless panoramic background image for an original 16-bit pixel art side-scrolling game. A wide icy fjord in bright arctic daylight, viewed straight across a sparkling turquoise blue sea. Flat clear sky blue with sparse white pixel clouds in top third, distant lavender and powder-blue jagged snow mountains, one spectacular large glacial waterfall gushing over a cyan ice cliff on the left third, spilling with foamy mist directly into the ocean. A cluster of tiny red cabins on distant snowy shore right of center. All mountains, land and icebergs physically meet the SAME UNBROKEN WATERLINE at 62 percent of image height. Water fills lower 38 percent of scene edge to edge with fine glinting pixel reflections. Airy, clean silhouettes and restrained saturation for distant background of a colorful game. Crisp hand placed chunky pixels, clean ramped shading, professional detailed 16 bit console art. No foreground platforms, foreground objects, floating islands, cutout borders, frames, characters, signs, typography, UI or text. One single continuous cohesive landscape.",
+    "resolution": "2k",
+    "aspect_ratio": "16:9",
+    "credits": 0.75
+  },
+  {
+    "id": "c13f4344-6651-45a2-a263-266643e89f64",
+    "file": "hf_20261222_130654_1d2608191190868fd8bd8d7b6ecdc0acb35ccc8297344c879b2222f0e1f8aa69_c13f4344-6651-45a2-a263-266643e89f64.png",
+    "model": "nano_banana_3",
+    "prompt": "A single original, crisp low-resolution pixel art inventory sprite for a 16-bit arcade game. Strict orthographic left-side profile of a recognizable compact semiautomatic handgun facing to the RIGHT, entirely visible, horizontal level barrel, with a prominent dark angled grip extending downward and slightly left. Clear boxy steel grey slide with bright silver top edge, charcoal serrations, small front sight, short muzzle, open trigger guard and brown checkered grip. Bold near-black one-pixel outline, readable at 24 by 16 pixels. Very limited palette and large precise pixels. Centered alone on a perfectly flat solid bright chroma green background #00ff00, green visible through trigger guard. Wide empty margin around the single object. No hand, no character, no scenery, no glow or shadows, no text, logos, letters, instruction or diagram. Just one large side-on pixel sprite.",
+    "resolution": "2k",
+    "aspect_ratio": "4:3",
+    "credits": 0.75
+  }
+]
