@@ -92,7 +92,7 @@ The [art manifest](scripts/tour-art/jobs.json) records the original text prompts
 
 Run `node scripts/tour-art/pack.mjs` from the repository root with ImageMagick and the locked Node dependencies. It converts the sea and waterfall to a single 736 × 414 WebP and samples the keyed side view into a transparent 22 × 15 pistol. The renderer adds moving foam, the flipper, recoil and muzzle flash. The game loads these files locally.
 
-The gunshot is an original synthesized effect in `src/audio/effects.ts`. It uses seeded noise, a low pressure pulse, a slide click and two short echoes. No recording or third-party sound library is required.
+The original gunshot, since replaced, was a synthesized effect in `src/audio/effects.ts`. It uses seeded noise, a low pressure pulse, a slide click and two short echoes. No recording or third-party sound library is required.
 
 ## World Tour polish · 22 December 2026
 
@@ -103,3 +103,11 @@ Original project work by Codex for Pebble the Penguin. No new third-party art, r
 - `scripts/floe.py` defines the original Floe Display pixel alphabet used in `src/ui/floe.ttf`. fontTools compiles the project outlines. The game ships the font, with system type for longer instructions.
 - `src/tour/music.ts` contains the six scores, playing patterns and instrument synthesis. `scripts/ports.mjs` writes the 24 kHz PCM loops under `public/assets/music/tour0.wav` through `tour5.wav`. `src/audio/effects.ts` builds the surface sounds, boosts and impacts locally from oscillators and noise.
 - New files under `docs/evidence/tour` are Chromium captures of the project, including computer-driven movement. They have the same provenance as the game itself.
+
+## Pistol audio · 24 December 2026
+
+`src/audio/desert-eagle.wav` is a new sound effect generated with OpenAI Sound for this project. The Desert Eagle reference describes the timbre. No commercial game sound or field recording was imported. The generated output is subject to the applicable OpenAI terms. No separate attribution requirement was identified.
+
+> Game sound effect. Exactly one isolated close-up shot of a Desert Eagle .50 AE heavy semi-automatic handgun in the open air. From just beside the muzzle. Starts immediately with a crisp, explosive crack and deep punchy bass thump, followed by a short metallic snap of the slide and brief natural outdoor decay fading to quiet. Clean, weighty, tight and dry. Single discharge only. No voices, ambience, music or other shots.
+
+The 1.3-second stereo take was mixed down to mono, filtered below 45 Hz and equalised at 135 Hz and 3.1 kHz. About 165 ms of pre-roll was removed. The release was tapered for overlapping shots and the peak set to 0.83. The finished file is 336 ms of 24 kHz PCM16 audio.

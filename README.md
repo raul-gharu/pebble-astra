@@ -36,7 +36,7 @@ Keep moving right as the ice arch comes into view. Hold **Slide** down the slope
 
 ## Listen and customize
 
-Open [the soundtrack player](docs/soundtrack.html) directly from the extracted folder to hear all six tracks. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. Select repeatedly to reach mute.
+Open [the soundtrack player](docs/soundtrack.html) directly from the extracted folder to hear all six tracks. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. At equal slider settings, sound effects sit about 6 dB below music in both modes. Select repeatedly to reach mute.
 
 **Settings → Controls** lets you reassign keys or controller buttons, switch between joystick and D-pad, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
 

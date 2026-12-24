@@ -1,5 +1,10 @@
 import { expect, test, vi } from "vitest";
-import { Effects, renderSound, type Effect } from "../../src/audio/effects";
+import {
+  Effects,
+  effectsGain,
+  renderSound,
+  type Effect,
+} from "../../src/audio/effects";
 import {
   gamepad,
   keyboard,
@@ -248,4 +253,20 @@ test("pistol has a sharp transient and a fading tail", () => {
     );
   expect(rms(0, 240)).toBeGreaterThan(0.2);
   expect(rms(240, 720)).toBeGreaterThan(rms(3600, 4800) * 8);
+});
+
+test("Desert Eagle bursts stay below the quietest Tour track at equal settings", () => {
+  const shot = renderSound("fire");
+  expect(shot.length).toBe(8064);
+  const rate = 24000;
+  // Run the rapid pickup's 5-tick fire interval through a full second
+  // of overlapping tails. All six tracks measure above -19 dBFS RMS.
+  const burst = new Float32Array(rate * 2);
+  for (let start = 0; start < burst.length; start += (rate * 5) / 60) {
+    for (let i = 0; i < shot.length && start + i < burst.length; i++)
+      burst[start + i] = burst[start + i]! + shot[i]! * effectsGain;
+  }
+  const energy = burst.slice(rate).reduce((a, v) => a + v * v, 0) / rate;
+  expect(10 * Math.log10(energy)).toBeLessThan(-21);
+  expect(10 * Math.log10(energy)).toBeGreaterThan(-28);
 });

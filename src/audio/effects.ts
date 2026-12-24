@@ -1,3 +1,8 @@
+import desertEagle from "./desert-eagle.wav?inline";
+
+// Approximately 6 dB below the music bus at equal slider settings.
+export const effectsGain = 0.5;
+
 // Each effect is mixed into a mono buffer once. Sweep rows specify
 // start, duration, initial and final Hz, amplitude and amount of filtered noise.
 type Stroke = [number, number, number, number, number, number?];
@@ -163,35 +168,19 @@ export type Effect =
   | "yes"
   | "no"
   | "scrape";
-// A short pressure pulse, a noisy crack, the slide and two softer
-// reflections. Synthesize once locally, like the other effects.
+
+// The same self-contained sample works online and in the portable build.
+// This file is canonical mono PCM16 at 24 kHz with a 44-byte WAV header.
+// Read it synchronously once so a first shot never has to wait for a fetch.
 function pistolReport() {
-  const rate = 24000;
-  const data = new Float32Array(rate * 0.24);
-  let seed = 7781,
-    low = 0,
-    body = 0;
-  for (let i = 0; i < data.length; i++) {
-    const t = i / rate;
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const noise = seed / 2147483648 - 1;
-    low += 0.53 * (noise - low);
-    body += 0.106 * (low - body);
-    const crack = (noise - 0.45 * low) * Math.exp(-t * 145);
-    const blast =
-      body * 3.6 * Math.exp(-t * 24) + 1.2 * (low - body) * Math.exp(-t * 57);
-    const thump =
-      (Math.sin(t * 810) + 0.4 * Math.sin(t * 1348)) * Math.exp(-t * 61);
-    const slide =
-      t > 0.043 ? (noise - low) * 0.46 * Math.exp(-(t - 0.043) * 260) : 0;
-    const echo = 0.17 * (data[i - 769] ?? 0) + 0.085 * (data[i - 1583] ?? 0);
-    const gate = Math.min(1, i / 7, (data.length - 1 - i) / 320);
-    data[i] =
-      gate *
-      0.78 *
-      Math.tanh(1.15 * crack + blast + 0.68 * thump + slide + echo);
+  const wav = atob(desertEagle.slice(desertEagle.indexOf(",") + 1));
+  const samples = new Float32Array((wav.length - 44) / 2);
+  for (let i = 0; i < samples.length; i++) {
+    const at = 44 + 2 * i;
+    const word = wav.charCodeAt(at) | (wav.charCodeAt(at + 1) << 8);
+    samples[i] = ((word << 16) >> 16) / 32768;
   }
-  return data;
+  return samples;
 }
 export function renderSound(id: Effect) {
   if (id === "fire") return pistolReport();

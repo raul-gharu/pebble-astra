@@ -5,7 +5,7 @@ import { tracks, type Cue } from "../assets/registry";
 import { firstLevel } from "../levels/registry";
 import type { Run } from "../systems/run";
 import type { Preferences } from "../systems/storage";
-import { Effects, type Effect } from "./effects";
+import { Effects, effectsGain, type Effect } from "./effects";
 
 // One context, one current song. An out-of-order fetch may populate the
 // cache but only the currently requested cue can create a source.
@@ -34,6 +34,8 @@ class Score {
               const c = (this.ctx = new AudioContext());
               this.music = c.createGain();
               this.fx = c.createGain();
+              // Start silent while the saved mix ramps in on the first gesture.
+              this.music.gain.value = this.fx.gain.value = 0;
               this.effects = new Effects(c, this.fx);
               this.music.connect(c.destination);
               this.fx.connect(c.destination);
@@ -69,7 +71,8 @@ class Score {
     if (!p || !c) return;
     for (const [gain, v] of [
       [this.music!, p.music],
-      [this.fx!, p.sfx],
+      // Leave the soundtrack in front, including for existing saved settings.
+      [this.fx!, p.sfx * effectsGain],
     ] as const) {
       const target = ((p.master * v) / 10000) * 0.72;
       gain.gain.setTargetAtTime(target, c.currentTime, 0.008);
