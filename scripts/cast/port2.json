@@ -1,0 +1,11 @@
+{
+  "id": "69c6e73a-27d9-45ac-9ddb-98f174b64e6a",
+  "model": "auto",
+  "file": "hf_20261226_183438_69c6e73a-27d9-45ac-9ddb-98f174b64e6a.8d52fa0f26a141a9951fc19113e9f06fad8eaecb7a8fff4d15045a39d72d8f03.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Suruga Bay Japan shipping magnate port at night, illuminated stacked red tiled merchant warehouses and yellow gantry cranes, hanging lanterns, docked freighter, Mount Fuji snowy cone, cobalt and hot pink neon reflections. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

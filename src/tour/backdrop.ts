@@ -1,3 +1,4 @@
+import { port } from "../render/ports";
 import { climate } from "./living";
 import { atmosphere, middle, pavement } from "./landmarks";
 import { brush, canvas, flare, type Asset, type Ctx } from "./pixel.ts";
@@ -86,6 +87,14 @@ export function backcloth(map: Course, asset: Asset) {
         }
       }
       atmosphere(c, w, cx, cy, t);
+    }
+    const progress = clamp((cx + 44) / map.finish, 0, 1);
+    const arrival = clamp((progress - (id % 2 ? 0.08 : 0.42)) * 4, 0, 1);
+    if (arrival) {
+      c.save();
+      c.globalAlpha = arrival * arrival * (3 - 2 * arrival);
+      port(c, asset("harbours"), w, progress, rise);
+      c.restore();
     }
     if (id % 2) {
       const a = c.createLinearGradient(0, 0, 0, 230);

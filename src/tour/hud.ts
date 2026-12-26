@@ -96,7 +96,7 @@ export function hud(g: TourRun, toggle: () => void) {
       text(
         slug,
         b
-          ? "Guardian  /  " + b.move
+          ? zone.identity + "  /  " + b.move
           : "0" +
               (g.map.w + 1) +
               "  /  " +

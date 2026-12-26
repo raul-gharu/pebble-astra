@@ -1,5 +1,6 @@
 import fjord from "../tour/fjord.webp";
 import pistol from "../tour/pistol.png";
+import harbours from "../render/harbours.webp";
 import worlds from "../tour/worlds.webp";
 import { localAsset } from "../assets/url";
 import meta from "../render/clips.json";
@@ -12,6 +13,7 @@ export class BootScene extends Scene {
     super(SCENE.boot);
   }
   preload() {
+    this.load.image("harbours", harbours);
     this.load.image("worlds", worlds);
     this.load.image("tour-fjord", fjord);
     this.load.image("tour-pistol", pistol);
@@ -28,6 +30,7 @@ export class BootScene extends Scene {
     const failed = [
       ...Object.keys(images),
       "movement",
+      "harbours",
       "worlds",
       "tour-fjord",
       "tour-pistol",

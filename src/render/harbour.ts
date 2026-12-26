@@ -1,18 +1,18 @@
 import { harbour, type Harbour } from "../boss/harbour";
 import { clamp, type Vec } from "../physics/math";
-import { scenery } from "./scenery";
+import { port } from "./ports";
 
 const floor = 189;
 export function drawHarbour(
   c: CanvasRenderingContext2D,
   sheet: HTMLImageElement,
-  vista: HTMLImageElement,
+  ports: HTMLImageElement,
+  rivals: HTMLImageElement,
   draw: (frame: number, x: number, y: number) => void,
   e: Harbour,
   pos: Vec,
   reduced: boolean,
   victory: (x: number, y: number, tick: number) => void,
-  quality: number,
 ) {
   const chase = e.phase === "chase",
     cx = chase ? Math.round(clamp(pos.x - 106, 0, harbour.chase.end - 164)) : 0;
@@ -33,19 +33,14 @@ export function drawHarbour(
     c.translate(Math.round(x), Math.round(y));
     if (a) c.rotate(a);
     if (s !== 1) c.scale(s, s);
-    c.drawImage(sheet, 128 * n, 0, 128, 96, -64, -68, 128, 96);
+    if (n === 15) c.drawImage(rivals, 336, 576, 112, 96, -56, -55, 112, 96);
+    else c.drawImage(sheet, 128 * n, 0, 128, 96, -64, -68, 128, 96);
     c.restore();
   }
-  scenery(
-    c,
-    vista,
-    46800 + (chase ? cx : 6960),
-    -165,
-    tick,
-    reduced,
-    89,
-    quality,
-  );
+  c.save();
+  c.scale(424 / 512, 240 / 290);
+  port(c, ports, 6, chase ? cx / (harbour.chase.end - 164) : 1);
+  c.restore();
   paint("#67386d45", 0, 0, 424, floor);
   const ink = "#182246",
     light = "#fff3c3",
@@ -175,23 +170,18 @@ export function drawHarbour(
       paint("#fffbe0", x + 20 * d - 2, y + 19, 4, 4);
     }
   }
-  stamp(
-    hurt
-      ? 2
-      : open
-        ? 14
-        : e.state === "tell"
-          ? 12
-          : active
-            ? 13
-            : chase && tick % 132 < 20
-              ? 1
-              : 0,
-    x,
-    y,
+  const pose = hurt || open ? 3 : e.state === "tell" ? 1 : active ? 2 : 0;
+  c.drawImage(
+    rivals,
+    112 * pose,
+    576,
+    112,
+    96,
+    Math.round(x) - 56,
+    Math.round(y) - 55,
+    112,
+    96,
   );
-  if (chase || (active && e.pattern === "sweep"))
-    stamp(4 + (Math.floor(tick / 6) % 2), x - 42, y);
   if (active && e.pattern === "drill")
     stamp(4 + (Math.floor(tick / 6) % 2), x, y + 14, -Math.PI / 2);
   if (open) {

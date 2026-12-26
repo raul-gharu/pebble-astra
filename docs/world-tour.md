@@ -37,3 +37,18 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit the URL printed 
 ## Verification
 
 Run `npm run check`, `npm run test:e2e`, `npm run build:portable` and `npm run test:portable`. The Tour unit suite steers through every act with normal inputs. It also checks the lower paths, dash, aerial fire, wall jumps, save validation, rollback and six PCM loops. The browser tests cover mode selection, aiming controls, saving, time trial isolation and changing orientation. A steady 60 FPS is a performance target. Software-emulated WebGL and synthetic inputs cannot establish real-device performance or physical controller feel.
+
+## The bosses and their home waters
+
+Each route begins in the wider region and approaches the boss's home base. In Act 2 the base comes into view much earlier. The World Tour cards show the bosses and selecting a card reveals their home. The names on the entrance banners identify the characters behind the titles.
+
+| Boss | Identity | Home and details to spot |
+| --- | --- | --- |
+| Tuskbreaker | Magnus Ironjaw | Svalbard, Norway. Look for the walrus captain's pennants and brass gauntlet as the Leviathan comes into view across the fjord. |
+| Medusa Ray | Aisha Maalika | Baa Atoll, Maldives. The manta queen's court overlooks a shallow lagoon. Carved posts with bands inspired by Maldivian lacquerwork lead to the palace. |
+| Crane Claw | Kenji Kanemori | Suruga Bay, Japan. Lanterns lead to a cargo port under Mount Fuji. The crab magnate wears a suit and carries his own hydraulic crane. |
+| Drift Fang | Lucas Mercer | Ellesmere Island, Canada. Windsocks mark a polar rescue strip. Look for the orange aircraft and the wolf's mechanical hindquarters. |
+| Kiln King | Aurelio Calderón | Isabela Island, Galápagos, Ecuador. Steam pipes run towards a fictional volcanic forge. The giant tortoise carries a working furnace on his back. |
+| Astral Prime | Valerio Estrella | An Argentine Antarctic research station. Orbital dials mark the approach to the observatory where the emperor penguin crowns himself ruler of the sky. |
+
+In Classic, Sebastian “Captain” Blubber pilots his drill ship through an industrial port inspired by Cornwall's engine houses. His purple coat and peaked cap carry through from the story to the final fight.

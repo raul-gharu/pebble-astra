@@ -5,6 +5,8 @@ export interface Region {
   acts: [string, string];
   routes: [string, string];
   boss: string;
+  identity: string;
+  home: string;
   colors: [string, string, string, string, string, string, string]; // zenith, horizon, far, near, light, mid, shadow
 }
 export const regions: Region[] = [
@@ -13,6 +15,8 @@ export const regions: Region[] = [
     acts: ["Ribbon Bay", "The Cold Front"],
     routes: ["HLFVTBR", "BSDLFHTC"],
     boss: "Tuskbreaker",
+    identity: "Magnus Ironjaw",
+    home: "Svalbard, Norway",
     colors: [
       "#107cdd",
       "#a0f5ff",
@@ -28,6 +32,8 @@ export const regions: Region[] = [
     acts: ["Pearl Shoals", "Riptide Ruins"],
     routes: ["FSLRBVDT", "DBVFSCHR"],
     boss: "Medusa Ray",
+    identity: "Aisha Maalika",
+    home: "Baa Atoll, Maldives",
     colors: [
       "#037abe",
       "#8dffec",
@@ -43,6 +49,8 @@ export const regions: Region[] = [
     acts: ["Signal Wharf", "Freight Rush"],
     routes: ["RSLBTVHG", "TGDBRLCVS"],
     boss: "Crane Claw",
+    identity: "Kenji Kanemori",
+    home: "Suruga Bay, Japan",
     colors: [
       "#120c42",
       "#a561bb",
@@ -58,6 +66,8 @@ export const regions: Region[] = [
     acts: ["Powder Run", "Summit Break"],
     routes: ["DSRLCBHD", "RVHDBGDCL"],
     boss: "Drift Fang",
+    identity: "Lucas Mercer",
+    home: "Ellesmere Island, Canada",
     colors: [
       "#416ca9",
       "#e6ffe7",
@@ -73,6 +83,8 @@ export const regions: Region[] = [
     acts: ["Crucible Crossing", "Boiler Row"],
     routes: ["SHBVDLRG", "DGTBCRVSH"],
     boss: "Kiln King",
+    identity: "Aurelio Calderón",
+    home: "Isabela, Ecuador",
     colors: [
       "#321833",
       "#ff8340",
@@ -88,6 +100,8 @@ export const regions: Region[] = [
     acts: ["Ion Spires", "Blackout Crown"],
     routes: ["VGBRCHST", "CSVTBGDRCL"],
     boss: "Astral Prime",
+    identity: "Valerio Estrella",
+    home: "Argentine Antarctic Station",
     colors: [
       "#060d26",
       "#674a99",

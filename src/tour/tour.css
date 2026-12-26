@@ -160,3 +160,13 @@
     font-size: max(11px, 2cqw);
   }
 }
+.islands button i {
+  position: absolute;
+  width: 46%;
+  aspect-ratio: 112/96;
+  background-size: 400% 700%;
+  right: 3%;
+  top: 4%;
+  pointer-events: none;
+  filter: drop-shadow(0 0.25cqw 0.15cqw #030e2b99);
+}

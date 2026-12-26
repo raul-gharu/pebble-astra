@@ -1,0 +1,11 @@
+{
+  "id": "aeffb74d-8777-47b9-9547-3f9a598e667e",
+  "model": "auto",
+  "file": "hf_20261226_183509_aeffb74d-8777-47b9-9547-3f9a598e667e.86e3d6033e28e1e7d00cf4fbf52cfd9a91abafbb6afa9f9a400eb186f6ae7c8a.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Cornish England fishing harbour transformed into luxury Victorian industrial port in winter twilight, granite engine houses and tall brick chimneys, steel headframe and elegant wrought iron trusses, slate roof fishing cottages, snowy granite sea wall, purple energy glowing, icy blue and violet water. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

@@ -111,3 +111,9 @@ Original project work by Codex for Pebble the Penguin. No new third-party art, r
 > Game sound effect. Exactly one isolated close-up shot of a Desert Eagle .50 AE heavy semi-automatic handgun in the open air. From just beside the muzzle. Starts immediately with a crisp, explosive crack and deep punchy bass thump, followed by a short metallic snap of the slide and brief natural outdoor decay fading to quiet. Clean, weighty, tight and dry. Single discharge only. No voices, ambience, music or other shots.
 
 The 1.3-second stereo take was mixed down to mono, filtered below 45 Hz and equalised at 135 Hz and 3.1 kHz. About 165 ms of pre-roll was removed. The release was tapered for overlapping shots and the peak set to 0.83. The finished file is 336 ms of 24 kHz PCM16 audio.
+
+### Regional bosses and ports
+
+The seven character sheets and seven environmental paintings were generated for Pebble through the user's Higgsfield account. See `scripts/cast/{villain,port}0..6.json` for individual job IDs, prompts, models and reference IDs where used. Generated material is subject to the account's provider terms. No independent rights clearance is claimed. No third-party music or sound comes with these files.
+
+The committed runtime assets are `public/assets/characters/rivals.png` and `src/render/harbours.webp`. To repack, download the corresponding originals into a local directory as villain0.png through villain6.png and port0.png through port6.png. Run `python3 scripts/cast/pack.py DIRECTORY` with Pillow, NumPy and SciPy installed. The manifests identify the original files in Higgsfield history without publishing account URLs. A normal build needs only the packed assets.

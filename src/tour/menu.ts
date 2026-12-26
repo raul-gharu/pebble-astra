@@ -1,3 +1,5 @@
+import { images } from "../assets/registry";
+import { localAsset } from "../assets/url";
 import { button, panel } from "../ui/panels";
 import { timer } from "../systems/run";
 import { regions, region } from "./atlas";
@@ -48,7 +50,9 @@ export function tourMenu(
     panel(
       root,
       r.name,
-      trial ? "Time trial  •  Set a personal best" : "Act 2 boss  •  " + r.boss,
+      trial
+        ? "Time trial  •  Set a personal best"
+        : r.home + "  •  Act 2 – " + r.boss,
       [act(i * 2), act(i * 2 + 1), ["Worlds", show]],
     );
     decorate(root, i);
@@ -88,7 +92,11 @@ export function tourMenu(
       );
       const medals = document.createElement("small");
       medals.textContent = wins.join(" ");
-      b.append(tag, name, medals);
+      const portrait = document.createElement("i");
+      portrait.style.backgroundImage =
+        'url("' + localAsset(images.rivals) + '")';
+      portrait.style.backgroundPosition = "0 " + (100 * i) / 6 + "%";
+      b.append(portrait, tag, name, medals);
       grid.append(b);
     }
     body.querySelector("p")!.replaceWith(grid);

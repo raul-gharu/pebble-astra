@@ -8,6 +8,8 @@ Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve
 
 ## World Tour
 
+[See all six boss arenas](docs/evidence/tour/bosses.png) · [Captain Blubber in Classic](docs/evidence/tour/blubber.png)
+
 [Loop](docs/evidence/tour/loop.png) · [Pearl vault](docs/evidence/tour/vault.png) · [Underwater](docs/evidence/tour/reef.png) · [Guardian](docs/evidence/tour/guardian.png) · [Results](docs/evidence/tour/results.png)
 
 Move with **arrows** or **WASD**. Press **Space** to jump and release early for a shorter hop. Jump again against a wall to kick away. Hold **Shift** to slide, then release when the bar turns gold to dash. Press Shift in the air to dive.
@@ -16,7 +18,7 @@ Hold **X** or **J** for unlimited fire. Aim with the movement keys. Press **K** 
 
 In World Tour, the first weapon upgrade appears after the first flag. Look up for a shield between the two seven-second weapon upgrades.
 
-Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Every second act ends at a mechanical guardian. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
+Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Each second act ends with a duel against the boss shown on the map. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
 
 Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
 

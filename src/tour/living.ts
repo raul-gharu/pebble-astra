@@ -256,6 +256,10 @@ export function roadside(
       map.lakes.some((l) => world >= l.start && world <= l.end)
     )
       continue;
+    if (j % 6 === 2 && world < map.finish - 80) {
+      waymark(c, w, x, y, t);
+      continue;
+    }
     const near =
       clamp(1 - Math.abs(p.p.x - world) / 62, 0, 1) *
       clamp(1 - Math.abs(p.p.y + 13 - map.height(world)) / 58, 0, 1);
@@ -312,5 +316,82 @@ export function roadside(
       if (w === 2 && t % 15 < 6)
         for (const d of [-1, 1]) f(lite, x + 6 * d, y - (t % 15), 2, 1);
     }
+  }
+}
+
+// These markers use the roadside terrain checks, including the lake exclusion.
+function waymark(c: Ctx, w: number, x: number, y: number, t: number) {
+  const f = brush(c),
+    brass = "#c28c4a",
+    steel = "#6382a6";
+  f(ink, x - 3, y - 42, 6, 45);
+  f(steel, x - 2, y - 40, 2, 41);
+  f(ink, x - 6, y - 6, 12, 9);
+  f(brass, x - 5, y - 5, 10, 2);
+  if (w === 0 || w === 3) {
+    // Naval pennant or the rescue strip's sock.
+    disk(c, brass, x, y - 42, 3);
+    for (let k = 0; k < 24; k++) {
+      const h = Math.round((w === 0 ? 15 : 10) * (1 - k / (w === 0 ? 24 : 40)));
+      const top =
+        y -
+        38 +
+        Math.round((1.8 * Math.sin(t / 10 - k * 0.3) * k) / 24) +
+        Math.floor(k / 4);
+      f(
+        w === 0 ? "#203559" : k % 10 < 5 ? "#ee6339" : white,
+        x + 3 + k,
+        top,
+        1,
+        h,
+      );
+      if (w === 0) f(gold, x + 3 + k, top, 1, 1);
+    }
+    if (!w) {
+      f(white, x + 9, y - 36, 2, 8);
+      f(white, x + 6, y - 33, 8, 2);
+    }
+  } else if (w === 2) {
+    f(ink, x - 5, y - 43, 26, 4);
+    f(brass, x - 4, y - 42, 23, 1);
+    f(ink, x + 11, y - 40, 2, 22);
+    flare(c, x + 12, y - 28, 19, "#ff9d3966");
+    f(ink, x + 6, y - 37, 12, 18);
+    f("#c44632", x + 5, y - 35, 14, 14);
+    f("#ffbd56", x + 8, y - 35, 7, 14);
+    for (let i = 0; i < 3; i++) f("#bd482e", x + 5, y - 33 + 5 * i, 14, 1);
+  } else if (w === 1) {
+    // Lacquer bands and a carved finial.
+    for (let i = 0; i < 7; i++)
+      f([brass, "#262434", "#d15144"][i % 3]!, x - 4, y - 39 + 4 * i, 8, 4);
+    for (let k = -7; k <= 7; k++)
+      f(
+        k % 3 ? "#975032" : gold,
+        x - 7 + Math.abs(k),
+        y - 47 + k,
+        15 - 2 * Math.abs(k),
+        1,
+      );
+  } else if (w === 4) {
+    f(ink, x - 6, y - 42, 12, 39);
+    f("#b55c38", x - 4, y - 41, 8, 38);
+    for (const k of [13, 31, 42]) f(brass, x - 7, y - k, 14, 3);
+    for (let k = 0; k < 3; k++) {
+      const age = (t / 3 + 7 * k) % 21;
+      disk(
+        c,
+        "#f2dbb955",
+        x + Math.sin(age * 0.3) * 3,
+        y - 43 - age,
+        2 + age / 6,
+      );
+    }
+  } else {
+    disk(c, ink, x, y - 40, 12);
+    disk(c, gold, x, y - 40, 10);
+    disk(c, "#422476", x, y - 40, 9);
+    for (let i = -8; i <= 8; i++) f(white, x + i, y - 40 - i * 0.55, 1, 1);
+    disk(c, "#8ef6ff", x, y - 40, 4);
+    disk(c, white, x - 1, y - 41, 2);
   }
 }

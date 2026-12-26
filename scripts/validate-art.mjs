@@ -87,6 +87,7 @@ assert.equal(count, frames.length);
 for (const [path, w, h, x, y] of [
   ["characters/robots", 48, 48, 20, 3],
   ["characters/pebble", 174, 156, 8, 1],
+  ["characters/rivals", 112, 96, 4, 7],
   ["characters/blubber", 128, 96, 16, 1],
   ["backgrounds/shore", 64, 64, 8, 4],
   ["backgrounds/cliffs", 256, 160, 1, 3],
@@ -94,7 +95,15 @@ for (const [path, w, h, x, y] of [
   ["backgrounds/vistas", 192, 160, 7, 1],
   ["ui/vitals", 16, 16, 3, 1],
 ]) {
-  atlas("public/assets/" + path + ".png", w, h, x, y);
+  const cells = atlas("public/assets/" + path + ".png", w, h, x, y);
+  if (path === "characters/rivals") {
+    const poses = new Set(cells.map(({ cell }) => cell.data.toString("base64")));
+    assert.equal(poses.size, 28, "Each boss needs four distinct poses");
+    for (const pose of cells) {
+      assert.equal(pose.bottom, 74, "Boss foot anchor");
+      assert.ok(pose.top > 0 && pose.left > 0 && pose.right < w - 1);
+    }
+  }
 }
 console.log(
   "Verified 144 poses, 22 clips, scarf and foot anchors, robot, title, boss, shore, tile and HUD cells.",

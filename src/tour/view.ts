@@ -282,7 +282,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           f(white, map.finish - cx, -cy - 26, x - map.finish + cx, 2);
       }
       if (boss.warning) {
-        stamp(15, x, v - 47);
+        stamp(15, x, v - 56);
         if (boss.move === "Dive")
           f(
             "#ff456489",
@@ -292,7 +292,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
             165,
           );
       }
-      warden(c, boss, x, v, t);
+      warden(c, boss, x, v, t, asset("rivals"));
     }
     const px = Math.round(p.p.x - cx),
       py = Math.round(p.p.y - cy);

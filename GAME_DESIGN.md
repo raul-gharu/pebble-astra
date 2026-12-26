@@ -294,3 +294,9 @@ Release definition: one complete playable level from title through results, cohe
 - OpenAI repository instruction workflow: https://developers.openai.com/cookbook/examples/codex/iterating-development-workflows-with-codex
 
 These references are for tools and documentation, not sources of game art, music or proprietary implementations. The user-approved requirements above take precedence over tuning defaults. Record any minor delegated choices and keep them configurable; do not silently change agreed design decisions.
+
+## Boss silhouettes and places
+
+World Tour uses the region order from the field guide. Classic occupies row seven of both atlases. Each 112 × 96 character cell aligns its feet to row 75 with the vulnerable point at (56, 48) in World Tour. Read the four columns as ready, windup, strike and recovery. The warning icon, cyan core and attack timing remain independent of the painted pose. Classic keeps its separate component sheet for projectiles, the downward drill, recovery and debris.
+
+The paintings pan within their own edges. Both acts lead towards the local base with a shorter approach in Act 2. Props use the same terrain, hazard and water checks as roadside vegetation. The new art is decorative and shares the existing course geometry, save format and encounter logic.

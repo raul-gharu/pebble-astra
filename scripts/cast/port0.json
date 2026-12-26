@@ -1,0 +1,11 @@
+{
+  "id": "2b3a4e30-da29-4e98-a0d0-7f8649c53118",
+  "model": "auto",
+  "file": "hf_20261226_183438_2b3a4e30-da29-4e98-a0d0-7f8649c53118.b2fcb7a7f333a2e09358d6fe5fddfd6b65ad9017735458449483ca5290b3ca32.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Svalbard Arctic Norway, a single great black iron icebreaker pirate flagship with two curling golden tusks on the bow, navy pennants with crossed tusk insignia, carved longship scrollwork, red Norwegian timber boathouses on snowy rocky coast, fjord glacier mountains, blue daylight. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "aebc7977-5853-4cc8-9c48-364f5570d1b7",
+  "model": "auto",
+  "file": "hf_20261226_183508_aebc7977-5853-4cc8-9c48-364f5570d1b7.2973eded7274d294a9f47c181926a9a402bda0b11422c13a8211247e4661b951.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Isabela Island Galapagos Ecuador caldera, giant domed bronze furnace workshops and black volcanic basalt arches with ornate wrought iron, thin lines of glowing lava descending volcanic cone, giant prickly pear cacti, copper orange sunset. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

@@ -122,13 +122,13 @@ export function createCoast(scene: Scene, game: Run, prefs: Preferences) {
       const cx = drawHarbour(
         c,
         ship,
-        vista,
+        asset("harbours"),
+        asset("rivals"),
         draw,
         e,
         pos,
         reduced,
         (x, y, age) => animator.draw(c, hero, x, y, p, reduced, age),
-        detail,
       );
       if (e.state !== "defeat")
         animator.draw(c, hero, pos.x - cx, pos.y + harbourFloor, p, reduced);

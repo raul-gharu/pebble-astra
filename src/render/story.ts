@@ -3,8 +3,8 @@ import collars from "./collars.json";
 import { clamp } from "../physics/math";
 export const captions = [
   ["Frostfall Coast", "Magic stones keep every lamp on the island glowing."],
-  ["Captain Blubber", "Just borrowing a little power for my drill!"],
-  ["Pebble", "A little? You even took the light in my fridge!"],
+  ["Captain Blubber", "Let them freeze. My drill comes first."],
+  ["Pebble", "Nobody freezes on my watch, Captain."],
   ["Pebble", "Scarf tight. Flippers ready. Let’s get those stones back!"],
 ] as const;
 export function storyArt(scene: Scene) {
@@ -17,7 +17,7 @@ export function storyArt(scene: Scene) {
   const sky = art("sky"),
     peaks = art("peaks"),
     coast = art("coast"),
-    ship = art("blubber"),
+    ship = art("rivals"),
     hero = art("movement"),
     items = art("objects"),
     ice = art("cliffs"),
@@ -167,17 +167,15 @@ export function storyArt(scene: Scene) {
             1,
           );
         }
-        const n = q > 0.69 ? 14 : 13;
-        c.drawImage(ship, n * 128, 0, 128, 96, -80, -85, 160, 120);
         c.drawImage(
           ship,
-          (4 + (r(t) % 2)) * 128,
-          0,
-          128,
+          (q > 0.69 ? 2 : 1) * 112,
+          576,
+          112,
           96,
-          -132,
-          -85,
-          160,
+          -70,
+          -65,
+          140,
           120,
         );
         c.restore();

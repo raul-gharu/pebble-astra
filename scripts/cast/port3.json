@@ -1,0 +1,11 @@
+{
+  "id": "54f04fb6-c798-4790-b883-22f3f44fd764",
+  "model": "auto",
+  "file": "hf_20261226_183439_54f04fb6-c798-4790-b883-22f3f44fd764.804d301ebf16b45483554f8bd1ad5a0b955f719d0ad6c0ca5151cf330e8b02ea.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Ellesmere Island Canadian Arctic, wilderness rescue airfield with polar orange twin engine ski plane parked, vermilion research cabins, striped windsock and beacon radio mast, immense powdery icy peaks, cold steel blue overcast. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

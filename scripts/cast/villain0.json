@@ -1,0 +1,17 @@
+{
+  "id": "d43875b6-6af9-42f9-8006-a66a82c5f150",
+  "model": "auto",
+  "file": "hf_20261226_183259_d43875b6-6af9-42f9-8006-a66a82c5f150.png",
+  "use_case": "characters",
+  "resolution": "2k",
+  "aspect_ratio": "1:1",
+  "use_credits": true,
+  "medias": [
+    {
+      "role": "image",
+      "value": "25251484-6dcc-4d7a-beca-d6571f45cb5d"
+    }
+  ],
+  "prompt": "Create an actual 2 by 2 game sprite atlas with EXACTLY FOUR full body sprites of the SAME villain. Reference ONLY middle LEFT brown walrus Tuskbreaker, long gold tusks, navy torn naval jacket and crimson headband, one massive brass mechanical fist, cloudy eye and scar, Norwegian knotwork on gauntlet. Attack punching forward. All four face LEFT, side view with slight three-quarter for readability. Top left idle, top right angry wind-up, lower left attack action, lower right exhausted/stunned drooping after attack. Consistent costume and proportions, strong dark outlines, vivid chunky retro arcade pixel art with readable highlights and shadows at 80 pixel size. One whole character per quadrant, centered at 25%,25% /75%,25% /25%,75% /75%,75%, each fits within 42% width and 42% height. Perfectly SOLID flat bright pure CHROMA GREEN #00FF00 background across entire canvas with empty green gutters. NO green in character. No ground, cast shadows, glow, effects, text, borders, panels, gridlines, extra objects, scenery or other characters.",
+  "providerModel": "seedream_5_5"
+}

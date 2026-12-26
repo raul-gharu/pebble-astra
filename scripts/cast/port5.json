@@ -1,0 +1,11 @@
+{
+  "id": "71a1f0fe-e2c6-4c40-9fd5-54c40b616900",
+  "model": "auto",
+  "file": "hf_20261226_183509_71a1f0fe-e2c6-4c40-9fd5-54c40b616900.a974e9303a3cc094731476f7a30c24b373340a9dfb88334e535f7bcececca2fb.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Argentine Antarctic celestial observatory, domed astronomical telescope palace with gold filigree and art deco stepped towers, icy landing strip, pale blue and white striped scientific outpost, violet stars starfield and turquoise southern aurora. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}

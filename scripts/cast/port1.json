@@ -1,0 +1,11 @@
+{
+  "id": "12ad4170-1488-4fe0-96dd-c0cea2b76a6f",
+  "model": "auto",
+  "file": "hf_20261226_183438_12ad4170-1488-4fe0-96dd-c0cea2b76a6f.fc0b4691b54fb6413242aee0467797d21a4d928940f849fc271c3c2649b7c11c.png",
+  "use_case": "illustration",
+  "aspect_ratio": "16:9",
+  "resolution": "1k",
+  "use_credits": true,
+  "prompt": "Original 16 bit pixel art panoramic BACKGROUND for side scrolling platformer. Baa Atoll Maldives tropical turquoise lagoon, traditional wooden Maldivian dhoni boats with high curved bows, elegant coral stone palace island with delicate gold lacquer carved lattice, white beaches, palm trees, luminous pink coral spires amid turquoise sea, sunlit. Atmospheric perspective, very clear architectural silhouettes. Side elevation from across water, horizon exactly halfway down image, all buildings in middle distance anchored on shoreline. Bottom half calm rippled water with reflections. Upper third sky. Distinct pixel clusters and crisp highlights, cohesive restrained palette. Entire image edge to edge single continuous landscape, NO foreground, no UI, no letters, no writing, no characters, no tiles, no frames.",
+  "providerModel": "nano_banana_3"
+}
