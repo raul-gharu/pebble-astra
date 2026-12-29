@@ -1,5 +1,5 @@
 import { soundtrack } from "../tour/music";
-type Song = Cue | `tour${number}` | `duel${number}`;
+type Song = Cue | `reprise${number}` | `tour${number}` | `duel${number}`;
 import { localAsset } from "../assets/url";
 import { tracks, type Cue } from "../assets/registry";
 import { firstLevel } from "../levels/registry";
@@ -94,6 +94,8 @@ class Score {
         })
         .catch(() => {
           if (id.startsWith("tour")) return soundtrack(c, Number(id.slice(4)));
+          if (id.startsWith("reprise"))
+            return this.load(`tour${Number(id.slice(7))}`);
           if (id.startsWith("duel")) return this.load("boss");
           this.cache.delete(id);
           console.warn("Music unavailable", id);
@@ -123,6 +125,7 @@ class Score {
       s.loop =
         id.startsWith("tour") ||
         id.startsWith("duel") ||
+        id.startsWith("reprise") ||
         id === "title" ||
         id === "boss" ||
         id === firstLevel.music;

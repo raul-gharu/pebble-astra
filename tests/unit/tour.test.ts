@@ -1,4 +1,4 @@
-import { duel } from "./duel";
+import { pilot, approachRun } from "./pilot";
 import { it, expect } from "vitest";
 import { actions, idle } from "../../src/input/actions.ts";
 import { Player } from "../../src/physics/controller.ts";
@@ -17,23 +17,10 @@ it.each(Array.from({ length: 12 }, (_, i) => i))(
     let move = idle,
       loops = 0;
     const phases = new Set<number>();
-    for (let i = 0; i < 6500 && r.state !== "results"; i++) {
-      const p = r.player,
-        x = p.p.x;
-      const wall = r.map.blocks.some(
-        (b) => !b.oneWay && b.h === 35 && x > b.x - 55 && x < b.x + b.w + 12,
-      );
-      const jump = r.map.features.some(
-        (f) =>
-          (f.kind === "spikes" || f.kind === "beam") &&
-          x >= f.x - 92 &&
-          x < f.x + 50,
-      );
-      const b = r.boss;
-      if (b) phases.add(b.phase);
-      const input = b
-        ? duel(r, move)
-        : { move: actions(1, 0, jump, wall, move), fire: true, aim: 0 };
+    for (let i = 0; i < 8000 && r.state !== "results"; i++) {
+      const p = r.player;
+      if (r.boss) phases.add(r.boss.phase);
+      const input = pilot(r, move);
       move = input.move;
       r.step(input);
       if (p.ground?.surface.branch === "loop") loops++;
@@ -58,24 +45,14 @@ it.each(Array.from({ length: 12 }, (_, i) => i))(
   (id) => {
     const r = new TourRun(id),
       lakes = r.map.lakes,
-      gates = r.map.features.filter((e) => e.kind === "grate"),
       last = lakes.at(-1)!,
       visits = lakes.map(() => ({ wet: 0, low: 0 }));
     let move = idle;
-    for (let t = 0; t < 5600 && r.player.p.x < last.end + 100; t++) {
+    for (let t = 0; t < 7200 && r.player.p.x < last.end + 100; t++) {
       const x = r.player.p.x;
-      const down = gates.some((gate) => x >= gate.x - 10 && x < gate.x + 180);
-      const wall = r.map.blocks.some(
-        (b) => !b.oneWay && b.h === 35 && x > b.x - 55 && x < b.x + b.w + 12,
-      );
-      const jump = r.map.features.some(
-        (f) =>
-          (f.kind === "spikes" || f.kind === "beam") &&
-          x >= f.x - 92 &&
-          x < f.x + 50,
-      );
-      move = actions(1, down ? 1 : 0, jump, wall, move);
-      r.step({ move, fire: true, aim: 0 });
+      const cmd = approachRun(r, move, true);
+      move = cmd.move;
+      r.step(cmd);
       lakes.forEach((lake, i) => {
         if (x < lake.start || x > lake.end) return;
         const visit = visits[i]!;
@@ -223,19 +200,11 @@ it.each(
     let a = idle,
       jump = -100,
       landed = false;
-    for (let tick = 0; tick < 5200 && !r.taken.has(relay.prize); tick++) {
+    for (let tick = 0; tick < 7400 && !r.taken.has(relay.prize); tick++) {
       const x = r.player.p.x;
       if (jump < 0 && x > lake.start + 218) jump = tick;
-      const slide = r.map.blocks.some(
-        (b) => !b.oneWay && b.h === 35 && x > b.x - 55 && x < b.x + b.w + 12,
-      );
-      const obstacle = r.map.features.some(
-        (f) =>
-          (f.kind === "spikes" || f.kind === "beam") &&
-          x >= f.x - 92 &&
-          x < f.x + 50,
-      );
-      a = actions(1, 0, tick - jump < 32 || obstacle, slide, a);
+      const input = approachRun(r, a).move;
+      a = actions(1, 0, tick - jump < 32 || input.jump, input.slide, a);
       r.step({ move: a, fire: true, aim: 0 });
       if (r.player.ground?.surface.block === relay.decks[0]) landed = true;
     }
@@ -297,16 +266,9 @@ it.each([1, 3, 5, 7, 9, 11])(
     const g = new TourRun(id);
     let prev = idle;
     for (let i = 0; i < 6200 && !g.boss; i++) {
-      const x = g.player.p.x;
-      const jump = g.map.features.some(
-        (f) =>
-          ["spikes", "beam"].includes(f.kind) && x >= f.x - 92 && x < f.x + 50,
-      );
-      const slide = g.map.blocks.some(
-        (k) => !k.oneWay && k.h === 35 && x > k.x - 55 && x < k.x + k.w + 12,
-      );
-      prev = actions(1, 0, jump, slide, prev);
-      g.step({ move: prev, fire: true });
+      const cmd = approachRun(g, prev);
+      prev = cmd.move;
+      g.step(cmd);
     }
     expect(g.boss?.hp).toBe(15);
     for (let i = 0; i < 1400 && g.state === "active"; i++)

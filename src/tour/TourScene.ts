@@ -160,6 +160,7 @@ export class TourScene extends Scene {
       for (const [key, value] of [
         ["Points", game.points],
         ["Fish", game.fish],
+        ["High pearls", game.highPearls + "/4"],
         ["Techniques", game.tricks],
         ["Hits", game.damage],
         ["Falls", game.falls],
@@ -264,7 +265,9 @@ export class TourScene extends Scene {
           ? "victory"
           : game.boss
             ? `duel${game.map.w}`
-            : `tour${game.map.w}`,
+            : game.map.id % 2
+              ? `reprise${game.map.w}`
+              : `tour${game.map.w}`,
       );
       score.skid(
         !paused &&

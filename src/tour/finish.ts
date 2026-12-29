@@ -1,3 +1,4 @@
+import { ledge, apparatus } from "./crossingArt";
 // Small moving details share the world's pixel grid and the simulation clock.
 import { box, brush, disk, flare, gold, ink, white, type Ctx } from "./pixel";
 import type { TourRun } from "./run";
@@ -138,6 +139,7 @@ export function decks(c: Ctx, g: TourRun, cx: number, cy: number, t: number) {
   const map = g.map,
     f = brush(c);
   const [, , , near, lite, mid, dark] = region(map.id).colors;
+  apparatus(c, g, cx, cy, t, false);
   for (const deck of map.blocks) {
     if (
       deck.broken ||
@@ -151,6 +153,10 @@ export function decks(c: Ctx, g: TourRun, cx: number, cy: number, t: number) {
     const m = at(deck, g.player.time),
       x = Math.round(m.x - cx),
       v = Math.round(m.y - cy);
+    if (deck.terrace || deck.reef) {
+      ledge(c, deck, x, v, deck.w, map.id);
+      continue;
+    }
     const orbit = deck.motion?.orbit;
     if (orbit) {
       const u = deck.x + deck.w / 2 - cx,
@@ -237,13 +243,14 @@ export function decks(c: Ctx, g: TourRun, cx: number, cy: number, t: number) {
         f(grass ? "#61ab38" : "#91dafa", x + i, v + 3, 7, 1 + r);
         f(grass ? "#abec57" : "#e9ffff", x + i, v + 2, 5, 1 + r * 0.6);
       }
-    if (deck.motion)
+    if (deck.motion && !deck.motion.swing && !deck.motion.ride)
       for (const dx of [15, w - 25]) {
         f(ink, x + dx - 2, v + h - 3, 14, 5);
         f("#48f4ff", x + dx, v + h, 10, 3 + (t % 4));
         f(white, x + dx + 2, v + h, 6, 3);
       }
   }
+  apparatus(c, g, cx, cy, t, true);
   for (const r of map.galleries) {
     const x = r.x - cx + 14,
       y = r.y - cy + 14;

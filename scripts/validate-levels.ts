@@ -264,6 +264,12 @@ for (const timing of [harbour.standard, harbour.easy]) {
 const portLength = (bpm: number) =>
   (64 * Math.round((24000 * 60) / bpm)) / 24000;
 const lengths = {
+  reprise0: 48.9794375,
+  reprise1: 56.0,
+  reprise2: 48.051770833333336,
+  reprise3: 44.2009375,
+  reprise4: 48.872166666666665,
+  reprise5: 50.5263125,
   duel0: portLength(166),
   duel1: portLength(138),
   duel2: portLength(156),
@@ -287,11 +293,13 @@ for (const key of Object.keys(tracks) as (keyof typeof tracks)[]) {
   const wav = readFileSync(
     new URL("../public/" + tracks[key], import.meta.url),
   );
-  if (key.startsWith("tour")) {
+  if (key.startsWith("tour") || key.startsWith("reprise")) {
     // Constant bitrate stereo MP3 includes an encoder tag and padding.
     assert.ok(["ID3"].includes(wav.toString("ascii", 0, 3)));
     assert.ok(
-      Math.abs(wav.length / 20000 - lengths[key]) < 0.15,
+      Math.abs(
+        wav.length / (key.startsWith("reprise") ? 24000 : 20000) - lengths[key],
+      ) < 0.15,
       key + " duration",
     );
     continue;

@@ -43,7 +43,15 @@ export function tourMenu(
           (1 + (n % 2)) +
           " · " +
           label(n) +
-          (best ? "  ·  " + best.rank + "  " + precise(best.ticks) : ""),
+          (best
+            ? "  ·  " +
+              best.rank +
+              "  " +
+              precise(best.ticks) +
+              "  ·  " +
+              best.pearls +
+              "/4"
+            : ""),
         () => go(n),
       ];
     };

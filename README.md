@@ -10,17 +10,19 @@ Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve
 
 [See all six boss arenas](docs/evidence/tour/bosses.png) · [Captain Blubber in Classic](docs/evidence/tour/blubber.png)
 
-[Loop](docs/evidence/tour/loop.png) · [Pearl vault](docs/evidence/tour/vault.png) · [Underwater](docs/evidence/tour/reef.png) · [Guardian](docs/evidence/tour/guardian.png) · [Results](docs/evidence/tour/results.png)
+[Six new crossings](docs/evidence/tour/crossings.png) · [Loop](docs/evidence/tour/loop.png) · [Pearl vault](docs/evidence/tour/vault.png) · [Underwater](docs/evidence/tour/reef.png) · [Guardian](docs/evidence/tour/guardian.png) · [Results](docs/evidence/tour/results.png)
 
 Move with **arrows** or **WASD**. Press **Space** to jump and release early for a shorter hop. Jump again against a wall to kick away. Hold **Shift** to slide, then release when the bar turns gold to dash. Press Shift in the air to dive.
 
 Hold **X** or **J** for unlimited fire. Aim with the movement keys. Press **K** while running to fire backwards and build speed. In midair, aim down and shoot for up to two boosts before landing. On a controller use **RT** to shoot and the right stick to aim independently. On a phone, drag **Fire** to aim. The controller's south and west buttons jump and slide by default. Use **Esc**, **P**, Start or the pause icon to pause, change settings or return to the title.
 
+Look for a **gold rail** with upward arrows. Press Jump on the rail and hold it to reach the suspended route. Release early to land on a lower step. Shoot the gold targets to light a temporary bridge. Act 2 adds a second target. Each of the four high pearls is worth 2,500 points and restores both airborne shots.
+
 In World Tour, the first weapon upgrade appears after the first flag. Look up for a shield between the two seven-second weapon upgrades.
 
 Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Each second act ends with a duel against the boss shown on the map. Practise the region’s move at the gold marker for a route above the track. In the arena, repeat that move once per phase to break the guard. Dodge the attack and hit the cyan core when it opens.
 
-Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
+Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time, highest grade and best high pearl count independently. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
 
 ## Classic · Frostfall Coast
 
@@ -38,7 +40,7 @@ Keep moving right as the ice arch comes into view. Hold **Slide** down the slope
 
 ## Listen and customize
 
-Choose **[Jukebox](docs/evidence/tour/jukebox.png)** on the title screen for the 15 looping themes. Each world has its own stage track and a faster battle cue. The [offline player](docs/soundtrack.html) also includes the Classic story and ending cues. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. At equal slider settings, sound effects sit about 6 dB below music in both modes. Select repeatedly to reach mute.
+Choose **[Jukebox](docs/evidence/tour/jukebox.png)** on the title screen for the 21 looping themes. Each world has an Act 1 theme, its Act 2 arrangement and a separate guardian cue. The [offline player](docs/soundtrack.html) also includes the Classic story and ending cues. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. At equal slider settings, sound effects sit about 6 dB below music in both modes. Select repeatedly to reach mute.
 
 **Settings → Controls** lets you reassign keys or controller buttons, switch between joystick and D-pad, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
 

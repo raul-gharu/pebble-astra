@@ -1,6 +1,6 @@
 # Music and sound effects
 
-Open [the soundtrack player](soundtrack.html) after extracting the project. It uses the WAVs under `public/assets/music`. Select a track, then enable Loop and seek near the end to audition the transition. In the game, only the title, coast and harbour themes repeat.
+Open [the soundtrack player](soundtrack.html) after extracting the project. It uses the WAVs under `public/assets/music`. Select a track, then enable Loop and seek near the end to audition the transition. The game loops the title, Classic stage and boss themes, and all World Tour stage and battle music.
 
 | Cue       | Track               |  BPM | Length | Arrangement                                                       |
 | --------- | ------------------- | ---: | -----: | ----------------------------------------------------------------- |
@@ -32,16 +32,20 @@ The visual cues work without sound. If music is missing, check site audio permis
 
 ## World Tour arrangements
 
-Select **Jukebox** at the title to browse all 15 looping cues. Choose Next or Previous to start another track. Stop and Play restart a track from the beginning. Back restores Scarlet Scarf.
+Select **Jukebox** at the title to browse all 21 looping cues. Choose Next or Previous to start another track. Stop and Play restart a track from the beginning. Back restores Scarlet Scarf.
 
-| Region | Stage | Battle |
-| --- | --- | --- |
-| Frostbite Coast | Northbound | Brass Knuckles |
-| Coral Current | Reef Runner | Undertow |
-| Neon Harbour | Harbour Lights | Heavy Machinery |
-| Avalanche Heights | Whiteout Express | Howl at the Summit |
-| Molten Foundry | Full Steam | Boiling Point |
-| Midnight Citadel | Stars Below | The Last Eclipse |
+| Region | Act 1 | Act 2 | Act 2 BPM | Battle |
+| --- | --- | --- | ---: | --- |
+| Frostbite Coast | Northbound | Icebreaker | 156.8 | Brass Knuckles |
+| Coral Current | Reef Runner | Moonpool | 120 | Undertow |
+| Neon Harbour | Harbour Lights | Midnight Freight | 139.85 | Heavy Machinery |
+| Avalanche Heights | Whiteout Express | Slipstream | 173.75 | Howl at the Summit |
+| Molten Foundry | Full Steam | Pressure Drop | 157.14 | Boiling Point |
+| Midnight Citadel | Stars Below | Perihelion | 152 | The Last Eclipse |
+
+Act 2 opens with a familiar phrase from the first act. Listen for the half-time snare in Pressure Drop and the lighter rim and bell accents in Moonpool. Each chart in `scripts/reprise.py` controls the phrase order, breakdown, kick and bass patterns. The synth doubles notes identified in the bass register. The delay wraps through the loop point. Four regions lift both pitch and tempo. Coral Current and Midnight Citadel keep the original pulse.
+
+Run `python3 scripts/reprise.py` at the repository root with NumPy, SciPy and FFmpeg to rebuild just `reprise0.mp3` through `reprise5.mp3` at 48 kHz stereo, 192 kbps. The six `tour*.mp3` masters are read-only inputs. The renderer matches each pair's RMS level before encoding. After encoding, the mono RMS difference was under 0.4 dB for every pair. If a reprise fails to decode, playback falls back to that world's Act 1 theme.
 
 The Sound prompts in `scripts/encore.json` specify the title followed by the six stages in map order. The ready-to-play files are in the repository. For replacement stereo masters, provide 48 kHz signed 16-bit WAVs named `title.wav` and `tour0.wav` through `tour5.wav` to `python3 scripts/encore.py <directory>` with NumPy, SciPy and FFmpeg installed. The script trims to the target bar counts and blends the joins. Verify the tempo and loop by ear after replacing any recording.
 

@@ -123,3 +123,8 @@ The committed runtime assets are `public/assets/characters/rivals.png` and `src/
 - OpenAI Sound generated the original instrumental recordings for Scarlet Scarf and the six regional stages for this project. [Generation prompts](scripts/encore.json) are in title and world order. [Mastering](scripts/encore.py) prepares the stereo WAV title and MP3 stage loops. The game includes the finished masters. The previous procedural title remains in the source as an optional legacy render.
 - The six duel WAVs use the project's earlier regional melodies with new arrangements and drum parts in [music.ts](src/tour/music.ts). No external recordings or music from the reference game were used.
 - Regional mechanisms, armour, record graphics and interface details are original Canvas and CSS artwork. The Jukebox reuses the project’s existing illustrated regional backgrounds. Screenshots show the running game in Chromium.
+
+## World Tour crossings and second acts
+
+- The six `public/assets/music/reprise*.mp3` loops rearrange the original Pebble Sound recordings credited above. [The renderer](scripts/reprise.py) reads the project's own first-act mixes, reorders passages and adds synthesised percussion, bass, pitched accents and delay. It uses no external samples. The original files remain in the project.
+- The gold jump rails, paired winches, moving decks, reef arches, switch indicators and vents are original Canvas artwork in [crossingArt.ts](src/tour/crossingArt.ts) and [finish.ts](src/tour/finish.ts). The crossing gallery and updated results and Jukebox images are Chromium captures of the game.

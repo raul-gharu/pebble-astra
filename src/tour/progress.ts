@@ -7,7 +7,7 @@ export interface TourOptions {
   trial: boolean;
   resume?: Checkpoint;
 }
-type RecordTime = { ticks: number; rank: string };
+type RecordTime = { ticks: number; rank: string; pearls: number };
 const key = "pebble.tour.v1";
 const int = (v: number, max = 99999999) =>
   Number.isSafeInteger(v) && v >= 0 && v <= max;
@@ -57,7 +57,11 @@ export class Progress {
           r.ticks > 0 &&
           ["S", "A", "B", "C"].includes(r.rank)
         )
-          this.records.set(i, { ticks: r.ticks, rank: r.rank });
+          this.records.set(i, {
+            ticks: r.ticks,
+            rank: r.rank,
+            pearls: int(r.pearls, 4) ? r.pearls : 0,
+          });
       }
     } catch {
       this.stored = false;
@@ -80,6 +84,7 @@ export class Progress {
       this.records.set(i, {
         ticks: Math.min(g.time, prev?.ticks ?? Infinity),
         rank,
+        pearls: Math.max(prev?.pearls ?? 0, g.highPearls),
       });
     }
     try {

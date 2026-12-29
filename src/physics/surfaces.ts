@@ -13,7 +13,16 @@ export interface Block extends Box {
   oneWay?: boolean;
   broken?: boolean;
   cycle?: number;
-  motion?: { travel: Vec; period: number; orbit?: boolean };
+  terrace?: boolean;
+  reef?: boolean;
+  material?: Material;
+  motion?: {
+    travel: Vec;
+    period: number;
+    orbit?: boolean;
+    swing?: boolean;
+    ride?: { at: number; from: number; to: number };
+  };
 }
 export interface Surface {
   id: string;
@@ -45,7 +54,20 @@ export function iceState(b: Block, time: number) {
 export function offset(b: Block, time: number) {
   if (!b.motion) return { x: 0, y: 0 };
   const { period, travel, orbit } = b.motion;
+  const ride = b.motion.ride;
+  if (ride)
+    return {
+      x: 0,
+      y:
+        ride.from +
+        (ride.to - ride.from) *
+          Math.max(0, Math.min(1, (time - ride.at) * P.hz)),
+    };
   const angle = (time * 2 * Math.PI) / period;
+  if (b.motion.swing) {
+    const dx = travel.x * Math.sin(angle);
+    return { x: dx, y: Math.sqrt(84 ** 2 - dx ** 2) - 84 };
+  }
   return {
     x: travel.x * Math.sin(angle),
     y: travel.y * (orbit ? Math.cos(angle) : Math.sin(angle)),
@@ -173,7 +195,7 @@ export class Terrain {
         top: {
           id: b.id,
           branch: b.id,
-          material: "rock",
+          material: b.material ?? "rock",
           start: { x: b.x, y: b.y },
           angle: 0,
           k: 0,

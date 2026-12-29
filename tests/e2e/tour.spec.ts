@@ -86,12 +86,17 @@ test("jukebox plays the selected world and returns to the title", async ({
   await tap("Next");
   expect((await stage).ok()).toBe(true);
   await expect(page.locator(".deck h2")).toHaveText("Northbound");
+  const second = page.waitForResponse((r) => r.url().endsWith("/reprise0.mp3"));
+  await tap("Next");
+  expect((await second).ok()).toBe(true);
+  await expect(page.locator(".deck h2")).toHaveText("Icebreaker");
   const duel = page.waitForResponse((r) => r.url().endsWith("/duel0.wav"));
   await tap("Next");
   expect((await duel).ok()).toBe(true);
   await tap("Stop");
   await expect(page.locator(".deck")).toHaveAttribute("data-playing", "false");
   await tap("Play");
+  await tap("Previous");
   await tap("Previous");
   await expect(page.locator(".deck h2")).toHaveText("Northbound");
   await page.keyboard.press("Escape");

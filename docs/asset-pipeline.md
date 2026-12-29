@@ -27,7 +27,7 @@ Keep terrain edges distinct from distant scenery. Sample the collision path when
 
 `scripts/blubber.mjs` draws the 16 frames in `public/assets/characters/blubber.png`. Each measures 128 × 96 with its origin at (64, 68). Preserve the order of idle, attacking, hurt, exposed diamond, two drills, snowball, grinder, shockwave, sparkle, the old victory pose, hazard mark, warning, attack, exposed hull and breakup. Victory now uses the shared player sheet. The harbour renderer places and rotates the frames. Contact volumes live in the simulation.
 
-The music registry in `src/assets/registry.ts` lists six Classic and twelve World Tour cue IDs. The Classic tracks are available in the [offline player](soundtrack.html). See [music and effects](audio.md) for the score sources and replacement procedure.
+The music registry in `src/assets/registry.ts` lists six Classic and eighteen World Tour cue IDs. The Classic tracks are available in the [offline player](soundtrack.html). See [music and effects](audio.md) for the score sources and replacement procedure.
 
 Run `npm run audio:generate` to render **Seal the Deal** from `scripts/boss-score.mjs`. The score uses 32 bars of 4/4 at 160 BPM. The motif, harmony, bass, percussion and synthesis are editable in the script. The last releases and short echo wrap to the first samples. Output is a 48-second mono PCM WAV at 24 kHz, 16 bits per sample.
 

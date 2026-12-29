@@ -7,16 +7,22 @@ import { panel, saves } from "./panels";
 const tracks: [Cue, string][] = [
   ["title", "Scarlet Scarf"],
   ["tour0", "Northbound"],
+  ["reprise0", "Icebreaker"],
   ["duel0", "Brass Knuckles"],
   ["tour1", "Reef Runner"],
+  ["reprise1", "Moonpool"],
   ["duel1", "Undertow"],
   ["tour2", "Harbour Lights"],
+  ["reprise2", "Midnight Freight"],
   ["duel2", "Heavy Machinery"],
   ["tour3", "Whiteout Express"],
+  ["reprise3", "Slipstream"],
   ["duel3", "Howl at the Summit"],
   ["tour4", "Full Steam"],
+  ["reprise4", "Pressure Drop"],
   ["duel4", "Boiling Point"],
   ["tour5", "Stars Below"],
+  ["reprise5", "Perihelion"],
   ["duel5", "The Last Eclipse"],
   ["frostfall", "Frostfall Funk"],
   ["boss", "Seal the Deal"],
@@ -56,14 +62,14 @@ export function jukebox(root: HTMLElement, back: () => void) {
   }
   function render() {
     const [cue, title] = tracks[index]!;
-    const world = index > 0 && index < 13 ? Math.floor((index - 1) / 2) : 0;
+    const world = index > 0 && index < 19 ? Math.floor((index - 1) / 3) : 0;
     const place =
       index === 0
         ? "Title theme"
-        : index >= 13
+        : index >= 19
           ? "Classic"
-          : index % 2
-            ? regions[world]!.name
+          : index % 3
+            ? regions[world]!.acts[(index % 3) - 1]!
             : regions[world]!.boss;
     decorate(root, world);
     const muted = !saves.settings.master || !saves.settings.music;

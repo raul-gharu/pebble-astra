@@ -117,7 +117,7 @@ export function hud(g: TourRun, toggle: () => void) {
       course,
       b
         ? region(g.map.id).boss + "   •   Phase " + b.phase
-        : (g.trial ? "Trial · " : "") + label(g.map.id),
+        : (g.crossing?.name ?? (g.trial ? "Trial · " : "") + label(g.map.id)),
     );
     bar.style.width =
       100 * (b ? b.hp / 15 : Math.min(1, g.player.p.x / g.map.finish)) + "%";

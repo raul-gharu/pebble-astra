@@ -68,6 +68,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       if (ghosts.length === 3) ghosts.shift();
       ghosts.push({ ...p.p, frame: hero.frame, dir: p.facing });
     }
+    const climbing = g.crossing;
     const ring = map.loops.find((l) => Math.abs(l.x - p.p.x) < 260);
     const turn = ring ? clamp((260 - Math.abs(p.p.x - ring.x)) / 135, 0, 1) : 0;
     const vx = clamp(p.v.x * 0.235, -112, 112);
@@ -76,7 +77,10 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       : (p.p.x + vx) * (1 - turn) + (ring?.x ?? 0) * turn;
     const vertical = g.boss
       ? -62
-      : (p.p.y - 31 + g.gaze * 30 + clamp(p.v.y * 0.075, -20, 34)) *
+      : (p.p.y -
+          (climbing ? 17 : 31) +
+          g.gaze * 30 +
+          clamp(p.v.y * 0.075, -20, 34)) *
           (1 - turn) +
         (ring ? ring.y - ring.r - 8 : 0) * turn;
     cam = reset
@@ -96,8 +100,11 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
         ? 1
         : g.boss
           ? 0.94
-          : 1 -
-            0.16 * Math.max(turn, clamp((Math.abs(p.v.x) - 360) / 300, 0, 1))) -
+          : climbing
+            ? 0.875
+            : 1 -
+              0.16 *
+                Math.max(turn, clamp((Math.abs(p.v.x) - 360) / 300, 0, 1))) -
         zoom) *
       0.085;
   }
@@ -210,7 +217,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     if (!g.boss) stamp(7, map.finish - cx, -cy - 24);
     map.loot.forEach((o) => {
       const i = o.slot;
-      if (i >= map.bonusStart && map.bonusDeck.broken) return;
+      if (map.hidden(i)) return;
       if (map.galleries.some((r) => !r.lit && i >= r.prize && i < r.prize + 6))
         return;
       if (o.kind === "heart" && p.hearts === 5) return;
@@ -247,7 +254,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
       const primed = b.wind < 24 && ["sentry", "wing", "sub"].includes(b.type);
       if (primed) flare(c, -9, -5, 18, "#ff7040b8");
       if (b.type === "guard") {
-        box(c, -19, -14, 10, 27, "#3051a1", "#adffff");
+        box(c, -19, -14, 10, 27, "#3051a1", b.base.x > 1200 ? gold : "#adffff");
         f("#54e7ff", -17, -9, 3, 17);
         for (let k = 0; k < 3; k++)
           f(k < b.life ? white : ink, -17, -8 + k * 6, 4, 3);

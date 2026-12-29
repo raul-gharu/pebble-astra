@@ -232,7 +232,7 @@ export class Player {
     const drive =
       P.drive +
       (this.tour ? 150 * Math.max(0, 1 - Math.abs(this.speed) / 260) : 0);
-    const brake = P.brake + (this.tour ? 135 : 0);
+    const brake = P.brake + (this.tour ? (e.block ? 330 : 135) : 0);
     const input = clamp(a.x, -1, 1);
     const dir = Math.sign(input);
     const opposing = this.speed * input < 0;
@@ -277,7 +277,9 @@ export class Player {
     } else {
       const friction = this.sliding
         ? traction.slide * (this.tour ? 0.63 : 1)
-        : traction.run;
+        : this.tour && e.block && e.material !== "ice"
+          ? 860
+          : traction.run;
       this.speed = approach(
         this.speed,
         0,
@@ -385,7 +387,7 @@ export class Player {
           this.v.x = approach(
             this.v.x,
             Math.sign(a.x) * P.run,
-            (P.airDrive + (this.tour ? (this.v.x * a.x < 0 ? 135 : 42) : 0)) *
+            (P.airDrive + (this.tour ? (this.v.x * a.x < 0 ? 270 : 42) : 0)) *
               Math.abs(a.x) *
               h,
           );
@@ -510,7 +512,8 @@ export class Player {
     for (let i = 0; i < P.substeps; i++) {
       this.time = (this.tick - 1) * dt + i * h;
       const block = this.ground?.surface.block;
-      if (block && iceState(block, this.time) === "open") this.dropThrough();
+      if (block && (block.broken || iceState(block, this.time) === "open"))
+        this.dropThrough();
       this.water(a, h);
       if (this.ground)
         this.resize(a.slide && Math.abs(this.speed) >= P.slideMin);

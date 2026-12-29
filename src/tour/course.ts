@@ -2,10 +2,12 @@ import {
   Path,
   Terrain,
   frame,
+  offset,
   type Block,
   type Box,
 } from "../physics/surfaces.ts";
 import { floor, track } from "../levels/frostfall-coast/geometry.ts";
+import { buildCrossing, type Crossing } from "./crossings.ts";
 import { region } from "./atlas.ts";
 import type { Vec } from "../physics/math.ts";
 
@@ -39,6 +41,50 @@ const end = (p: Path) => {
 function incline(path: Path, r: number, a: number, l: number) {
   path.arc(r, -a).line(l, "ice").arc(r, a);
 }
+// Crest profiles, in travel order. Each column maps to one landing.
+// The first shelf is shared with the gallery's aimed launch.
+// prettier-ignore
+const ridges=[
+ [54,102,102,60,66,118,87,54],[54,90,124,91,49,83,129,98],
+ [54,83,58,96,114,61,97,68],[54,95,126,82,61,118,77,121],
+ [54,106,71,111,69,92,140,93],[54,91,131,109,54,87,121,69],
+ [54,77,116,63,103,144,86,61],[54,103,75,121,88,56,97,147],
+ [54,73,108,118,56,85,106,132],[54,104,126,76,89,116,68,93],
+ [54,84,125,79,58,111,74,120],[54,100,63,115,133,91,128,78]
+];
+// prettier-ignore
+const ridgeFlights=[
+ [88,121,94,61,41],[102,79,48,92,121],
+ [80,50,83,129,76],[94,122,75,115,66],
+ [112,69,108,132,91],[115,130,77,111,59],
+ [103,72,114,86,47],[103,135,88,52,95],
+ [84,123,81,104,141],[109,74,116,138,89],
+ [74,102,136,89,118],[101,64,116,80,125]
+];
+// Left wall, shaft width, takeoff lip and prize deck for acts with a vault.
+const shafts: Partial<Record<number, [number, number, number, number]>> = {
+  0: [422, 96, 186, 227],
+  2: [403, 115, 157, 208],
+  3: [438, 90, 193, 248],
+  4: [418, 106, 165, 219],
+  5: [451, 78, 180, 231],
+  7: [410, 100, 202, 255],
+  8: [434, 86, 174, 223],
+  9: [440, 116, 198, 250],
+  10: [427, 94, 171, 228],
+  11: [453, 81, 207, 259],
+};
+// The width, height and slide exit of the sealed rooms follow each skyline.
+const rooms: Partial<Record<number, [number, number, number, number]>> = {
+  0: [496, 87, 455, 1420],
+  1: [536, 105, 505, 1510],
+  2: [451, 73, 548, 1370],
+  4: [485, 100, 393, 1316],
+  5: [547, 119, 487, 1435],
+  9: [501, 96, 551, 1468],
+  10: [528, 82, 431, 1405],
+  11: [465, 111, 534, 1533],
+};
 export function course(id: number) {
   const w = id >> 1,
     route = region(id).routes[id % 2]!;
@@ -131,6 +177,7 @@ export function course(id: number) {
   school(795, -18, 6, 40);
   feature(w === 4 ? "belt" : "boost", 1035, -7, w === 4 ? 152 : 58, 7);
   const startX = () => Math.round(end(main).x);
+  const crossings: Crossing[] = [];
   let forks = 0;
   for (const [i, k] of [...route].entries()) {
     if (
@@ -139,6 +186,11 @@ export function course(id: number) {
     ) {
       flags.push(startX() + 90);
       land(270);
+    }
+    const crossing = buildCrossing(id, i, startX(), blocks);
+    if (crossing) {
+      crossings.push(crossing);
+      land(1560);
     }
     const x = startX();
     if (i === route.length - 1) lastApproach = x - 70;
@@ -204,17 +256,7 @@ export function course(id: number) {
         feature("grate", x + 339, 0, 228, 20);
         for (let j = 0; j < 8; j++) {
           const u = x + 300 + j * (w === 2 ? 296 : 279),
-            v =
-              -54 -
-              (j === 1 || j === 2
-                ? 48
-                : j === 4
-                  ? 24
-                  : j === 5
-                    ? 60
-                    : j === 6
-                      ? 33
-                      : 0);
+            v = -ridges[id]![j === 0 || forks === 1 ? j : 8 - j]!;
           if (j === 5) feature("boost", u + 89, v - 7, 62, 7);
           if (j === 7) retire("shield");
           block(u, v, 202, 16, {
@@ -253,22 +295,34 @@ export function course(id: number) {
       case "V": {
         hint(x, "Spring up  •  Jump off walls for the vault");
         feature("spring", x + 230, -12);
-        block(x + 422, -186, 24, 122);
-        block(x + 542, -270, 24, 202);
-        block(x + 322, -184, 100, 15, { oneWay: true });
-        block(x + 566, -227, 212, 16, { oneWay: true });
-        school(x + 335, -203, 3);
-        item(x + 586, -250, "pearl");
+        // Keep a running line beneath the chimney. Narrower shafts reward
+        // alternating jumps, wider shafts leave room for a downward shot.
+        const [left, gap, lip, reach] = shafts[id]!;
+        const right = left + 24 + gap;
+        block(x + left, -lip, 24, lip - 64);
+        block(x + right, -reach - 43, 24, reach - 25);
+        block(x + left - 100, -lip + 2, 100, 15, { oneWay: true });
+        block(x + right + 24, -reach, 212, 16, { oneWay: true });
+        school(x + left - 87, -lip - 17, 3);
+        item(x + right + 46, -reach - 23, "pearl");
         retire("shield");
         block(x + 785, -112, 164, 16, {
           oneWay: true,
-          motion: { period: 2.8, travel: { x: 0, y: 56 } },
+          motion: {
+            period: id % 2 ? 2.46 : 2.86,
+            travel: { x: w === 2 || w === 5 ? 28 : 0, y: 38 + 4 * w },
+            orbit: w === 5,
+            swing: w === 2,
+          },
         });
         bot(x + 925, -15, "hunter");
         school(x + 375, -19, 6);
         feature("spring", x + 1130, -12);
         school(x + 1175, -104, 7, 54);
-        block(x + 1370, -88, 325, 16, { oneWay: true });
+        block(x + 1370, -88, 325, 16, {
+          oneWay: true,
+          ...(id % 2 ? { cycle: 260 } : {}),
+        });
         retire("rapid");
         bot(x + 1570, -113, "wing");
         land(1890);
@@ -277,18 +331,19 @@ export function course(id: number) {
       case "T": {
         hint(x, "Break the blue seal to find the cache");
         feature("spring", x + 175, -12);
-        block(x + 366, -87, 792, 20, { oneWay: true });
-        crack(x + 496, -165, "wall");
-        block(x + 496, -182, 455, 17, { oneWay: true });
-        item(x + 628, -108, "pearl");
-        school(x + 687, -108, 7);
+        const [seal, rise, width, exit] = rooms[id]!;
+        block(x + seal - 130, -rise, width + 337, 20, { oneWay: true });
+        crack(x + seal, -rise - 78, "wall");
+        block(x + seal, -rise - 95, width, 17, { oneWay: true });
+        item(x + seal + 132, -rise - 21, "pearl");
+        school(x + seal + 191, -rise - 21, 7);
         retire("triple");
-        feature("arch", x + 523, -166, 428, 79);
+        feature("arch", x + seal + 27, -rise - 78, width - 27, 78);
         bot(x + 635, -15, "guard");
         school(x + 820, -18, 7);
-        hint(x + 1140, "Slide under  •  Or jump over");
-        block(x + 1420, -54, 243, 35);
-        school(x + 1455, -9, 6);
+        hint(x + exit - 280, "Slide under  •  Or jump over");
+        block(x + exit, -54, 243, 35);
+        school(x + exit + 35, -9, 6);
         land(1910);
         break;
       }
@@ -299,8 +354,22 @@ export function course(id: number) {
         school(x + 490, -95, 8, 66);
         for (let j = 0; j < 5; j++) {
           const u = x + 651 + j * (218 + w * 4),
-            v = -95 + j * 13;
-          block(u, v, 165, 16, { oneWay: true, cycle: 330 - j * 11 });
+            v = -ridgeFlights[id]![j]!;
+          block(u, v, 165, 16, {
+            oneWay: true,
+            ...(j === 3
+              ? {}
+              : w === 2 || w === 5
+                ? {
+                    motion: {
+                      period: 2.8,
+                      travel: { x: 24, y: 17 },
+                      orbit: w === 5,
+                      swing: w === 2,
+                    },
+                  }
+                : { cycle: 330 - j * 11 }),
+          });
           school(u + 17, v - 17, 5, 9);
           if (j === 3) feature("boost", u + 56, v - 7, 64, 7);
         }
@@ -323,7 +392,13 @@ export function course(id: number) {
         ];
         hint(x, sign[w]!);
         for (let j = 0; j < 4; j++) {
-          const px = x + 320 + 485 * j;
+          const spacing =
+            k === "G"
+              ? [280, 702, 1360, 1730]
+              : id % 2
+                ? [210, 847, 1223, 1818]
+                : [320, 775, 1310, 1775];
+          const px = x + spacing[j]!;
           feature(mode[w]!, px, -8, w === 4 ? 298 : 80, 8);
           if (w === 4 || w === 5 || k === "G")
             feature("spikes", px + 100, -13, 32, 13);
@@ -413,6 +488,7 @@ export function course(id: number) {
       b.x < approach &&
       !b.cycle &&
       !b.motion &&
+      !crossings.some((a) => a.machines.some((m) => m.block === b)) &&
       b.y <= -50 &&
       b.y >= -140 &&
       b.w >= 150,
@@ -483,7 +559,74 @@ export function course(id: number) {
   const bonusStart = saveKinds.length;
   school(practice + 245, -138, 7, 26);
   item(practice + 615, -122, "pearl");
-  const prizes = partition(loot, 21);
+  const bonusLimit = saveKinds.length;
+  const travelling: { prize: Vec; base: Vec; carrier: Block }[] = [];
+  for (const a of crossings) {
+    a.slot = saveKinds.length;
+    item(a.reward.x, a.reward.y, "pearl");
+    const carrier = a.machines.at(-1)!.block;
+    if (carrier.motion)
+      travelling.push({ prize: loot.at(-1)!, base: a.reward, carrier });
+    for (const b of a.steps) {
+      item(b.x - 42, b.y - 20);
+      item(b.x + 22, b.y - 32);
+      item(b.x + 58, b.y - 20);
+    }
+  }
+  // An undercurrent and alternating shoals below the grates. Fish trace
+  // the line through the reef arches. All slots follow the original v1 map.
+  for (const lake of lakes)
+    if (lake.wet) {
+      const start = lake.start + 806;
+      const deep = frame(lake.bed.edges[3]!, 0).point.y;
+      const arches = id === 3 ? 4 : w === 1 ? 3 : 2;
+      for (let j = 0; j < arches; j++) {
+        const dx = start + j * (w === 1 ? 367 : 485);
+        const lower = (j + id) % 2 === 1;
+        const y = lower ? deep - 72 : 24;
+        const h = lower ? 72 : 88;
+        block(dx, y, 44, h, { reef: true });
+        item(
+          dx + 22,
+          lower ? deep - 110 : deep - 42,
+          j === arches - 1 ? "pearl" : "fish",
+        );
+      }
+    }
+  const hiddenBy = new Map<number, Crossing>();
+  const caches = crossings.filter((a) => a.lights.length);
+  for (const a of caches) {
+    const deck = a.machines.find((m) => m.kind === "bridge")!.block;
+    hiddenBy.set(a.slot, a);
+    for (const dx of [16, 45, 74]) {
+      hiddenBy.set(saveKinds.length, a);
+      item(deck.x + dx, deck.y - 21);
+    }
+  }
+  function hidden(slot: number) {
+    if (slot >= bonusStart && slot < bonusLimit) return bonusDeck.broken;
+    if (slot < bonusLimit) return false;
+    const source = hiddenBy.get(slot);
+    return !!source && !source.lights.every((l) => l.on);
+  }
+  // Give each launch its own arc. A short hop takes the ledges instead.
+  for (const a of crossings) {
+    item(a.x - 88, -51);
+    item(a.x - 48, -91);
+    item(a.x + 9, -118);
+  }
+  // A pearl above a lift moves with the deck. Keep the same position for
+  // collection and drawing, even across the fixed-width bucket boundaries.
+  const prizes = partition(loot, 21 + 42);
+
+  function movePrizes(time: number) {
+    for (const { carrier, prize, base } of travelling) {
+      const d = offset(carrier, time);
+      prize.x = base.x + d.x;
+      prize.y = base.y + d.y;
+    }
+  }
+  movePrizes(0);
   const obstacles = partition(
     blocks.filter((b) => !b.oneWay && !features.some((f) => f.block === b)),
     Math.max(32, ...blocks.filter((b) => !b.oneWay).map((b) => b.w)) + 32,
@@ -495,6 +638,10 @@ export function course(id: number) {
     terrain,
     approach,
     bonusStart,
+    bonusLimit,
+    crossings,
+    hidden,
+    movePrizes,
     practice,
     bonusDeck,
     bonusEnd,
