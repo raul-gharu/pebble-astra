@@ -15,14 +15,35 @@ All twelve acts are selectable. Finish Act 1 to go directly to the second act or
 
 Collect gold fish for 100 points each and seek purple pearls for 1,500. Blue caches break under fire. The opening stretch teaches the standard pistol. Rapid fire and triple shot each appear once per act and last seven seconds. The first comes just after the first flag and the second near the final stretch. A raised bubble shield between them absorbs one hit. Hearts only appear after the first flag when injured. A jump onto a robot or a sliding strike can destroy it. During an exposed core window each direct shot removes one hit point and a diving or sliding strike removes two. Each phase ends after five damage. Jump over ground waves or slide under the horizontal laser. The two arena platforms give extra space above ground-level attacks.
 
-Grades use a par time of course length in pixels divided by 330, plus 25 seconds in a boss act. S requires zero falls, a time under 110% of par, and in the campaign a golden fish count of at least 34% of all pickup positions. A requires zero falls under 150% of par. B allows up to two falls. C rewards a clear at any other pace.
+## Breaking the guard
+
+Look for a gold marker near the end of each act. Trigger it to open a spring and two high platforms with extra fish and a pearl. You can pass below if you miss it. In each [guardian arena](evidence/tour/bosses.png), use the same move to clear incoming projectiles and release the guard. Wait for the cyan core, then fire. Find the marker again when the next phase begins.
+
+| Guardian | Move |
+| --- | --- |
+| Tuskbreaker | Build speed and slide through the anchor. |
+| Medusa Ray | Jump through the pearl ring. |
+| Crane Claw | Shoot the suspended target. Jump for a level shot. |
+| Drift Fang | Intercept the moving flag in the air. |
+| Kiln King | Slide or dive across the steam valve. |
+| Astral Prime | Jump over the star and fire down. |
+
+## Chasing S rank
+
+Par is the course length in pixels divided by 330, plus 30 seconds in a boss act. Each of these techniques counts once per run — accelerating with a backshot, boosting with a downward shot, releasing a charged slide, bouncing off an enemy and opening the practice route.
+
+- **S** requires a clean run with no falls or hearts lost, two different techniques, at least 1.5 seconds in total at 450 px/s or faster outside the arena, and a time below 110% of par. In the campaign, collect at least 34% of all pickup positions as gold fish.
+- **A** requires no falls, at most two hits, one technique and a time below 150% of par.
+- **B** allows up to two falls. **C** rewards any remaining clear.
+
+Previous best times and grades remain on the map. Runs recorded on the earlier, shorter courses may be faster.
 
 ## Finding a faster line
 
-- While running, hold **K** to fire back. With a controller, aim behind using the right stick and fire with RT. On a touchscreen, drag Fire away from the direction of travel. Each shot against established motion adds up to 42 px/s, tapering at 710 px/s. This extra acceleration is disabled inside arenas and underwater.
-- Aim down in the air with **Down + X** to extend a jump. The two marks track remaining boosts. A vertical shot gives up to 148 px/s of lift with an upward limit of 475 px/s. Diagonal shots give less lift. Diving and swimming disable this boost.
+- While running, hold **K** to fire back. With a controller, aim behind using the right stick and fire with RT. On a touchscreen, drag Fire away from the direction of travel. Each shot against established motion adds up to 54 px/s, or 78 during a slide, capped at 710 px/s. Firing ahead above 380 px/s costs some ground speed. This extra acceleration is disabled inside arenas and underwater.
+- Aim down in the air with **Down + X** to extend a jump. The two marks track remaining boosts. Bouncing off a robot restores one. A vertical shot gives up to 148 px/s of lift with an upward limit of 475 px/s. Diagonal shots give less lift. Diving and swimming disable this boost.
 - Shoot a [bullseye](evidence/tour/vault.png) on approach to a channel and pass through the lit arrows. Follow the launch arc, jump through the pearl, then cross the orbiting platform and timed bridge to catch the exit boost. Miss the jump and you can continue below. Hold Down on a grate to take the [lower passage](evidence/tour/reef.png).
-- Hold Up or Down at rest to look ahead. Slide downhill to carry speed into a [loop](evidence/tour/loop.png). Watch the guardian's warning before attacking its exposed core. The [finish card](evidence/tour/results.png) records your best enemy chain alongside points, fish and falls.
+- Hold Up or Down at rest to look ahead. Slide downhill to carry speed into a [loop](evidence/tour/loop.png). Watch the guardian's warning before attacking its exposed core. The [finish card](evidence/tour/results.png) shows your points, fish, techniques, hits and falls.
 
 ## Run and extend
 
@@ -32,11 +53,11 @@ Use Node 24 and npm. Run `npm ci`, then `npm run dev` and visit the URL printed 
 - `course.ts` builds continuous paths and moving solids in logical pixels. Position is positive downwards. FixedClock advances at 60 Hz with four physical substeps. The controller uses pixels per second and swept contact. Tour applies 63% of the regular sliding drag, increases downhill acceleration while sliding by 14% and gives a little more time near the top of a jump. Classic keeps its original profile. Shots sweep against track edges and indexed obstacles. Hit-stop buffers jump and fire requests. Projectile deltas are per tick. `combat.ts` defines the three-phase attack sequences. `run.ts` owns scoring, damage, shooting, checkpoint rollback and results.
 - `TourScene.ts` owns device events, audio, overlays and cleanup. `view.ts` composites the scene with nearest-neighbour sampling on a 512 × 290 surface, then presents it as one Phaser texture with speed-sensitive scale. WebGL is selected when available with a Canvas fallback. Cave walls occlude the outdoor weather. Water distortion samples short bands of scenery before the player, shots and collision surfaces are drawn. This effect runs on both renderers without a GPU-specific shader. The game culls off-screen content and reuses terrain strips and projectile and particle slots.
 - `progress.ts` validates `pebble.tour.v1`. The save keeps a stable slot for each old pickup, including retired items, so a pre-update save keeps its original fish count. New items use new slots. A flag captures the items, broken seals, robot defeats and score. Retries restore that snapshot and preserve the elapsed clock and falls. Temporary powers expire. The map shows the best rank and time per mode. Blocked storage limits progress to this page.
-- The six regional pieces are rendered from `music.ts` by `node scripts/ports.mjs`. The player loads and caches the selected WAV on demand and can synthesize it from the same arrangement if decoding fails. For visual work edit `landmarks.ts`, `living.ts`, `finish.ts`, `backdrop.ts`, `wardens.ts` and `pixel.ts`. The source and provenance of the landscape sheet are in the [asset manifest](../ASSET_LICENSES.md).
+- The stage and battle cues use separate arrangements. See the [audio guide](audio.md) for the sources, formats and playback tests. For visual work edit `landmarks.ts`, `living.ts`, `finish.ts`, `backdrop.ts`, `wardens.ts` and `pixel.ts`. The source and provenance of the landscape sheet are in the [asset manifest](../ASSET_LICENSES.md).
 
 ## Verification
 
-Run `npm run check`, `npm run test:e2e`, `npm run build:portable` and `npm run test:portable`. The Tour unit suite steers through every act with normal inputs. It also checks the lower paths, dash, aerial fire, wall jumps, save validation, rollback and six PCM loops. The browser tests cover mode selection, aiming controls, saving, time trial isolation and changing orientation. A steady 60 FPS is a performance target. Software-emulated WebGL and synthetic inputs cannot establish real-device performance or physical controller feel.
+Run `npm run check`, `npm run test:e2e`, `npm run build:portable` and `npm run test:portable`. The Tour unit suite steers through every act with normal inputs. It also checks the lower paths, dash, aerial fire, wall jumps, save validation, rollback, all six guard mechanics, stationary fire and rank criteria. The browser tests cover mode selection, aiming controls, saving, time trial isolation and changing orientation. A steady 60 FPS is a performance target. Software-emulated WebGL and synthetic inputs cannot establish real-device performance or physical controller feel.
 
 ## The bosses and their home waters
 

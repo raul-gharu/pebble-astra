@@ -4,7 +4,7 @@ Open [the soundtrack player](soundtrack.html) after extracting the project. It u
 
 | Cue       | Track               |  BPM | Length | Arrangement                                                       |
 | --------- | ------------------- | ---: | -----: | ----------------------------------------------------------------- |
-| title     | Pebble’s Adventure  |  120 |   32 s | 16 bars of electric piano, plucked bass and bell responses        |
+| title     | Scarlet Scarf  |  120 |   32 s | 16 bars of bright brass and syncopated jazz fusion        |
 | intro     | The Missing Pebbles | 106⅔ |   18 s | Four pairs of bars, one per storyboard                            |
 | frostfall | Frostfall Funk      |  150 | 76.8 s | 48 bars with a quieter bridge, answering brass and doubled return |
 | boss      | Seal the Deal       |  160 |   48 s | 32 bars in D minor shared by chase and arena                      |
@@ -20,7 +20,7 @@ The visual cues work without sound. If music is missing, check site audio permis
 ## Editing and replacing a cue
 
 1. Run `npm ci` with Node 24. Edit `scripts/coast-score.mjs` or `scripts/boss-score.mjs`. Pitch values are MIDI note numbers. Start and duration are measured in sixteenth notes. The string charts use one letter per bar with a root and four upper voices. Noise comes from a fixed seed. The renderer wraps the release and echo of looped material across the first beat.
-2. Run `npm run audio:generate`. This overwrites all six tracks. The renderer produces 24 kHz mono PCM with 16-bit samples. Run `npm run validate:levels` to check format, duration, signal level and the amplitude step across each endpoint.
+2. Run `npm run audio:generate`. This rebuilds five Classic cues and six battle cues. The stereo title and stage tracks are kept intact. The renderer produces 24 kHz mono PCM with 16-bit samples. Run `npm run validate:levels` to check format, duration, signal level and the amplitude step across each endpoint.
 3. To use another original or licensed recording, remove the corresponding write step, replace the WAV or update the path in `src/assets/registry.ts` and update the validation rules as needed. Keep the new level ID in the level metadata and retain the common boss cue. Record source and terms in [the manifest](../ASSET_LICENSES.md). Keep the offline player labels and durations in sync.
 4. Audition the loop, mute each channel, interrupt playback, resume, enter the harbour and check that the same source survives the arena change. Check the results and last-life cues once each. Verify any alternative encoding on the actual target browsers.
 
@@ -32,7 +32,20 @@ The visual cues work without sound. If music is missing, check site audio permis
 
 ## World Tour arrangements
 
-Each region uses a 16-bar loop. The tempos in world order are 145, 116, 129, 158, 136 and 154 BPM. Edit the bass roots, call and response phrases, electric piano voicings, percussion and synth envelopes in `src/tour/music.ts`. Run `node scripts/ports.mjs` to regenerate just the six 24 kHz mono WAV files. `npm run audio:generate` includes those files and the Classic cues. The browser decodes the selected file into the music bus. A failed load or decode uses the arrangement directly. The pistol, impacts, surface contacts and boost sounds use the effects bus.
+Select **Jukebox** at the title to browse all 15 looping cues. Choose Next or Previous to start another track. Stop and Play restart a track from the beginning. Back restores Scarlet Scarf.
+
+| Region | Stage | Battle |
+| --- | --- | --- |
+| Frostbite Coast | Northbound | Brass Knuckles |
+| Coral Current | Reef Runner | Undertow |
+| Neon Harbour | Harbour Lights | Heavy Machinery |
+| Avalanche Heights | Whiteout Express | Howl at the Summit |
+| Molten Foundry | Full Steam | Boiling Point |
+| Midnight Citadel | Stars Below | The Last Eclipse |
+
+The Sound prompts in `scripts/encore.json` specify the title followed by the six stages in map order. The ready-to-play files are in the repository. For replacement stereo masters, provide 48 kHz signed 16-bit WAVs named `title.wav` and `tour0.wav` through `tour5.wav` to `python3 scripts/encore.py <directory>` with NumPy, SciPy and FFmpeg installed. The script trims to the target bar counts and blends the joins. Verify the tempo and loop by ear after replacing any recording.
+
+The six faster battle arrangements draw on the earlier regional melodies. Edit `src/tour/music.ts` and run `node scripts/ports.mjs` for the mono 24 kHz battle WAVs. The second flag in Act 2 primes that region’s fight music. If decoding fails, the stage can use the earlier synthesized tune and the battle can use the Classic boss cue. The player caches up to four decoded tracks and fades the outgoing source over 90 ms.
 
 ## Desert Eagle-style shot
 

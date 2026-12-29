@@ -117,3 +117,9 @@ The 1.3-second stereo take was mixed down to mono, filtered below 45 Hz and equa
 The seven character sheets and seven environmental paintings were generated for Pebble through the user's Higgsfield account. See `scripts/cast/{villain,port}0..6.json` for individual job IDs, prompts, models and reference IDs where used. Generated material is subject to the account's provider terms. No independent rights clearance is claimed. No third-party music or sound comes with these files.
 
 The committed runtime assets are `public/assets/characters/rivals.png` and `src/render/harbours.webp`. To repack, download the corresponding originals into a local directory as villain0.png through villain6.png and port0.png through port6.png. Run `python3 scripts/cast/pack.py DIRECTORY` with Pillow, NumPy and SciPy installed. The manifests identify the original files in Higgsfield history without publishing account URLs. A normal build needs only the packed assets.
+
+## World Tour soundtrack and movement update
+
+- OpenAI Sound generated the original instrumental recordings for Scarlet Scarf and the six regional stages for this project. [Generation prompts](scripts/encore.json) are in title and world order. [Mastering](scripts/encore.py) prepares the stereo WAV title and MP3 stage loops. The game includes the finished masters. The previous procedural title remains in the source as an optional legacy render.
+- The six duel WAVs use the project's earlier regional melodies with new arrangements and drum parts in [music.ts](src/tour/music.ts). No external recordings or music from the reference game were used.
+- Regional mechanisms, armour, record graphics and interface details are original Canvas and CSS artwork. The Jukebox reuses the project’s existing illustrated regional backgrounds. Screenshots show the running game in Chromium.

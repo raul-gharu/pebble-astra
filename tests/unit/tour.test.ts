@@ -1,3 +1,4 @@
+import { duel } from "./duel";
 import { it, expect } from "vitest";
 import { actions, idle } from "../../src/input/actions.ts";
 import { Player } from "../../src/physics/controller.ts";
@@ -30,14 +31,11 @@ it.each(Array.from({ length: 12 }, (_, i) => i))(
       );
       const b = r.boss;
       if (b) phases.add(b.phase);
-      move = actions(
-        b ? (x - r.map.finish > 42 ? -1 : 0) : 1,
-        0,
-        b ? (b.age > 42 && b.age < 60) || (b.age > 120 && b.age < 145) : jump,
-        wall,
-        move,
-      );
-      r.step({ move, fire: true, aim: 0 });
+      const input = b
+        ? duel(r, move)
+        : { move: actions(1, 0, jump, wall, move), fire: true, aim: 0 };
+      move = input.move;
+      r.step(input);
       if (p.ground?.surface.branch === "loop") loops++;
     }
     expect(r.state).toBe("results");
@@ -291,4 +289,47 @@ it("buffers jump and fire during impact freeze without stopping the trial clock"
   expect(r.player.ground).toBeFalsy();
   expect(r.time).toBe(3);
   expect(r.bullets.some((s) => s.dx < 0)).toBe(true);
+});
+
+it.each([1, 3, 5, 7, 9, 11])(
+  "denies the fire-only clear in act %i",
+  (id) => {
+    const g = new TourRun(id);
+    let prev = idle;
+    for (let i = 0; i < 6200 && !g.boss; i++) {
+      const x = g.player.p.x;
+      const jump = g.map.features.some(
+        (f) =>
+          ["spikes", "beam"].includes(f.kind) && x >= f.x - 92 && x < f.x + 50,
+      );
+      const slide = g.map.blocks.some(
+        (k) => !k.oneWay && k.h === 35 && x > k.x - 55 && x < k.x + k.w + 12,
+      );
+      prev = actions(1, 0, jump, slide, prev);
+      g.step({ move: prev, fire: true });
+    }
+    expect(g.boss?.hp).toBe(15);
+    for (let i = 0; i < 1400 && g.state === "active"; i++)
+      g.step({ move: idle, fire: true });
+    expect(g.boss?.hp).toBe(15);
+    expect(g.rank).not.toBe("S");
+  },
+  30000,
+);
+it("requires skill, pace and clean play for S and validates the saved counters", () => {
+  const g = new TourRun(0, true);
+  expect(g.rank).not.toBe("S");
+  g.moves = 3;
+  g.fast = 90;
+  expect(g.rank).toBe("S");
+  g.damage = 1;
+  expect(g.rank).toBe("A");
+  const resume = { ...g.checkpoint, moves: 3, fast: 90, damage: 1 };
+  const again = new Progress(() => JSON.stringify({ resume }));
+  expect(new TourRun(0, true, again.resume).rank).toBe("A");
+  for (const bad of [{ moves: 32 }, { fast: -1 }, { damage: 1.5 }])
+    expect(
+      new Progress(() => JSON.stringify({ resume: { ...resume, ...bad } }))
+        .resume,
+    ).toBeUndefined();
 });

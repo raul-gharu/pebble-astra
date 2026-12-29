@@ -1,5 +1,5 @@
 import { soundtrack } from "../tour/music";
-type Song = Cue | `tour${number}`;
+type Song = Cue | `tour${number}` | `duel${number}`;
 import { localAsset } from "../assets/url";
 import { tracks, type Cue } from "../assets/registry";
 import { firstLevel } from "../levels/registry";
@@ -17,6 +17,7 @@ class Score {
   private cache = new Map<Song, Promise<AudioBuffer | undefined>>();
   private cue: Song | null = null;
   private source: AudioBufferSourceNode | undefined;
+  private envelope: GainNode | undefined;
   private paused = false;
   private away = false;
   private prefs?: Preferences;
@@ -82,7 +83,7 @@ class Score {
     this.prefs = p;
     this.volume();
   }
-  private load(id: Song) {
+  private load(id: Song): Promise<AudioBuffer | undefined> {
     const c = this.ctx!;
     let task = this.cache.get(id);
     if (!task) {
@@ -93,11 +94,17 @@ class Score {
         })
         .catch(() => {
           if (id.startsWith("tour")) return soundtrack(c, Number(id.slice(4)));
+          if (id.startsWith("duel")) return this.load("boss");
           this.cache.delete(id);
           console.warn("Music unavailable", id);
           return undefined;
         });
       this.cache.set(id, task);
+      // Limit decoded stereo buffers on mobile when browsing the jukebox.
+      for (const key of this.cache.keys()) {
+        if (this.cache.size <= 4) break;
+        if (key !== this.cue) this.cache.delete(key);
+      }
     }
     return task;
   }
@@ -115,10 +122,12 @@ class Score {
       s.buffer = clip;
       s.loop =
         id.startsWith("tour") ||
+        id.startsWith("duel") ||
         id === "title" ||
         id === "boss" ||
         id === firstLevel.music;
       const gain = ctx.createGain();
+      this.envelope = gain;
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.035);
       s.connect(gain).connect(this.music!);
@@ -132,8 +141,13 @@ class Score {
   select(cue: Song | null) {
     if (this.cue === cue) return;
     this.cue = cue;
-    this.source?.stop();
-    this.source?.disconnect();
+    if (this.source && this.ctx && this.envelope) {
+      const now = this.ctx.currentTime;
+      this.envelope.gain.cancelScheduledValues(now);
+      this.envelope.gain.setTargetAtTime(0, now, 0.018);
+      this.source.stop(now + 0.09);
+      this.envelope = undefined;
+    }
     this.source = undefined;
     this.begin();
   }

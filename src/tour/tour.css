@@ -170,3 +170,6 @@
   pointer-events: none;
   filter: drop-shadow(0 0.25cqw 0.15cqw #030e2b99);
 }
+.tour .totals {
+  grid-template-columns: 1.25fr 0.8fr 1.25fr 0.66fr 0.66fr;
+}

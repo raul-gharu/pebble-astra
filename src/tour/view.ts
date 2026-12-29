@@ -1,3 +1,4 @@
+import { machinery, armour } from "./signals";
 import { reef, roadside } from "./living";
 import { warden } from "./wardens";
 import type { Scene } from "phaser";
@@ -209,6 +210,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     if (!g.boss) stamp(7, map.finish - cx, -cy - 24);
     map.loot.forEach((o) => {
       const i = o.slot;
+      if (i >= map.bonusStart && map.bonusDeck.broken) return;
       if (map.galleries.some((r) => !r.lit && i >= r.prize && i < r.prize + 6))
         return;
       if (o.kind === "heart" && p.hearts === 5) return;
@@ -267,6 +269,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
         stamp(15, x, v - 26);
     }
     const boss = g.boss;
+    machinery(c, g, cx, cy, t);
     if (boss && boss.hp > 0) {
       const x = Math.round(boss.x - cx),
         v = Math.round(boss.y - cy);
@@ -293,6 +296,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           );
       }
       warden(c, boss, x, v, t, asset("rivals"));
+      armour(c, boss, x, v);
     }
     const px = Math.round(p.p.x - cx),
       py = Math.round(p.p.y - cy);

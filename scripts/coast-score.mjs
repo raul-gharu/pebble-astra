@@ -1,3 +1,4 @@
+import { argv } from "node:process";
 // Frostfall songbook. MIDI pitches, gestures in sixteenths. No sampled sound.
 import { writeFileSync } from "node:fs";
 const hz = 24000,
@@ -341,7 +342,7 @@ function dance(title) {
   });
   score.finish();
 }
-dance(true);
+if (argv.includes("--legacy-title")) dance(true);
 dance(false);
 function cue(name, bpm, chart, melody) {
   const { note, drum, finish } = session(name, bpm, chart.length);

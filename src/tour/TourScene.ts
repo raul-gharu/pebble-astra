@@ -140,7 +140,7 @@ export class TourScene extends Scene {
         (pb ? "Personal best" : next || trial ? "Act clear" : "Tour finale") +
           "  ·  Rank " +
           game.rank,
-        label(act) + "  ·  " + precise(game.time),
+        label(act) + "  ·  " + precise(game.time) + "  ·  " + game.gradeTip,
         [
           ...(!trial && next
             ? [
@@ -160,7 +160,8 @@ export class TourScene extends Scene {
       for (const [key, value] of [
         ["Points", game.points],
         ["Fish", game.fish],
-        ["Best chain", "×" + game.bestChain],
+        ["Techniques", game.tricks],
+        ["Hits", game.damage],
         ["Falls", game.falls],
       ] as const) {
         const item = document.createElement("div"),
@@ -252,11 +253,17 @@ export class TourScene extends Scene {
         opts,
       );
     function music() {
+      if (game.map.id % 2 && game.flag === 2)
+        score.warm(
+          (["duel0", "duel1", "duel2", "duel3", "duel4", "duel5"] as const)[
+            game.map.w
+          ]!,
+        );
       score.select(
         game.state === "won" || game.state === "results"
           ? "victory"
           : game.boss
-            ? "boss"
+            ? `duel${game.map.w}`
             : `tour${game.map.w}`,
       );
       score.skid(

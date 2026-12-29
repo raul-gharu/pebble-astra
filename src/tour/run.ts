@@ -1,3 +1,4 @@
+import { lessons, station, canShoot, cross } from "./stunts.ts";
 import { Player } from "../physics/controller.ts";
 import { clamp, type Vec } from "../physics/math.ts";
 import { sweepBox, sweepEdge } from "../physics/collision.ts";
@@ -20,6 +21,9 @@ export interface Command {
   aim?: number;
 }
 export interface Checkpoint {
+  damage?: number;
+  moves?: number;
+  fast?: number;
   act: number;
   flag: number;
   fish: number;
@@ -69,6 +73,57 @@ export class TourRun {
   until = 0;
   flash = 0;
   bestChain = 0;
+  damage = 0;
+  moves = 0;
+  fast = 0;
+  get tricks() {
+    return this.moves.toString(2).split("1").length - 1;
+  }
+  get pad() {
+    const b = this.boss;
+    if (
+      b?.unlocked ||
+      (!b &&
+        (!this.map.bonusDeck.broken ||
+          Math.abs(this.player.p.x - this.map.practice) > 850))
+    )
+      return;
+    return station(
+      this.map.w,
+      b ? this.map.finish + b.mark : this.map.practice,
+      this.time,
+      b?.phase ?? 1,
+    );
+  }
+  private trip() {
+    const q = this.pad;
+    if (!q) return;
+    this.events.push("relay");
+    this.sparks(q, "#79ffdb", 21);
+    this.shake = 4;
+    if (this.boss) {
+      this.boss.unlocked = true;
+      this.points += 500;
+      this.bullets.forEach((s) => {
+        if (s.hostile) s.age = 0;
+      });
+    } else {
+      this.moves |= 16;
+      this.map.bonusDeck.broken = this.map.bonusEnd.broken = false;
+      this.points += 1000;
+      this.effect(q, "points", 1000);
+      this.say("Express route  •  Follow the gold");
+    }
+  }
+  get gradeTip() {
+    if (this.falls) return "Retry without a fall";
+    if (this.damage) return "Go for a clean run";
+    if (this.tricks < 2) return "Try a dash + backshot";
+    if (this.fast < 90) return "Carry speed for 1.5s";
+    if (!this.trial && this.fish < this.map.loot.length * 0.34)
+      return "Find more fish";
+    return this.rank === "S" ? "Perfect line" : "Beat the par time";
+  }
   chain = 0;
   lastKill = -300;
   kicks = 2;
@@ -147,13 +202,16 @@ export class TourRun {
     this.player = this.revive();
   }
   get rank() {
-    const par = this.map.finish / 330 + (this.map.id % 2 ? 25 : 0);
+    const par = this.map.finish / 330 + (this.map.id % 2 ? 30 : 0);
     const pace = this.time / 60;
     return !this.falls &&
+      this.damage === 0 &&
+      this.tricks >= 2 &&
+      this.fast >= 90 &&
       pace < par * 1.1 &&
       (this.trial || this.fish >= this.map.loot.length * 0.34)
       ? "S"
-      : !this.falls && pace < par * 1.5
+      : !this.falls && this.damage <= 2 && this.tricks >= 1 && pace < par * 1.5
         ? "A"
         : this.falls < 3
           ? "B"
@@ -162,6 +220,7 @@ export class TourRun {
   get info() {
     if (this.boss) {
       const b = this.boss;
+      if (!b.unlocked) return lessons[this.map.w]!;
       return b.open
         ? "Core open  •  Fire!"
         : region(this.map.id).boss +
@@ -169,6 +228,8 @@ export class TourRun {
             (b.warning ? "Watch for " : "") +
             b.move;
     }
+    if (this.pad && this.player.p.x < this.map.practice + 140)
+      return lessons[this.map.w]!;
     if (this.time < this.until) return this.notice;
     if (
       this.map.galleries.some(
@@ -198,6 +259,10 @@ export class TourRun {
   private revive() {
     const c = this.checkpoint;
     this.flag = c.flag;
+    this.damage = c.damage ?? 0;
+    this.fast = c.fast ?? 0;
+    this.moves = c.moves ?? 0;
+    this.map.bonusDeck.broken = this.map.bonusEnd.broken = true;
     this.points = c.score;
     this.fish = c.fish;
     this.falls = c.falls;
@@ -257,6 +322,9 @@ export class TourRun {
       score: this.points,
       ticks: this.time,
       falls: this.falls,
+      damage: this.damage,
+      moves: this.moves,
+      fast: this.fast,
       collected: [...this.taken],
       defeated: this.bots.flatMap((b, i) => (b.life ? [] : [i])),
       broken: this.map.features.flatMap((f, i) => (f.block?.broken ? [i] : [])),
@@ -295,6 +363,7 @@ export class TourRun {
       return;
     }
     if (!p.damage()) return;
+    this.damage++;
     this.events.push("hurt");
     this.charge = this.dash = 0;
     this.shake = 9;
@@ -401,13 +470,17 @@ export class TourRun {
     const speed = p.ground ? p.speed : p.v.x;
     if (speed * dx < -80 && !this.boss) {
       const kick =
-        Math.sign(speed) * Math.min(42, Math.max(0, 710 - Math.abs(speed)));
+        Math.sign(speed) *
+        Math.min(p.sliding ? 78 : 54, Math.max(0, 710 - Math.abs(speed)));
+      if (Math.abs(kick) > 1) this.moves |= 1;
       if (p.ground) p.speed += kick;
       else p.v.x += kick;
       this.effect(p.p, "kick", p.facing);
-    } else if (!p.ground) p.v.x -= dx * 10;
+    } else if (!p.ground) p.v.x -= dx * (dy > 0.65 ? 42 : 10);
+    else if (!this.boss && p.speed * dx > 380) p.speed -= dx * 13;
     if (!p.ground && dy > 0.65 && this.kicks && !p.dive) {
       this.kicks--;
+      this.moves |= 2;
       p.v.y = Math.max(-475, p.v.y - 148 * dy);
       this.effect({ x: p.p.x, y: p.p.y + 16 }, "kick", 0);
       this.events.push("kick");
@@ -434,6 +507,9 @@ export class TourRun {
       if (s.hostile) {
         test(square(p.p, p.radius * 0.75), () => this.hurt());
       } else {
+        const pad = this.pad;
+        if (pad && canShoot(this.map.w, s))
+          test(square(pad, 17), () => this.trip());
         for (const relay of this.map.galleries) {
           if (relay.lit || Math.abs(s.x - relay.x) > 52) continue;
           test(relay, () => {
@@ -509,6 +585,7 @@ export class TourRun {
         )
       )
         return;
+      if (i >= this.map.bonusStart && this.map.bonusDeck.broken) return;
       if (o.kind === "heart" && p.hearts === 5) return;
       if (!close(o, p.p, 20) || this.taken.has(i)) return;
       this.taken.add(i);
@@ -556,7 +633,7 @@ export class TourRun {
     const p = this.player;
     if (this.springLock) this.springLock--;
     if (this.dash) this.dash--;
-    if (p.ground && a.slide && p.hurt < 1.7) {
+    if (p.ground && a.slide && p.hurt < 1.7 && Math.abs(p.speed) > 18) {
       this.charge = Math.min(48, this.charge + 1);
       if (this.charge === 18) this.events.push("charge");
     } else {
@@ -566,6 +643,7 @@ export class TourRun {
           dir *
           Math.min(710, Math.max(Math.abs(p.speed), 360 + this.charge * 7));
         this.dash = 32;
+        this.moves |= 4;
         this.shake = 3;
         this.events.push("boost");
         this.sparks(p.p, "#9cffff", 12);
@@ -646,6 +724,18 @@ export class TourRun {
         this.springLock = 45;
         this.events.push("boost");
       }
+    }
+    if (
+      !this.boss &&
+      !this.map.bonusDeck.broken &&
+      p.ground &&
+      p.p.x >= this.map.practice + 62 &&
+      p.p.x < this.map.practice + 145 &&
+      !this.springLock
+    ) {
+      p.launch(-598, 420);
+      this.springLock = 30;
+      this.events.push("spring");
     }
     const fall = p.ground ? 0 : p.v.y;
     p.lastEvent = "";
@@ -790,6 +880,18 @@ export class TourRun {
     if (!this.player.hearts) return;
     this.shoot(cmd);
     this.collect();
+    if (!this.boss && Math.abs(this.player.v.x) >= 450) this.fast++;
+    const pad = this.pad;
+    if (
+      pad &&
+      cross(
+        this.map.w,
+        this.player.p.x - pad.x,
+        this.player.p.y - pad.y,
+        this.player,
+      )
+    )
+      this.trip();
     const p = this.player;
     for (const b of this.bots) {
       if (!b.life || Math.abs(b.base.x - p.p.x) > 450) continue;
@@ -810,7 +912,11 @@ export class TourRun {
           (!p.ground && p.v.y > 30 && p.p.y < b.y - 5)
         ) {
           this.hit(b, 3, p.facing);
-          if (!p.ground) p.rebound();
+          if (!p.ground) {
+            p.rebound();
+            this.kicks = Math.min(2, this.kicks + 1);
+            this.moves |= 8;
+          }
         } else this.hurt();
       }
       if (!p.hearts) return;
@@ -839,6 +945,7 @@ export class TourRun {
         this.shot(start + x, y, dx, dy, true, gravity),
       );
       b.x += start;
+      if (b.age === b.recovery && b.unlocked) this.events.push("chain");
       if (
         !b.open &&
         (close(b, p.p, 31) ||

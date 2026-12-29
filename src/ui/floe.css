@@ -381,3 +381,81 @@ body {
     font-size: 3.6cqw;
   }
 }
+
+.listen {
+  top: 3%;
+  left: 2%;
+  padding: 0.55em 0.85em;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #fff;
+  background: #0b305de8;
+  font-size: clamp(12px, 1.6cqw, 26px);
+  font-weight: 900;
+  border-radius: 0.5em;
+  box-shadow: 0 0.22em #061632;
+}
+.listen:before,
+.vinyl {
+  display: block;
+  content: "";
+  width: 1.45em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #071634 0 6%, #ffdf4d 7% 30%, transparent 31%),
+    conic-gradient(
+      from 15deg,
+      transparent 0 10%,
+      #95ebff99 15%,
+      transparent 20% 60%,
+      #95ebff99 65%,
+      transparent 70%
+    ),
+    repeating-radial-gradient(circle, #0b1634 0 5%, #293c61 6% 9%);
+  box-shadow:
+    0 0 0 0.1em #69d7ff,
+    0 0.15em 0.15em #0007;
+}
+.shade section.deck .options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.deck .options button {
+  padding-inline: 0.15em;
+}
+.deck .options button:last-child {
+  grid-column: 1/-1;
+}
+.shade .deck p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  margin: 1em auto;
+  color: #c4edff;
+}
+.vinyl {
+  width: 3.3em;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .deck[data-playing="true"] .vinyl {
+    animation: turntable 2s linear infinite;
+  }
+}
+@keyframes turntable {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (orientation: portrait) and (max-width: 700px) and (max-aspect-ratio: 4/5) {
+  .listen,
+  .motion {
+    top: auto;
+    bottom: calc(100% + 8px);
+    min-height: 44px;
+  }
+}

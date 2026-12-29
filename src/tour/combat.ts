@@ -82,6 +82,23 @@ export class Warden {
   cycle = 0;
   age = 0;
   hp = 15;
+  unlocked = false;
+  get mark() {
+    return [
+      [185, 68, 231],
+      [141, 252, 82],
+      [202, 97, 242],
+      [166, 82, 229],
+      [184, 66, 221],
+      [172, 66, 215],
+    ][this.w]![this.phase - 1]!;
+  }
+  get recovery() {
+    return [146, 160, 138, 153, 166, 144][this.w]!;
+  }
+  get resting() {
+    return this.age >= this.recovery;
+  }
   flash = 0;
   target = 0;
   w: number;
@@ -96,6 +113,7 @@ export class Warden {
     this.hp = Math.max(stop, this.hp - damage);
     this.flash = damage > 1 ? 16 : 8;
     if (this.hp === stop && stop > 0) {
+      this.unlocked = false;
       this.age = 0;
       this.cycle++;
     }
@@ -107,7 +125,7 @@ export class Warden {
     return this.age < 62 - this.phase * 6;
   }
   get open() {
-    return this.age >= 146;
+    return this.resting && this.unlocked;
   }
   get laser() {
     return this.move === "Laser" && this.age >= 78 && this.age < 108;
@@ -119,14 +137,17 @@ export class Warden {
     this.flash = Math.max(0, this.flash - 1);
     if (age === 1) this.target = px;
     const a = 62 - phase * 6;
-    const u = clamp((age - a) / (146 - a), 0, 1);
+    const u = clamp((age - a) / (this.recovery - a), 0, 1);
     const bend = Math.sin(u * Math.PI);
     this.y = -88 + 7 * Math.sin(age * 0.08);
     this.x = 345;
-    if (this.open) {
-      this.y = -27 - 61 * Math.max(0, 1 - (age - 146) / 15);
-      this.x = 345 - 49 * Math.min(1, (age - 146) / 16);
-      if (age > 238 - phase * 7) {
+    if (this.resting) {
+      if (this.open) {
+        const drop = Math.min(1, (age - this.recovery) / 18);
+        this.y = -88 + 61 * drop;
+        this.x = 345 - ([55, 18, 43, 69, 26, 35][this.w]! + 6 * phase) * drop;
+      }
+      if (age > this.recovery + (this.unlocked ? 153 - phase * 8 : 57)) {
         this.cycle++;
         this.age = 0;
       }
@@ -138,13 +159,13 @@ export class Warden {
     }
     switch (move) {
       case "Ram":
-        this.x -= 309 * bend;
+        this.x -= (this.w === 0 ? 309 : 262) * bend;
         this.y += 63 * Math.min(1, bend * 4);
         break;
       case "Dive":
         this.x = this.target + (345 - this.target) * Math.max(0, 2 * u - 1);
         this.y += 60 * bend;
-        if (age === 96)
+        if (age === a + Math.round((this.recovery - a) / 2))
           for (const dir of [-1, 1]) emit(this.x, -13, dir * 4, 0);
         break;
       case "Salvo":

@@ -53,10 +53,11 @@ const answers = [
   [7, 8, 7, 3, 0, 3, 7, 12, 13, 12, 10, 8, 7, 6, 5, 1],
   [19, 15, 14, 12, 7, 10, 14, 15, 17, 15, 19, 22, 19, 17, 14, 7],
 ];
-export function arrange(w: number) {
+export const battleBpm = [166, 138, 156, 172, 150, 164];
+export function arrange(w: number, battle = false) {
   const song = tunes[w]!,
     rate = 24000,
-    beat = Math.round((rate * 60) / song.bpm),
+    beat = Math.round((rate * 60) / (battle ? battleBpm[w]! : song.bpm)),
     size = beat * 64;
   const out = new Float32Array(size),
     tau = Math.PI * 2;
@@ -139,7 +140,31 @@ export function arrange(w: number) {
       hit(b + j / 2 + (j % 2 && w === 1 ? 0.063 : 0), 2);
     if (bar % 4 === 3)
       for (let j = 0; j < 3; j++) hit(b + 3.25 + 0.25 * j, j === 1 ? 2 : 1);
-    const chorus = bar >= 8 && bar < 14;
+    // Battle variation. A low octave reply, a different snare pickup in
+    // each port and a rising brass answer over the second eight bars.
+    if (battle) {
+      for (const z of [0, 1.5, 2.75]) {
+        note(b + z, root + 12, 0.38, 0.105, 2);
+        note(b + z, root + 19, 0.3, 0.066, 1);
+      }
+      const pattern = [
+        [2, 6, 11],
+        [1, 7, 13],
+        [3, 5, 14],
+        [2, 7, 9, 14],
+        [6, 10, 15],
+        [3, 7, 10, 13],
+      ][w]!;
+      for (const k of pattern) {
+        hit(b + k / 4, k >= 13 ? 1 : 2);
+        if (bar % 4 === 2 || bar >= 12)
+          note(b + k / 4, root + 24 + (k % 2 ? 7 : 12), 0.33, 0.11, 3);
+      }
+      if (bar % 4 === 3)
+        for (const [j, n] of [0, 7, 12, 15].entries())
+          note(b + 2 + j * 0.5, root + 12 + n, 0.52, 0.15, 2);
+    }
+    const chorus = battle ? bar < 6 || bar >= 10 : bar >= 8 && bar < 14;
     const turnaround = bar % 4 === 3;
     const swing = w === 1 ? 0.052 : w === 4 ? 0.029 : 0.019;
     const bass = chorus
@@ -167,7 +192,7 @@ export function arrange(w: number) {
         note(b + step, root + 12 + a, step === 0.5 ? 0.89 : 0.49, 0.052, 1);
     for (let j = 0; j < 8; j++) {
       const slot = 8 * (bar % 2) + j;
-      const answer = bar % 4 >= 2;
+      const answer = battle ? bar % 4 < 2 : bar % 4 >= 2;
       const k = (answer ? answers[w]! : song.hook)[slot]!;
       if (k < 0 || (turnaround && j === 6) || (bar === 7 && j > 3)) continue;
       const at = b + j * 0.5 + (j % 2 ? swing : 0);

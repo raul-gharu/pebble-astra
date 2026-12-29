@@ -1,3 +1,5 @@
+import { score } from "../audio/score";
+import { jukebox } from "./jukebox";
 import { tourMenu } from "../tour/menu";
 import type { TourOptions } from "../tour/progress";
 import { firstLevel } from "../levels/registry";
@@ -22,7 +24,8 @@ export function mountMenu(
   tour: (options: TourOptions) => void,
 ) {
   const root = document.querySelector<HTMLElement>("#interface")!;
-  let page: "main" | "mode" | "confirm" | "tour" | "settings" = "main";
+  let page: "main" | "mode" | "confirm" | "tour" | "jukebox" | "settings" =
+    "main";
   function choose() {
     page = "mode";
     const begin = (mode: Mode) => {
@@ -50,6 +53,7 @@ export function mountMenu(
     );
   }
   function show() {
+    if (page === "jukebox") score.select("title");
     page = "main";
     applyPreferences();
     const heading = document.createElement("h1");
@@ -96,6 +100,16 @@ export function mountMenu(
       );
       nav.append(more);
       root.append(nav);
+      root.append(
+        button(
+          "Jukebox",
+          () => {
+            page = "jukebox";
+            jukebox(root, show);
+          },
+          "listen",
+        ),
+      );
     } else root.append(button("Back to title", next, "primary"));
     const motion = button(
       "",

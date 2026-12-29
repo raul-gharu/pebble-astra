@@ -1,8 +1,8 @@
-// Render the six original scores offline. No main-thread synthesis on entry.
+// Render the six battle arrangements offline. No main-thread synthesis on entry.
 import { arrange } from "../src/tour/music.ts";
 import { writeFileSync } from "node:fs";
 for (let i = 0; i < 6; i++) {
-  const samples = arrange(i),
+  const samples = arrange(i, true),
     bytes = Buffer.alloc(44 + samples.length * 2);
   bytes.write("RIFF");
   bytes.writeUInt32LE(bytes.length - 8, 4);
@@ -19,5 +19,5 @@ for (let i = 0; i < 6; i++) {
   samples.forEach((x, j) =>
     bytes.writeInt16LE(Math.round(x * 32767), 44 + j * 2),
   );
-  writeFileSync("public/assets/music/tour" + i + ".wav", bytes);
+  writeFileSync("public/assets/music/duel" + i + ".wav", bytes);
 }

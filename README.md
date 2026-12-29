@@ -18,7 +18,7 @@ Hold **X** or **J** for unlimited fire. Aim with the movement keys. Press **K** 
 
 In World Tour, the first weapon upgrade appears after the first flag. Look up for a shield between the two seven-second weapon upgrades.
 
-Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Each second act ends with a duel against the boss shown on the map. Dodge the warning, fire at the exposed cyan core and keep moving between attacks.
+Run downhill into loops, jump for high lines and hold Down over turquoise grates to enter the lower routes. Swim with the direction keys and jump near the surface. Shoot blue seals for shortcuts. Hit a bullseye over a channel and run through its green arrows to launch up to a secret pearl. Each second act ends with a duel against the boss shown on the map. Practise the region’s move at the gold marker for a route above the track. In the arena, repeat that move once per phase to break the guard. Dodge the attack and hit the cyan core when it opens.
 
 Five hearts, two flags per act and unlimited retries. World Tour records the last flag, score, collected items and elapsed time in this browser. Clearing an act records the fastest time and highest grade. See the [field guide](docs/world-tour.md) for the roster, ranking and development notes.
 
@@ -38,7 +38,7 @@ Keep moving right as the ice arch comes into view. Hold **Slide** down the slope
 
 ## Listen and customize
 
-Open [the soundtrack player](docs/soundtrack.html) directly from the extracted folder to hear all six tracks. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. At equal slider settings, sound effects sit about 6 dB below music in both modes. Select repeatedly to reach mute.
+Choose **[Jukebox](docs/evidence/tour/jukebox.png)** on the title screen for the 15 looping themes. Each world has its own stage track and a faster battle cue. The [offline player](docs/soundtrack.html) also includes the Classic story and ending cues. In the game, click, tap or press a key to start audio. **Settings → Audio** sets master, music and effects levels. At equal slider settings, sound effects sit about 6 dB below music in both modes. Select repeatedly to reach mute.
 
 **Settings → Controls** lets you reassign keys or controller buttons, switch between joystick and D-pad, swap touch sides, change button size and opacity or toggle Slide. Press Jump to advance each line of Captain Blubber’s arrival dialogue. See the [control guide](docs/run-systems.md) for details.
 
@@ -115,7 +115,7 @@ npm run test:e2e
 npm run test:portable
 ```
 
-The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerating artwork also needs Python 3 and Pillow 13.0.0. See the [asset guide](docs/asset-pipeline.md). Rebuild the artwork and viewer with `npm run assets:generate` and the six music cues with `npm run audio:generate`. To format code and guides run `npm run format`.
+The browser suite needs Playwright's host libraries. See [Testing](docs/testing.md) for individual checks. Regenerating artwork also needs Python 3 and Pillow 13.0.0. See the [asset guide](docs/asset-pipeline.md). Rebuild the artwork and viewer with `npm run assets:generate` and the procedural cues with `npm run audio:generate`. The title and regional stereo tracks come ready to play. To format code and guides run `npm run format`.
 
 ## Project guide
 

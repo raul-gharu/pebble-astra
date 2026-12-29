@@ -8,6 +8,10 @@ World Tour opens each act with the standard pistol and sparse fish trails. The f
 
 The World Tour polish brief adds a shootable launch target above every channel, a pearl chamber and a moving high route. The original middle and lower lines remain accessible. Backward fire can add speed during travel. Downward fire offers two aerial boosts before landing. Classic keeps its own tuning, rules and checkpoint behaviour. Both modes share the extended hero atlas and the slide trail renderer. The [field guide](docs/world-tour.md) records the movement limits and art pipeline.
 
+Each act now includes an optional high route opened by a regional move. In Act 2 the same move releases the guardian’s guard once per phase. The guardian can only take damage when its core is exposed. Rear shots give more speed during a slide, firing ahead slows a fast ground run and enemy rebounds restore one aerial shot. S rank measures varied movement, a clean run, pace and campaign collection. Existing records stay intact. The [field guide](docs/world-tour.md) defines the thresholds.
+
+The [Jukebox](docs/audio.md) makes all 15 looping themes available from the title. Scarlet Scarf and six instrumental stage themes are original stereo productions. A separate faster arrangement of each earlier regional theme plays in battle. The two Classic loops and three shorter story and results cues remain in the score.
+
 The original design below documents the Classic baseline. Later Frostfall amendments and the World Tour brief supersede earlier scope, engine, save and hosting limits where applicable.
 
 ## 1. Product vision and scope
@@ -188,14 +192,14 @@ Instrumental only. Modern jazz fusion with occasional retro synth sounds, upbeat
 
 | Track ID / working title | Use | Musical brief |
 |---|---|---|
-| title / Pebble's Adventure | Animated title | 115–125 BPM, warm keys, funky bass, playful hook |
+| title / Scarlet Scarf | Animated title | 115–125 BPM, warm keys, funky bass, playful hook |
 | frostfall / Frostfall Funk | All routes in first level | 145–160 BPM, acid jazz/fusion, electric piano, syncopated bass, lively drums, brass/funk guitar/retro lead; ~60–100 s seamless loop |
 | boss / Seal the Deal | Shared across every level's chase and boss | 150–175 BPM, dramatic orchestral strings/brass, funk bass, punchy drums, original heroic/danger motifs, ~45–90 s loop |
 | intro / The Missing Pebbles | Opening | 90–110 BPM or brief timed cue, playful mystery |
 | victory / Cool as Ice | Results | Short triumphant original fanfare |
 | gameover / Slippery Situation | Game over | Short comedic descending jazz sting |
 
-Each future level registers its own music, every boss uses `boss`. Traditional looping: no adaptive layering, tempo change, underwater filtering or speed-driven music. Chase-to-arena must not restart boss track. Switch at explicit scene boundaries with short fade where appropriate, not two overlapping full-volume tracks. Pause/resume music position consistently; SFX pause/stop on focus loss. Respect independent master/music/SFX volumes and autoplay policies. Initial music may be procedural, but make compositions deterministic and editable and allow replacing with licensed/original files without gameplay code changes.
+Classic uses `boss` through the chase and arena. World Tour uses six separate stage and battle pairs. Traditional looping: no adaptive layering, tempo change, underwater filtering or speed-driven music. Chase-to-arena must not restart boss track. Switch at explicit scene boundaries with short fade where appropriate, not two overlapping full-volume tracks. Pause/resume music position consistently; SFX pause/stop on focus loss. Respect independent master/music/SFX volumes and autoplay policies. Initial music may be procedural, but make compositions deterministic and editable and allow replacing with licensed/original files without gameplay code changes.
 
 Original SFX: bright crystalline gem chime, jump, ice scrape loop (only while sliding, speed-scaled if subtle), dive whoosh, splash, bubbles, enemy clatter, hurt, health pickup, extra-life flourish, checkpoint, boss impact/breakdown, menu confirm/cancel, victory. Use bounded concurrent voices, cooldown on repeated effects, gentle gain curves and no harsh peaks. Avoid familiar franchise-identifying effects. Maintain meaningful visual equivalents for audio cues.
 

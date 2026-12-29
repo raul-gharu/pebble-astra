@@ -72,3 +72,28 @@ test("touch can choose a world and pause in both orientations", async ({
   }
   await page.close();
 });
+
+test("jukebox plays the selected world and returns to the title", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.goto("/");
+  const tap = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await tap("Jukebox");
+  await expect(page.locator(".deck h2")).toHaveText("Scarlet Scarf");
+  const stage = page.waitForResponse((r) => r.url().endsWith("/tour0.mp3"));
+  await tap("Next");
+  expect((await stage).ok()).toBe(true);
+  await expect(page.locator(".deck h2")).toHaveText("Northbound");
+  const duel = page.waitForResponse((r) => r.url().endsWith("/duel0.wav"));
+  await tap("Next");
+  expect((await duel).ok()).toBe(true);
+  await tap("Stop");
+  await expect(page.locator(".deck")).toHaveAttribute("data-playing", "false");
+  await tap("Play");
+  await tap("Previous");
+  await expect(page.locator(".deck h2")).toHaveText("Northbound");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "World Tour" })).toBeVisible();
+});

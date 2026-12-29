@@ -264,12 +264,18 @@ for (const timing of [harbour.standard, harbour.easy]) {
 const portLength = (bpm: number) =>
   (64 * Math.round((24000 * 60) / bpm)) / 24000;
 const lengths = {
-  tour0: portLength(145),
-  tour1: portLength(116),
-  tour2: portLength(129),
-  tour3: portLength(158),
-  tour4: portLength(136),
-  tour5: portLength(154),
+  duel0: portLength(166),
+  duel1: portLength(138),
+  duel2: portLength(156),
+  duel3: portLength(172),
+  duel4: portLength(150),
+  duel5: portLength(164),
+  tour0: (28 * 240) / 148,
+  tour1: 48,
+  tour2: (28 * 240) / 132,
+  tour3: (32 * 240) / 164,
+  tour4: 48,
+  tour5: (32 * 240) / 152,
   title: 32,
   intro: 18,
   frostfall: 76.8,
@@ -281,13 +287,24 @@ for (const key of Object.keys(tracks) as (keyof typeof tracks)[]) {
   const wav = readFileSync(
     new URL("../public/" + tracks[key], import.meta.url),
   );
+  if (key.startsWith("tour")) {
+    // Constant bitrate stereo MP3 includes an encoder tag and padding.
+    assert.ok(["ID3"].includes(wav.toString("ascii", 0, 3)));
+    assert.ok(
+      Math.abs(wav.length / 20000 - lengths[key]) < 0.15,
+      key + " duration",
+    );
+    continue;
+  }
+  const channels = key === "title" ? 2 : 1,
+    rate = key === "title" ? 32000 : 24000;
   assert.equal(wav.toString("ascii", 8, 12), "WAVE");
   assert.equal(wav.readUInt32LE(40), wav.length - 44);
   assert.equal(wav.readUInt16LE(20), 1);
-  assert.equal(wav.readUInt16LE(22), 1);
-  assert.equal(wav.readUInt32LE(24), 24000);
+  assert.equal(wav.readUInt16LE(22), channels);
+  assert.equal(wav.readUInt32LE(24), rate);
   assert.equal(wav.readUInt16LE(34), 16);
-  assert.equal((wav.length - 44) / 48000, lengths[key]);
+  assert.equal((wav.length - 44) / (rate * channels * 2), lengths[key]);
   let peak = 0,
     energy = 0;
   for (let j = 44; j < wav.length; j += 2) {

@@ -4,7 +4,11 @@ import { images, tracks } from "../src/assets/registry.ts";
 import { strict as assert } from "node:assert";
 const encode = (file) =>
   "data:" +
-  (file.endsWith(".wav") ? "audio/wav" : "image/png") +
+  (file.endsWith(".wav")
+    ? "audio/wav"
+    : file.endsWith(".mp3")
+      ? "audio/mpeg"
+      : "image/png") +
   ";base64," +
   readFileSync("public/" + file).toString("base64");
 const files = Object.fromEntries(

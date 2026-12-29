@@ -19,6 +19,9 @@ function valid(c: Checkpoint) {
     !int(c.fish) ||
     !int(c.score) ||
     !int(c.ticks) ||
+    (c.moves !== undefined && !int(c.moves, 31)) ||
+    (c.damage !== undefined && !int(c.damage)) ||
+    (c.fast !== undefined && !int(c.fast)) ||
     !int(c.falls)
   )
     return false;

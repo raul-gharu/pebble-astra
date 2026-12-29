@@ -345,15 +345,57 @@ export function course(id: number) {
         throw Error("Unknown section " + k);
     }
   }
-  const finish = startX() + 360;
+  // Optional stunt line and a forgiving low road. Append after the old course
+  // so legacy collectible indices and checkpoint locations stay stable.
+  const approach = startX();
+  land(420);
+  if (w === 0) {
+    incline(main, 190, -0.48, 230);
+    land(320);
+    incline(main, 190, 0.48, 230);
+  } else if (w === 3) {
+    for (let i = 0; i < 2; i++) {
+      incline(main, 125, 0.35, 120);
+      incline(main, 125, -0.35, 120);
+      land(160);
+    }
+  } else land(920);
+  const practice = startX() + 400;
+  land(1520);
+  const finish = startX() + 260;
+  const bonusDeck = block(practice + 232, -115, 225, 14, {
+    oneWay: true,
+    broken: true,
+  });
+  const bonusEnd = block(practice + 546, -92, 185, 14, {
+    oneWay: true,
+    broken: true,
+  });
+  if (w === 1) feature("jet", practice - 105, -7, 47, 7);
+  if (w === 2)
+    block(practice - 225, -46, 155, 14, {
+      oneWay: true,
+      motion: { period: 2.8, travel: { x: 28, y: 13 }, orbit: true },
+    });
+  if (w === 4) feature("belt", practice - 245, -8, 160, 8);
+  if (w === 5) block(practice - 252, -49, 140, 14, { oneWay: true });
+  if (w === 3)
+    block(practice - 295, -40, 168, 14, { oneWay: true, cycle: 189 });
+
   land(940);
   if (id % 2) {
-    block(finish + 102, -68, 74, 12, { oneWay: true });
+    block(
+      finish + [90, 185, 125, 110, 144, 108][w]!,
+      -[76, 99, 83, 73, 85, 92][w]!,
+      69,
+      12,
+      { oneWay: true },
+    );
     block(finish + 311, -68, 74, 12, { oneWay: true });
   }
   const landEdges = main.edges.filter((e) => e.branch !== "loop");
   const height = (x: number) => floor(x, landEdges);
-  for (let x = 1300; x < finish - 115; x += 60) {
+  for (let x = 1300; x < approach + 245; x += 60) {
     const y = height(x);
     if (Math.abs(y) > 2 && !loops.some((l) => Math.abs(x - l.x) < 95))
       item(x, y - 19, "fish", x >= flags[0]! || x % 120 === 100);
@@ -367,6 +409,8 @@ export function course(id: number) {
   const platforms = blocks.filter(
     (b) =>
       b.oneWay &&
+      !b.broken &&
+      b.x < approach &&
       !b.cycle &&
       !b.motion &&
       b.y <= -50 &&
@@ -433,6 +477,12 @@ export function course(id: number) {
     }
     return (x: number) => cells[Math.floor(x / 256)] ?? [];
   }
+  // New slots are appended so old saves still point to the same fish.
+  for (let x = approach + 90; x < practice - 180; x += 90)
+    item(x, height(x) - 21);
+  const bonusStart = saveKinds.length;
+  school(practice + 245, -138, 7, 26);
+  item(practice + 615, -122, "pearl");
   const prizes = partition(loot, 21);
   const obstacles = partition(
     blocks.filter((b) => !b.oneWay && !features.some((f) => f.block === b)),
@@ -443,6 +493,11 @@ export function course(id: number) {
     id,
     w,
     terrain,
+    approach,
+    bonusStart,
+    practice,
+    bonusDeck,
+    bonusEnd,
     features,
     lakes,
     loot,
