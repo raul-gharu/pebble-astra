@@ -1,10 +1,10 @@
 # Pebble the Penguin
 
-**[Play Pebble the Penguin now](https://pebble-astra.wellmap28.chatgpt.site)**
+**[Play Pebble the Penguin now](https://raul-gharu.github.io/pebble-astra/)**
 
 Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve acts on the illustrated map. **Time Trial** keeps separate personal bests on this device. The game runs in the browser without an account.
 
-[![Choose one of six worlds](docs/evidence/tour/world-map.png)](https://pebble-astra.wellmap28.chatgpt.site)
+[![Choose one of six worlds](docs/evidence/tour/world-map.png)](https://raul-gharu.github.io/pebble-astra/)
 
 ## World Tour
 
@@ -36,7 +36,7 @@ Four flags refill your hearts. Look for the first before the lagoon and the seco
 
 Keep moving right as the ice arch comes into view. Hold **Slide** down the slope at the first red flag. Follow the pink stones across the water. Hold **Jump** at the uphill flag and release Slide to land on the purple ledge. For a faster entry, jump just before the slope and press Slide in the air to dive into it. A missed skim leads to a turquoise trail and a heart on the seabed. Keep steering right to rejoin the main track.
 
-[![Pebble skimming the shallows](docs/evidence/skim/lagoon.png)](https://pebble-astra.wellmap28.chatgpt.site)
+[![Pebble skimming the shallows](docs/evidence/skim/lagoon.png)](https://raul-gharu.github.io/pebble-astra/)
 
 ## Listen and customize
 
