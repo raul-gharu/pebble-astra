@@ -2,6 +2,10 @@ import type { Block } from "../physics/surfaces.ts";
 import type { Player } from "../physics/controller.ts";
 import type { Vec } from "../physics/math.ts";
 
+// The illuminated strip is also the trigger. At full running speed an extra
+// 21 pixels at either end give a little over two ticks of human tolerance.
+export const rail = { start: -165, end: -33 } as const;
+
 // Horizontal runs between steps, then the height of each lip.
 // The other line is a sequence of suspended shortcuts above the stairs.
 type Device =
@@ -38,8 +42,8 @@ const designs:Plan[][]=[
  [
  [0,"Knife Edge","Jump early onto the thin ice",[162,178,207],[49,0,37],[[60,56,114,"crack"],[248,102,102,"crack"],[431,149,136,"ice"]]],
  [2,"Counterweight","Sink one pan to raise its twin",[230,185,128],[39,84,42],[[80,60,96,"balance"],[358,108,100,"crack"],[565,172,97,"ice"]]],
- [4,"Icefall","Shoot both lamps before the ice breaks",[149,210,161,164],[44,81,42,82],[[35,56,113,"crack"],[225,109,125,"bridge"],[405,152,99,"bridge"],[572,196,119,"crack"],[775,212,135,"ice"]],[175,78]],
- [7,"Storm Shelf","Swing over the steam jet",[142,220,167],[48,0,46],[[66,48,113,"ice"],[261,107,108,"swing"],[465,159,126,"crack"]],undefined,330]],
+ [4,"Icefall","Shoot both lamps before the ice breaks",[149,210,161,164],[44,81,42,82],[[35,56,113,"crack"],[225,109,125,"bridge"],[405,152,115,"bridge"],[572,196,119,"crack"],[775,212,135,"ice"]],[175,78]],
+ [7,"Storm Shelf","Swing over the steam jet",[142,220,167],[48,0,46],[[66,48,129,"ice"],[261,107,108,"swing"],[465,159,126,"crack"]],undefined,330]],
  [
  [1,"Tide Steps","Ride the rising coral rafts",[238,172],[36,79],[[60,44,152,"float"],[294,101,140,"float"],[529,126,146,"ice"]]],
  [3,"Pearl Divers","Follow the rafts to a hidden pearl",[148,240,150],[42,0,31],[[77,55,132,"ice"],[274,108,134,"float"],[483,152,162,"lift"]]],
@@ -58,32 +62,32 @@ const designs:Plan[][]=[
  [
  [1,"Express Cargo","Launch from the striped belt",[270,185],[49,101],[[97,51,156,"belt"],[353,107,127,"swing"],[568,145,125,"lift"]]],
  [3,"Signal Box","Shoot both lamps before they dim",[207,159,210],[39,0,44],[[36,46,116,"lift"],[233,95,114,"bridge"],[410,149,108,"bridge"],[601,184,129,"swing"]],[124,75]],
- [5,"Pendulum Pier","Jump between the suspended loads",[146,183,202,134],[45,88,0,48],[[58,55,106,"swing"],[241,99,117,"swing"],[433,138,108,"swing"],[645,204,127,"lift"]],undefined,366],
+ [5,"Pendulum Pier","Jump between the suspended loads",[146,183,202,134],[45,88,0,48],[[58,55,106,"swing"],[223,90,141,"swing"],[433,138,108,"swing"],[645,204,127,"lift"]],undefined,366],
  [7,"Transfer Tower","Change cranes above the vent",[175,214,143,162],[50,84,132,178],[[21,49,99,"belt"],[217,105,118,"orbit"],[412,151,107,"swing"],[609,192,122,"blink"]],undefined,284]],
  [
  [1,"Snow Load","Step on the left pan to lift the right",[251,184],[35,79],[[91,56,111,"balance"],[412,108,145,"ice"]]],
- [3,"Gondola","Ride the gondola above the snow",[182,188,208],[43,0,38],[[80,48,146,"ice"],[291,106,146,"swing"],[529,158,118,"crack"]]],
+ [3,"Gondola","Ride the gondola above the snow",[182,188,208],[43,0,38],[[80,48,146,"ice"],[291,106,162,"swing"],[529,158,118,"crack"]]],
  [5,"Rescue Beacon","Fire at the beacon to deploy the bridge",[199,147,191],[37,83,135],[[33,55,140,"ice"],[246,106,119,"bridge"],[445,157,157,"bridge"]],[134,86]],
  [7,"White Ridge","Use the rising pan for a longer jump",[230,140,222],[44,93,42],[[72,54,95,"balance"],[336,127,139,"crack"],[540,174,140,"ice"]],undefined,285]],
  [
- [0,"Wind Gauge","Launch from the swaying basket",[204,135,167],[40,0,41],[[43,57,105,"swing"],[230,95,112,"ice"],[448,143,125,"swing"]]],
+ [0,"Wind Gauge","Launch from the swaying basket",[204,135,167],[40,0,41],[[43,57,105,"swing"],[230,87,112,"ice"],[448,143,125,"swing"]]],
  [2,"Snow Bridge","Light both beacons from the ridge",[128,210,170,156],[47,90,122,174],[[23,48,118,"crack"],[214,107,119,"bridge"],[396,150,117,"bridge"],[564,203,116,"swing"]],[125,70]],
- [5,"Split Summit","Tilt the scales to reach the ice",[215,215,146],[50,0,47],[[53,58,86,"balance"],[330,116,87,"balance"],[601,194,124,"crack"]],undefined,312],
- [8,"Last Ascent","Ride the lift past the thin ice",[161,162,168,230],[38,91,46,94],[[40,55,104,"lift"],[221,102,104,"crack"],[407,157,105,"lift"],[602,209,141,"crack"]],undefined,543]],
+ [5,"Split Summit","Tilt the scales to reach the ice",[215,215,146],[50,0,47],[[41,58,86,"balance"],[330,116,87,"balance"],[601,194,124,"crack"]],undefined,312],
+ [8,"Last Ascent","Ride the lift past the thin ice",[161,162,168,230],[38,91,46,94],[[40,55,104,"lift"],[221,102,104,"crack"],[407,149,105,"lift"],[602,209,141,"crack"]],undefined,543]],
  [
  [1,"Brass Works","Striped belts carry your momentum",[265,179],[36,82],[[63,55,157,"belt"],[303,99,134,"belt"],[537,141,127,"lift"]]],
  [2,"Steam Press","Jump the vent when it glows amber",[223,174,165],[47,0,43],[[91,52,133,"lift"],[299,101,135,"ice"],[513,159,141,"belt"]],undefined,341],
  [4,"Fuse Box","Shoot the fuse to power the rails",[136,187,234],[41,90,127],[[32,51,123,"ice"],[229,107,125,"bridge"],[416,149,141,"bridge"]],[155,76]],
  [6,"Smelter","Take the piston above the hot plates",[170,244,154],[52,91,50],[[91,53,126,"belt"],[310,117,132,"lift"],[527,165,130,"blink"]],undefined,277]],
  [
- [1,"Flywheel","Catch the moving forge wheel",[191,159,210],[49,0,50],[[64,52,99,"orbit"],[264,108,114,"belt"],[449,161,126,"orbit"]],undefined,287],
+ [1,"Flywheel","Catch the moving forge wheel",[191,159,210],[49,0,50],[[64,52,99,"orbit"],[246,99,138,"belt"],[449,161,126,"orbit"]],undefined,287],
  [3,"Blast Doors","Hit two fuses to connect the rails",[149,177,193,180],[42,88,127,178],[[41,46,123,"belt"],[243,110,129,"bridge"],[445,157,123,"bridge"],[645,209,121,"lift"]],[121,74]],
- [5,"Hammerfall","Ride the piston as the vent opens",[177,226,135],[37,0,45],[[28,52,117,"lift"],[227,107,89,"balance"],[523,165,119,"belt"]],undefined,331],
+ [5,"Hammerfall","Ride the piston as the vent opens",[177,226,135],[37,0,45],[[28,52,117,"lift"],[227,107,89,"balance"],[523,157,119,"belt"]],undefined,331],
  [7,"Redline","Keep above the exhaust",[235,151,160,190],[50,89,48,89],[[69,53,123,"belt"],[292,107,108,"blink"],[467,151,121,"orbit"],[673,206,121,"lift"]],undefined,493]],
  [
  [0,"Orrery","Ride the orbiting stars",[219,214],[45,84],[[79,52,138,"orbit"],[311,106,115,"orbit"],[531,133,139,"ice"]]],
  [2,"Eclipse","Violet tiles fade after the warning",[167,192,177],[36,0,51],[[61,53,130,"blink"],[266,98,114,"orbit"],[483,155,127,"blink"]]],
- [4,"Star Map","Shoot the star to connect the constellation",[192,148,214],[44,89,128],[[51,50,107,"ice"],[247,100,117,"bridge"],[448,154,135,"bridge"],[657,185,122,"orbit"]],[124,82]],
+ [4,"Star Map","Shoot the star to connect the constellation",[192,148,214],[44,89,128],[[51,50,107,"ice"],[229,91,141,"bridge"],[448,154,135,"bridge"],[657,185,122,"orbit"]],[124,82]],
  [6,"Apogee","Jump at the top of the orbit",[134,197,157,164],[36,85,129,171],[[21,55,117,"lift"],[229,111,120,"orbit"],[427,167,138,"blink"],[650,203,121,"orbit"]],undefined,245]],
  [
  [1,"Binary Stars","Cross between opposite orbits",[183,186,222],[46,0,44],[[46,54,118,"orbit"],[247,94,117,"orbit"],[449,151,115,"blink"]],undefined,265],

@@ -23,9 +23,9 @@ export class TourScene extends Scene {
   constructor() {
     super("tour");
   }
-  create({ act, trial, resume }: TourOptions) {
+  create({ act, trial, resume, practice = false }: TourOptions) {
     applyPreferences();
-    const game = new TourRun(act, trial, resume),
+    const game = new TourRun(act, trial, resume, practice),
       clock = new FixedClock(),
       prefs = saves.settings;
     const view = tourView(this, game, prefs),
@@ -43,7 +43,8 @@ export class TourScene extends Scene {
       pointer = -1,
       aim: number | undefined;
     const title = () => this.scene.start(SCENE.title);
-    const launch = (id: number) => this.scene.restart({ act: id, trial });
+    const launch = (id: number) =>
+      this.scene.restart({ act: id, trial, practice });
     const retry = () => launch(act);
     const back = () => command("Escape");
     const menus = menuPad(modal, back);
@@ -56,6 +57,7 @@ export class TourScene extends Scene {
       edge = false;
       pointer = -1;
       aim = undefined;
+      fire.removeAttribute("data-aim");
     }
     function pause() {
       sub = false;
@@ -64,11 +66,13 @@ export class TourScene extends Scene {
         modal,
         "Paused",
         label(act) +
-          (trial
-            ? " · Time trial"
-            : travel.stored
-              ? " · Checkpoint saved"
-              : " · Storage unavailable"),
+          (practice
+            ? " · Practice · No saves"
+            : trial
+              ? " · Time trial"
+              : travel.stored
+                ? " · Checkpoint saved"
+                : " · Storage unavailable"),
         [
           ["Resume", back],
           [
@@ -102,8 +106,11 @@ export class TourScene extends Scene {
               settings(modal, pause);
             },
           ],
-          ["Restart act", retry],
-          [trial ? "Quit trial" : "Save & quit", title],
+          [practice ? "Restart duel" : "Restart act", retry],
+          [
+            practice ? "Leave practice" : trial ? "Quit trial" : "Save & quit",
+            title,
+          ],
         ],
       );
       decorate(modal, act >> 1);
@@ -134,6 +141,25 @@ export class TourScene extends Scene {
       const best = travel.records.get(act * 2 + Number(trial));
       const pb = trial && (!best || best.ticks > game.time);
       travel.save(game);
+      if (practice) {
+        panel(
+          modal,
+          "Duel cleared",
+          regions[act >> 1]!.boss +
+            "  ·  " +
+            precise(game.time) +
+            "  ·  " +
+            game.damage +
+            (game.damage === 1 ? " hit" : " hits"),
+          [
+            ["Fight again", retry],
+            ["Next guardian", () => launch((act + 2) % (regions.length * 2))],
+            ["Title", title],
+          ],
+        );
+        decorate(modal, act >> 1);
+        return;
+      }
       const next = act + 1 < regions.length * 2;
       panel(
         modal,
@@ -180,6 +206,7 @@ export class TourScene extends Scene {
     }
     const blur = () => command("blur");
     window.addEventListener("blur", blur, opts);
+    window.addEventListener("orientationchange", reset, opts);
     window.addEventListener("pagehide", blur, opts);
     this.game.canvas.addEventListener("webglcontextlost", blur, opts);
     document.addEventListener(
@@ -220,6 +247,7 @@ export class TourScene extends Scene {
       "pointerdown",
       (e) => {
         e.preventDefault();
+        if (pointer >= 0 || paused || finished()) return;
         fire.setPointerCapture(e.pointerId);
         pointer = e.pointerId;
         edge = true;
@@ -233,7 +261,15 @@ export class TourScene extends Scene {
         const r = fire.getBoundingClientRect(),
           x = e.clientX - r.left - r.width / 2,
           y = e.clientY - r.top - r.height / 2;
-        aim = Math.hypot(x, y) > r.width * 0.25 ? octant(x, y, 1) : undefined;
+        aim =
+          Math.hypot(x, y) > r.width * (aim === undefined ? 0.24 : 0.16)
+            ? octant(x, y, 1)
+            : undefined;
+        if (aim === undefined) fire.removeAttribute("data-aim");
+        else {
+          fire.dataset.aim = String(Math.round((aim * 4) / Math.PI));
+          fire.style.setProperty("--bearing", aim + "rad");
+        }
       },
       opts,
     );
@@ -248,13 +284,14 @@ export class TourScene extends Scene {
           if (pointer === e.pointerId) {
             pointer = -1;
             aim = undefined;
+            fire.removeAttribute("data-aim");
             if (type !== "pointerup") edge = false;
           }
         },
         opts,
       );
     function music() {
-      if (game.map.id % 2 && game.flag === 2)
+      if (!game.practice && game.map.id % 2 && game.flag === 2)
         score.warm(
           (["duel0", "duel1", "duel2", "duel3", "duel4", "duel5"] as const)[
             game.map.w

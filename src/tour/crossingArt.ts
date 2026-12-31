@@ -2,7 +2,7 @@ import { brush, box, disk, flare, gold, ink, white, type Ctx } from "./pixel";
 import { region } from "./atlas";
 import { at, iceState, type Block } from "../physics/surfaces";
 import type { TourRun } from "./run";
-import { ventPhase } from "./crossings";
+import { rail, ventPhase } from "./crossings";
 
 const mint = "#51ffcc",
   danger = "#ff5538";
@@ -212,11 +212,12 @@ export function apparatus(
       }
     }
     if (!front) continue;
-    const sx = a.x - 144 - cx;
-    f(ink, sx - 2, -cy - 5, 94, 9);
-    f(gold, sx, -cy - 4, 90, 6);
-    f("#fff1b5", sx, -cy - 4, 90, 2);
-    for (let j = 0; j < 4; j++)
+    const sx = a.x + rail.start - cx;
+    const span = rail.end - rail.start;
+    f(ink, sx - 2, -cy - 5, span + 4, 9);
+    f(gold, sx, -cy - 4, span, 6);
+    f("#fff1b5", sx, -cy - 4, span, 2);
+    for (let j = 0; j < 6; j++)
       for (let k = -5; k <= 5; k++) {
         f(ink, sx + 12 + 22 * j + k, -cy - 19 + Math.abs(k), 2, 5);
         f(gold, sx + 12 + 22 * j + k, -cy - 18 + Math.abs(k), 1, 2);
@@ -259,6 +260,14 @@ export function apparatus(
       for (let i = -7; i <= 7; i++)
         f(col, u - 7 + Math.abs(i), v + i, 15 - 2 * Math.abs(i));
       disk(c, white, u, v, 3);
+      // Once the first relay is lit, point directly at the remaining one.
+      if (!l.on && a.power) {
+        for (let j = -6; j <= 6; j++) {
+          const y = v - 28 - Math.abs(j);
+          f(ink, u + j - 1, y - 1, 3, 6);
+          f(gold, u + j, y, 1, 4);
+        }
+      }
       if (a.power) {
         f(ink, u - 15, v - 23, 30, 5);
         f(mint, u - 14, v - 22, (28 * a.power) / a.duration, 3);

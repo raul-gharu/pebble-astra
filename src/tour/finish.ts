@@ -50,7 +50,7 @@ export function feedback(
   const f = brush(c);
   for (const q of g.echoes) {
     const a = q.age;
-    if (!a || (!full && q.kind !== "points")) continue;
+    if (!a || q.kind === "nova" || (!full && q.kind !== "points")) continue;
     const x = Math.round(q.x - cx),
       y = Math.round(q.y - cy);
     if (x < -44 || x > 556 || y < -40 || y > 330) continue;

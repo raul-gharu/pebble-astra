@@ -1,5 +1,6 @@
 import { clamp, type Vec } from "../physics/math.ts";
 import type { Kind } from "./course.ts";
+import { pattern, signatures, type Zone } from "./signatures.ts";
 export interface Unit extends Vec {
   base: Vec;
   type: Kind;
@@ -77,6 +78,15 @@ export type Fire = (
   gravity?: number,
 ) => void;
 export class Warden {
+  transition = 0;
+  zones: Zone[] = [];
+  clean = true;
+  get signature() {
+    const [title, hint] = signatures[this.w]!;
+    if (this.w === 5 && this.zones.some((z) => z.y === -136))
+      return title + " • Slide under the beam";
+    return title + " • " + hint;
+  }
   x = 345;
   y = -88;
   cycle = 0;
@@ -97,7 +107,7 @@ export class Warden {
     return [146, 160, 138, 153, 166, 144][this.w]!;
   }
   get resting() {
-    return this.age >= this.recovery;
+    return !this.transition && this.age >= this.recovery;
   }
   flash = 0;
   target = 0;
@@ -115,6 +125,9 @@ export class Warden {
     if (this.hp === stop && stop > 0) {
       this.unlocked = false;
       this.age = 0;
+      this.transition = 1;
+      this.clean = true;
+      this.zones = [];
       this.cycle++;
     }
   }
@@ -122,7 +135,7 @@ export class Warden {
     return bossMoves[this.w]![this.cycle % 3]!;
   }
   get warning() {
-    return this.age < 62 - this.phase * 6;
+    return !this.transition && this.age < 62 - this.phase * 6;
   }
   get open() {
     return this.resting && this.unlocked;
@@ -131,6 +144,20 @@ export class Warden {
     return this.move === "Laser" && this.age >= 78 && this.age < 108;
   }
   tick(px: number, emit: Fire) {
+    if (this.transition) {
+      const t = this.transition++;
+      this.flash = Math.max(0, this.flash - 1);
+      if (t <= 16) this.target = clamp(px, 44, 380);
+      this.x = 345 - 36 * Math.sin((Math.PI * t) / this.duration);
+      this.y = -88 - 25 * Math.sin((Math.PI * t) / this.duration);
+      this.zones = pattern(this.w, this.phase, t, this.target);
+      if (t >= this.duration) {
+        this.transition = 0;
+        this.zones = [];
+        this.age = 0;
+      }
+      return;
+    }
     const age = ++this.age,
       phase = this.phase,
       move = this.move;
@@ -191,5 +218,8 @@ export class Warden {
         this.y = -33;
         break;
     }
+  }
+  get duration() {
+    return (this.phase === 2 ? 185 : 210) + this.w * 6;
   }
 }

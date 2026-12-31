@@ -61,7 +61,15 @@ export function tourMenu(
       trial
         ? "Time trial  •  Set a personal best"
         : r.home + "  •  Act 2 – " + r.boss,
-      [act(i * 2), act(i * 2 + 1), ["Worlds", show]],
+      [
+        act(i * 2),
+        act(i * 2 + 1),
+        [
+          "Guardian practice",
+          () => start({ act: i * 2 + 1, trial: false, practice: true }),
+        ],
+        ["Worlds", show],
+      ],
     );
     decorate(root, i);
   }

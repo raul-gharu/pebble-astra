@@ -1,5 +1,9 @@
 # Asset provenance · Phase 1
 
+## Phaser 4 edition
+
+The original artwork and music are retained. The six regional effects in `src/tour/resonance.png` use the MIT-licensed [SpriteFX frost nova example](https://github.com/HoangLong256/spritefx/blob/e5867cc/examples/frost_nova.json) by Long Nguyen. The renderer produced a 40-frame 64 × 66 strip. [The palette script](scripts/guardian-fx.mjs) adapts it to each region. The upstream permission notice is in `public/THIRD_PARTY_NOTICES.txt`. The animated danger zones and pose transformations use project code and the existing guardian art.
+
 Recorded 2026-12-17. Paths below are relative to the project. The project-specific assets were authored for this working build by Codex from the supplied character and environment descriptions in GAME_DESIGN.md. The editable source is the generator itself. No stock art, extracted game sprites, third-party typefaces, audio samples or remote asset links are included.
 
 | Family                                              | Source and changes                                                      | Terms and attribution                                  |
@@ -9,7 +13,7 @@ Recorded 2026-12-17. Paths below are relative to the project. The project-specif
 | public/assets/ui/logo.png                           | Original glyphs and ribbon, scripts/lettering.mjs                       | Project artwork, no third-party attribution identified |
 | Menu text                                           | Device system font via CSS                                              | No font files distributed                              |
 | docs/evidence/*.png                                 | Playwright Chromium captures of this build                              | Same project content                                   |
-| phaser 3.90.0                                        | npm package, bundled by Vite                                            | MIT, Richard Davey and Phaser Studio Inc.              |
+| phaser 4.3.0                                         | npm package, bundled by Vite                                            | MIT, Richard Davey and Phaser Studio Inc.              |
 | eventemitter3 5.0.4                                 | npm transitive runtime dependency                                       | MIT, Arnout Kazemier                                   |
 | pngjs 7.0.0                                         | npm development tool for writing PNGs                                   | MIT, used at generation time only                      |
 

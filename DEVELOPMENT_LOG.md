@@ -1,5 +1,13 @@
 # Development log
 
+## 31 December 2026 · Phaser 4 edition (pebble6.3)
+
+- Migrated Classic, World Tour and the lab from Phaser 3.90 to 4.3.0. Matched the existing pixel presentation and preserved the independent 60 Hz controller. The actual browser canvas now exposes the running version and renderer for integration checks.
+- Added an isolated Guardian practice option on each world card. Signature moves use the same spatial definitions for warnings, impact and rendering. Six colourways of a SpriteFX burst mark phase breaks and rewards. The original boss sprites have animated wind-up and recoil.
+- Extended the gold takeoff strip and tuned ten crossings. The 48 original pearl test routes still work. The same seven offsets collected 311/336 pearls, previously 247/336. This measures the scripted approaches, not human success rates. See [the tuning notes](docs/pebble63.md).
+- Added a pearl tracker, two-lamp guidance, a smoother forward camera, contextual move prompts, touch aim feedback and interrupted-input checks. Old pickup indices, storage keys and all 30 music files remain unchanged.
+- Verification: 230 unit tests, all twelve act simulations with no falls, all six practice wins through simulated gamepad input, TypeScript, lint, level and art validation, production and portable builds. Chromium, Firefox and WebKit were checked. An outdated five-button title assertion was replaced with checks for all six named actions including Jukebox and rerun. Physical phones, actual gamepads and human playability remain unverified.
+
 ## Phase 1 · Foundation complete
 
 Started in a clean project directory. Preserved all three original kit files. This checkpoint ends at the scene and registry smoke tests. The playable physics lab begins in Phase 2.

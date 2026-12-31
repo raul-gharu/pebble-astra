@@ -1,6 +1,8 @@
 # Pebble the Penguin
 
-**[Play Pebble the Penguin now](https://raul-gharu.github.io/pebble-astra/)**
+**[Public release](https://raul-gharu.github.io/pebble-astra/)** · This branch runs Phaser 4.3.0. The public release may differ until the branch is merged.
+
+**Guardian practice:** choose World Tour, select a world and press Guardian practice. Fight any guardian without replacing your checkpoint. Dodge the new regional attacks, then trigger the next gold marker and attack the exposed core. See [the Phaser 4 edition](docs/pebble63.md) for the changes, controls and reproducible tuning checks.
 
 Choose **World Tour → Start Act 1** for Ribbon Bay or select any of the twelve acts on the illustrated map. **Time Trial** keeps separate personal bests on this device. The game runs in the browser without an account.
 

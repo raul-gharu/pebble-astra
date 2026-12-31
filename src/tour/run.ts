@@ -1,4 +1,9 @@
-import { advanceCrossings, powerUp, resetCrossings } from "./crossings.ts";
+import {
+  advanceCrossings,
+  powerUp,
+  resetCrossings,
+  rail,
+} from "./crossings.ts";
 import { lessons, station, canShoot, cross } from "./stunts.ts";
 import { Player } from "../physics/controller.ts";
 import { clamp, type Vec } from "../physics/math.ts";
@@ -15,6 +20,7 @@ import {
   type Unit,
 } from "./combat.ts";
 import { region } from "./atlas.ts";
+import { intersects } from "./signatures.ts";
 
 export interface Command {
   move: Actions;
@@ -46,6 +52,7 @@ const close = (a: Vec, b: Vec, r: number) =>
 export class TourRun {
   readonly map: Course;
   readonly trial: boolean;
+  readonly practice: boolean;
   player: Player;
   bots: Unit[];
   boss: Warden | null = null;
@@ -84,6 +91,7 @@ export class TourRun {
     const b = this.boss;
     if (
       b?.unlocked ||
+      b?.transition ||
       (!b &&
         (!this.map.bonusDeck.broken ||
           Math.abs(this.player.p.x - this.map.practice) > 850))
@@ -104,6 +112,11 @@ export class TourRun {
     this.shake = 4;
     if (this.boss) {
       this.boss.unlocked = true;
+      // One recovery opportunity per new phase, never a clean-grade reset.
+      if (this.boss.phase > 1 && this.player.hearts < 5) {
+        this.player.hearts++;
+        this.events.push("heal");
+      }
       this.points += 500;
       this.bullets.forEach((s) => {
         if (s.hostile) s.age = 0;
@@ -149,6 +162,7 @@ export class TourRun {
     kind:
       | "shell"
       | "blast"
+      | "nova"
       | "wake"
       | "land"
       | "points"
@@ -185,9 +199,15 @@ export class TourRun {
         -1.4 - j * 0.55,
       );
   }
-  constructor(act: number, trial = false, resume?: Checkpoint) {
+  constructor(
+    act: number,
+    trial = false,
+    resume?: Checkpoint,
+    practice = false,
+  ) {
     this.map = course(act);
     this.trial = trial;
+    this.practice = practice && !!(act % 2);
     this.bots = this.map.enemies.map((b) => ({
       ...b,
       base: b,
@@ -229,6 +249,13 @@ export class TourRun {
   get info() {
     if (this.boss) {
       const b = this.boss;
+      if (b.transition) {
+        if (!b.zones.length && b.transition > 105)
+          return "Next • " + lessons[this.map.w]!;
+        return b.signature;
+      }
+      if (b.phase > 1 && b.age < 55 && !b.unlocked)
+        return "New guard • " + lessons[this.map.w]!;
       if (!b.unlocked) return lessons[this.map.w]!;
       return b.open
         ? "Core open  •  Fire!"
@@ -246,8 +273,12 @@ export class TourRun {
           return "Hit the second lamp  •  " + Math.ceil(area.power / 60) + "s";
         return "Bridge lit  •  " + Math.ceil(area.power / 60) + "s";
       }
-      if (this.player.p.x < area.x - 20 && area === this.map.crossings[0])
-        return "Jump on gold for the high route";
+      if (
+        this.player.p.x < area.x - 20 &&
+        area === this.map.crossings[0] &&
+        !this.taken.has(area.slot)
+      )
+        return "Hold Jump on gold for the high route";
       if (this.player.p.x < area.x + 295) return area.lesson;
       if (this.time < this.until) return this.notice;
       return "";
@@ -263,6 +294,16 @@ export class TourRun {
     )
       return "Jump and shoot the bullseye";
     const x = this.player.p.x;
+    if (!this.trial && !this.flag && !this.boss && this.map.id === 0) {
+      if (x > 630 && x < 1340 && !(this.moves & 4))
+        return this.charge >= 18
+          ? "Release Slide to dash!"
+          : "Hold Slide until the bar turns gold";
+      if (x >= 1340 && x < 2020 && !(this.moves & 1))
+        return "Fire backwards to build speed";
+      if (x >= 2020 && x < 2610 && !(this.moves & 2))
+        return "Jump and fire down for lift";
+    }
     if (
       this.map.features.some(
         (f) =>
@@ -276,9 +317,9 @@ export class TourRun {
       return "Hold Down to drop through";
     if (this.player.swimming)
       return "Swim up or down  •  Jump near the surface";
-    return (
-      this.map.hints.find((h) => x >= h.x - 128 && x < h.x + 465)?.label ?? ""
-    );
+    const hint =
+      this.map.hints.find((h) => x >= h.x - 128 && x < h.x + 465)?.label ?? "";
+    return this.moves & 4 && hint.startsWith("Hold Slide") ? "" : hint;
   }
   private revive() {
     const c = this.checkpoint;
@@ -337,6 +378,12 @@ export class TourRun {
     p.tour = true;
     p.hearts = 5;
     p.spawn(this.map.contact(c.flag ? this.map.flags[c.flag - 1]! : 86));
+    if (this.practice) {
+      this.flag = 2;
+      p.spawn(this.map.contact(this.map.finish + 44));
+      this.boss = new Warden(this.map.w);
+      this.boss.x += this.map.finish;
+    }
     return p;
   }
   private record() {
@@ -388,6 +435,7 @@ export class TourRun {
       return;
     }
     if (!p.damage()) return;
+    if (this.boss?.transition) this.boss.clean = false;
     this.damage++;
     this.events.push("hurt");
     this.charge = this.dash = 0;
@@ -551,7 +599,8 @@ export class TourRun {
           for (const [index, lamp] of a.lights.entries()) {
             if (lamp.on || Math.abs(s.x - lamp.x) > 39) continue;
             test(square(lamp, 14), () => {
-              powerUp(a, index);
+              const ready = powerUp(a, index);
+              if (ready) this.effect(lamp, "nova");
               this.sparks(lamp, "#70ffe4", 15);
               this.events.push("relay");
             });
@@ -576,7 +625,7 @@ export class TourRun {
         if (b)
           test(square(b, 29), () => {
             if (!b.open || b.flash) return;
-            b.strike(1);
+            this.strike(b, 1);
             this.stop = 2;
             this.shake = 5;
             this.events.push("impact");
@@ -636,7 +685,9 @@ export class TourRun {
         return;
       if (this.map.hidden(i)) return;
       if (o.kind === "heart" && p.hearts === 5) return;
-      if (!close(o, p.p, 20) || this.taken.has(i)) return;
+      const crest =
+        o.kind === "pearl" && this.map.crossings.find((a) => a.slot === i);
+      if (!close(o, p.p, crest ? 28 : 20) || this.taken.has(i)) return;
       this.taken.add(i);
       this.sparks(o, "#ffcd46", 4);
       if (o.kind === "fish") {
@@ -651,10 +702,10 @@ export class TourRun {
         p.hearts = Math.min(5, p.hearts + 1);
         this.say("Heart restored");
       } else if (o.kind === "pearl") {
-        const crest = this.map.crossings.find((a) => a.slot === i);
         if (crest) {
           this.events.push("chain");
           this.kicks = 2;
+          this.effect(o, "nova");
           this.points += 2250;
           this.effect(o, "points", 2500);
           this.say("High pearl  " + this.highPearls + " / 4  •  +2500");
@@ -810,8 +861,8 @@ export class TourRun {
       section &&
       p.ground &&
       a.pressJump &&
-      p.p.x >= section.x - 144 &&
-      p.p.x <= section.x - 54
+      p.p.x >= section.x + rail.start &&
+      p.p.x <= section.x + rail.end
     ) {
       p.launch(-561, p.v.x);
       this.events.push("spring");
@@ -905,11 +956,13 @@ export class TourRun {
           q.age >
           (q.kind === "points"
             ? 42
-            : q.kind === "wake" || q.kind === "debris"
-              ? 26
-              : q.kind === "shell"
-                ? 16
-                : 12)
+            : q.kind === "nova"
+              ? 40
+              : q.kind === "wake" || q.kind === "debris"
+                ? 26
+                : q.kind === "shell"
+                  ? 16
+                  : 12)
         )
           q.age = 0;
       }
@@ -1025,10 +1078,22 @@ export class TourRun {
           p.v.x = 0;
         }
       }
+      const wasTransition = b.transition;
       b.tick(p.p.x - start, (x, y, dx, dy, gravity) =>
         this.shot(start + x, y, dx, dy, true, gravity),
       );
       b.x += start;
+      if (wasTransition) {
+        if (b.zones.some((z) => intersects(z, p.p.x - start, p.p.y, p.sliding)))
+          this.hurt();
+        if (!b.transition && b.clean) {
+          this.points += 1000;
+          this.effect(p.p, "points", 1000);
+          this.events.push("chain");
+        }
+        if (p.hearts) this.shots();
+        return;
+      }
       if (b.age === b.recovery && b.unlocked) this.events.push("chain");
       if (
         !b.open &&
@@ -1042,12 +1107,22 @@ export class TourRun {
         !b.flash &&
         (p.sliding || p.dive || (!p.ground && p.v.y > 0))
       ) {
-        b.strike(2);
+        this.strike(b, 2);
         p.launch(-280, -260);
         this.events.push("impact");
         if (!b.hp) this.win();
       }
     }
     if (p.hearts) this.shots();
+  }
+  private strike(b: Warden, amount: number) {
+    b.strike(amount);
+    if (b.transition || !b.hp) {
+      this.bullets.forEach((s) => {
+        if (s.hostile) s.age = 0;
+      });
+      this.sparks(b, region(this.map.id).colors[4], 20);
+      this.effect(b, "nova");
+    }
   }
 }

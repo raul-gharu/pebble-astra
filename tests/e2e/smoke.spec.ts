@@ -21,6 +21,11 @@ test("boot, keyboard navigation, motion and repeated scene changes", async ({
   const title = page.getByRole("button", { name: "View coast" });
   const coast = page.getByRole("heading", { name: "Frostfall Coast" });
   await expect(title).toBeVisible();
+  await expect(page.locator("canvas")).toHaveAttribute("data-phaser", /^4\./);
+  await expect(page.locator("canvas")).toHaveAttribute(
+    "data-renderer",
+    /^(webgl|canvas)$/,
+  );
   await expect(page.locator("canvas")).toHaveAttribute("width", "424");
   await expect(page.locator("canvas")).toHaveAttribute("height", "240");
   await page.screenshot({ path: info.outputPath("title.png") });
@@ -47,7 +52,18 @@ test("boot, keyboard navigation, motion and repeated scene changes", async ({
   }
   await expect(title).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.locator("button")).toHaveCount(5);
+  // Include the Jukebox. A raw count alone missed missing or duplicate actions.
+  await expect(page.locator("button")).toHaveCount(6);
+  for (const name of [
+    "World Tour",
+    "Classic",
+    "View coast",
+    "Settings",
+    "Jukebox",
+    "Pause animation",
+  ]) {
+    await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  }
   expect(faults).toEqual([]);
 });
 test.describe("touch viewport", () => {

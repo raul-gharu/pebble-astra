@@ -65,6 +65,16 @@ export function hud(g: TourRun, toggle: () => void) {
     bar.parentElement!.append(mark);
     return mark;
   });
+  const pearls = document.createElement("span");
+  pearls.className = "high-pearls";
+  pearls.setAttribute("role", "img");
+  const gems = g.map.crossings.map(({ slot, name }) => {
+    const gem = document.createElement("i");
+    gem.title = name;
+    pearls.append(gem);
+    return { gem, slot };
+  });
+  gear.before(pearls);
   const jets = document.createElement("span");
   jets.className = "jets";
   jets.setAttribute("aria-hidden", "true");
@@ -88,6 +98,15 @@ export function hud(g: TourRun, toggle: () => void) {
         (g.power ? g.gun + " " + Math.ceil(g.power / 60) + "s" : ""),
     );
     const b = g.boss;
+    pearls.hidden = !!b;
+    if (!b && pearls.dataset.count !== String(g.highPearls)) {
+      pearls.dataset.count = String(g.highPearls);
+      pearls.setAttribute("aria-label", g.highPearls + " of 4 high pearls");
+      for (const { gem, slot } of gems)
+        gem.classList.toggle("taken", g.taken.has(slot));
+    }
+    message.classList.toggle("signature", !!b?.transition);
+    message.classList.toggle("exposed", !!b?.open);
     const debut = b && b.cycle === 0 && b.age < 50;
     const incoming = !b && !g.flag && g.time < 106 && g.player.p.x < 365;
     slate.hidden = !(incoming || debut);
@@ -116,23 +135,34 @@ export function hud(g: TourRun, toggle: () => void) {
     text(
       course,
       b
-        ? region(g.map.id).boss + "   •   Phase " + b.phase
+        ? (g.practice ? "Practice · " : "") +
+            region(g.map.id).boss +
+            "   •   Phase " +
+            b.phase
         : (g.crossing?.name ?? (g.trial ? "Trial · " : "") + label(g.map.id)),
     );
     bar.style.width =
       100 * (b ? b.hp / 15 : Math.min(1, g.player.p.x / g.map.finish)) + "%";
     bar.style.backgroundColor = b ? "#ff526b" : "#ffda41";
-    const hint =
-      g.info.startsWith("Fire with X") &&
-      getComputedStyle(pad).display !== "none"
-        ? "Hold Fire  •  Drag to aim"
-        : g.info;
+    let hint = g.info;
+    if (hint.startsWith("Fire with X") || hint.startsWith("Fire backwards")) {
+      const touch = getComputedStyle(pad).display !== "none";
+      if (hint.startsWith("Fire backwards"))
+        hint = touch
+          ? "Drag Fire backwards to speed up"
+          : "Backshot • K or aim behind to boost";
+      else if (touch) hint = "Hold Fire  •  Drag to aim";
+    }
     text(
       message,
       g.state === "won"
-        ? "Act clear!"
+        ? g.practice
+          ? "Duel cleared!"
+          : "Act clear!"
         : g.state === "respawn"
-          ? "Back to checkpoint"
+          ? g.practice
+            ? "Try the duel again"
+            : "Back to checkpoint"
           : !slate.hidden
             ? ""
             : hint,

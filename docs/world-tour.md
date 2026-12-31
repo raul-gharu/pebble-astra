@@ -1,5 +1,22 @@
 # World Tour field guide
 
+## Phaser 4 edition
+
+Select any world and choose **Guardian practice** to start at the arena. Training uses five hearts and its own restarts. No times, ranks or checkpoints are recorded. After winning you can replay the fight or take on the next guardian.
+
+Between phases, amber markings forecast danger. Dodge the solid attack, then use the renewed guard marker. Each successful phase-two or phase-three guard break restores one missing heart without cancelling prior damage for ranking. Avoid losing a heart during the special attack for 1,000 bonus points.
+
+| Guardian | Special | Counter |
+| --- | --- | --- |
+| Tuskbreaker | Ice fracture | Move between the cracks; the last volley changes lanes. |
+| Medusa Ray | King tide | Reach a raised ledge above the water. |
+| Crane Claw | Cargo drop | Let the crane mark your position, then leave that lane. |
+| Drift Fang | Whiteout | Jump the snow front; it reverses direction next time. |
+| Kiln King | Flash furnace | Watch the vents and move into a cooling lane. |
+| Astral Prime | Polarity | Jump low energy, slide under high energy and watch for a repeat. |
+
+The four diamonds beside the score show which high pearls you have. A gold pointer identifies the remaining lamp when a two-lamp bridge is partly powered. On a touchscreen, drag Fire to see which of the eight directions is selected. Returning towards the centre releases directional aim.
+
 ## Playing
 
 All twelve acts are selectable. Finish Act 1 to go directly to the second act or choose a world on the map. World Tour and Classic share settings. Each campaign keeps its own unfinished run. **Time Trial** starts at the beginning of an act and records a separate personal best, leaving the campaign flag intact.

@@ -6,6 +6,30 @@ export function duel(g: TourRun, prev: Actions) {
     p = g.player,
     x = p.p.x - g.map.finish,
     w = b.w;
+  if (b.transition) {
+    // Read the same tells as the player. No position, health or timer writes.
+    const t = b.transition,
+      hit = b.phase === 2 ? 74 : 61;
+    const goal =
+      w === 2 ? (b.target < 170 ? 222 : 60) : w === 4 ? 72 : w === 1 ? 212 : 41;
+    const drift = (p.v.x * Math.abs(p.v.x)) / 1500;
+    const dx = Math.abs(goal - x - drift) < 7 ? 0 : Math.sign(goal - x - drift);
+    const jumpAt = (time: number) => t >= time - 12 && t < time + 21;
+    const jump =
+      w === 3
+        ? jumpAt(hit + (b.phase === 2 ? 75 : 10))
+        : w === 1
+          ? x > 88 && t < 120
+          : w === 0 || w === 5
+            ? jumpAt(hit) ||
+              (b.phase === 3 && jumpAt(hit + (w === 5 ? 116 : 81)))
+            : false;
+    return {
+      move: actions(dx, 0, jump, w === 5 && t > hit + 38 && t < hit + 92, prev),
+      aim: 0,
+      fire: false,
+    };
+  }
   const target = (g.pad?.x ?? g.map.finish + 35) - g.map.finish;
   const delta = target - x;
   let jump = false,

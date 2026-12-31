@@ -1,7 +1,7 @@
 import { TourScene } from "./tour/TourScene";
 import { IntroScene } from "./scenes/IntroScene";
 import { RunScene } from "./scenes/RunScene";
-import { AUTO, Game } from "phaser";
+import { AUTO, Game, VERSION, WEBGL } from "phaser";
 import { VIEW } from "./config/game";
 import { BootScene } from "./scenes/BootScene";
 import { TitleScene, CoastPreviewScene } from "./scenes/PreviewScenes";
@@ -15,7 +15,7 @@ const game = new Game({
   ...VIEW,
   parent: "stage",
   backgroundColor: "#58c9ef",
-  render: { pixelArt: true },
+  render: { pixelArt: true, smoothPixelArt: false, roundPixels: true },
   audio: { noAudio: true },
   scene: [
     BootScene,
@@ -28,6 +28,9 @@ const game = new Game({
   callbacks: {
     postBoot: ({ canvas }) => {
       canvas.setAttribute("aria-hidden", "true");
+      canvas.dataset.phaser = VERSION;
+      canvas.dataset.renderer =
+        game.renderer.type === WEBGL ? "webgl" : "canvas";
     },
   },
 });

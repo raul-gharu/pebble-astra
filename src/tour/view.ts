@@ -1,6 +1,6 @@
 import { machinery, armour } from "./signals";
 import { reef, roadside } from "./living";
-import { warden } from "./wardens";
+import { warden, signatureArt } from "./wardens";
 import type { Scene } from "phaser";
 import type { TourRun } from "./run.ts";
 import { HeroAnimation } from "../render/pose.ts";
@@ -39,6 +39,7 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     detail = new AutoDetail();
   const [, , , , lite, mid, dark] = region(map.id).colors;
   const f = brush(c);
+  let lookAhead = 0;
   let last = g.player,
     cam = Math.max(212, last.p.x),
     y = last.p.y - 28,
@@ -71,7 +72,12 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     const climbing = g.crossing;
     const ring = map.loops.find((l) => Math.abs(l.x - p.p.x) < 260);
     const turn = ring ? clamp((260 - Math.abs(p.p.x - ring.x)) / 135, 0, 1) : 0;
-    const vx = clamp(p.v.x * 0.235, -112, 112);
+    // Cap the amount of view stolen by a single frame of recoil or a wall
+    // jump. Keep the landing visible on approach to an elevated route.
+    const lead = clamp(p.v.x * (climbing ? 0.29 : 0.235), -112, 112);
+    lookAhead =
+      reset || g.boss ? 0 : lookAhead + clamp(lead - lookAhead, -13, 13);
+    const vx = prefs.reduced ? lookAhead * 0.7 : lookAhead;
     const aim = g.boss
       ? map.finish + 212
       : (p.p.x + vx) * (1 - turn) + (ring?.x ?? 0) * turn;
@@ -83,18 +89,20 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           clamp(p.v.y * 0.075, -20, 34)) *
           (1 - turn) +
         (ring ? ring.y - ring.r - 8 : 0) * turn;
-    cam = reset
-      ? aim
-      : clamp(
-          cam + (aim - cam) * 0.103,
-          p.p.x - (g.boss ? 203 : 140),
-          p.p.x + (g.boss ? 212 : 142),
-        );
+    cam =
+      reset || (g.practice && g.time <= 1)
+        ? aim
+        : clamp(
+            cam + (aim - cam) * 0.103,
+            p.p.x - (g.boss ? 203 : 140),
+            p.p.x + (g.boss ? 212 : 142),
+          );
     if (g.boss) cam = Math.min(aim, cam + (aim - cam) * 0.12);
     cam = Math.max(212 / zoom, cam);
-    y = reset
-      ? vertical
-      : clamp(y + (vertical - y) * 0.108, p.p.y - 91, p.p.y + 67);
+    y =
+      reset || (g.practice && g.time <= 1)
+        ? vertical
+        : clamp(y + (vertical - y) * 0.108, p.p.y - 91, p.p.y + 67);
     zoom +=
       ((prefs.reduced
         ? 1
@@ -280,7 +288,11 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
     if (boss && boss.hp > 0) {
       const x = Math.round(boss.x - cx),
         v = Math.round(boss.y - cy);
-      if (boss.laser || (boss.move === "Laser" && boss.age < 78)) {
+      if (boss.transition) signatureArt(c, boss, map.finish - cx, -cy, t);
+      if (
+        !boss.transition &&
+        (boss.laser || (boss.move === "Laser" && boss.age < 78))
+      ) {
         f(
           boss.laser ? red : "#ff5c8388",
           map.finish - cx,
@@ -303,10 +315,27 @@ export function tourView(scene: Scene, g: TourRun, prefs: Preferences) {
           );
       }
       warden(c, boss, x, v, t, asset("rivals"));
-      armour(c, boss, x, v);
+      if (!boss.transition) armour(c, boss, x, v);
     }
     const px = Math.round(p.p.x - cx),
       py = Math.round(p.p.y - cy);
+    if (t) {
+      for (const q of g.echoes)
+        if (q.kind === "nova" && q.age > 0) {
+          const size = g.boss ? 82 : 52;
+          c.drawImage(
+            asset("resonance"),
+            (q.age - 1) * 64,
+            map.w * 66,
+            64,
+            66,
+            Math.round(q.x - cx - size / 2),
+            Math.round(q.y - cy - size / 2),
+            size,
+            size,
+          );
+        }
+    }
     if (g.shield) {
       flare(c, px, py, 26, "#58ffffaf");
       c.strokeStyle = "#adffff";

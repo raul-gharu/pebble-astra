@@ -1,5 +1,6 @@
 import fjord from "../tour/fjord.webp";
 import pistol from "../tour/pistol.png";
+import resonance from "../tour/resonance.png";
 import harbours from "../render/harbours.webp";
 import worlds from "../tour/worlds.webp";
 import { localAsset } from "../assets/url";
@@ -17,6 +18,7 @@ export class BootScene extends Scene {
     this.load.image("worlds", worlds);
     this.load.image("tour-fjord", fjord);
     this.load.image("tour-pistol", pistol);
+    this.load.image("resonance", resonance);
     this.load.spritesheet("movement", poses, {
       frameWidth: meta.cell,
       frameHeight: meta.cell,
@@ -34,6 +36,7 @@ export class BootScene extends Scene {
       "worlds",
       "tour-fjord",
       "tour-pistol",
+      "resonance",
     ].filter((id) => !this.textures.exists(id));
     if (failed.length) {
       status.textContent =

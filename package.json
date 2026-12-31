@@ -14,6 +14,7 @@
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write src tests scripts docs *.ts *.js index.html package.json",
     "test": "vitest run tests/unit",
+    "balance": "node scripts/balance.ts",
     "test:e2e": "playwright test",
     "validate:levels": "node --disable-warning=ExperimentalWarning scripts/validate-levels.ts",
     "assets:generate": "node scripts/art.mjs && node scripts/hero.mjs && node scripts/coast-art.mjs && node scripts/vistas.mjs && node scripts/blubber.mjs && node scripts/machines.mjs && node scripts/shore.mjs && python3 scripts/frost-art/pack.py && node scripts/gallery.mjs",
@@ -27,7 +28,7 @@
     "test:portable": "node scripts/verify-portable.mjs"
   },
   "dependencies": {
-    "phaser": "3.90.0"
+    "phaser": "4.3.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

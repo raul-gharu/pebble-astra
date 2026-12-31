@@ -5,6 +5,7 @@ import type { Checkpoint, TourRun } from "./run.ts";
 export interface TourOptions {
   act: number;
   trial: boolean;
+  practice?: boolean;
   resume?: Checkpoint;
 }
 type RecordTime = { ticks: number; rank: string; pearls: number };
@@ -68,6 +69,7 @@ export class Progress {
     }
   }
   save(g: TourRun) {
+    if (g.practice) return;
     const done = g.state === "results";
     if (g.trial && !done) return;
     if (!g.trial)

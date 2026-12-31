@@ -2,7 +2,7 @@
 
 See [World Tour](world-tour.md) for the new campaign. The Frostfall details below apply to Classic.
 
-`src/main.ts` owns one Phaser 3.90 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. The browser Web Audio graph is independent of Phaser’s mixer.
+`src/main.ts` owns one Phaser 4.3.0 game. It requests automatic renderer selection, a 424 × 240 logical viewport and crisp sampling. The parent scales proportionally with CSS and centers the wide image in portrait. The overlay and renderer occupy the same rectangle. Letterboxing is intentional. The browser Web Audio graph is independent of Phaser’s mixer.
 
 1. BootScene loads local textures using paths from the registry relative to Vite's base. A failed texture keeps the title closed and reports its key with recovery instructions.
 2. TitleScene composes the preview layers, ledge, title portrait and wordmark. CoastPreviewScene reuses the coast without the title foreground. The preview remains available separately from the playable map.
